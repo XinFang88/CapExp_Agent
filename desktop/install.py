@@ -12,7 +12,7 @@ import tempfile
 import uuid
 import zipfile
 
-VERSION = '0.2.0'
+VERSION = '0.2.1'
 PLUGIN = 'capexp-desktop'
 
 
@@ -140,8 +140,10 @@ def connect_chatgpt(home, app, config, cli=None):
                 if not isinstance(src, dict) or not re.fullmatch(
                         r'\./\.capexp/releases/[0-9.]+/plugin', str(src.get('path',''))):
                     raise ValueError('A different plugin uses the same name.')
-                if item != entry:
+                prior = {**entry, 'source':{**entry['source'], 'path':src['path']}}
+                if item != prior:
                     raise ValueError('Existing CapExp catalog entry differs. Retained current settings.')
+                plugins[i] = entry
                 return
         plugins.append(entry)
 

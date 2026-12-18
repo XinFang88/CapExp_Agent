@@ -81,6 +81,19 @@ class DesktopTest(unittest.TestCase):
         install.copy_grids(self.app, self.study/'Inputs')
         self.assertEqual(path.read_text(),'local edits')
 
+    def test_update(self):
+        old = self.app.parent / '0.2.0'
+        install.unpack(DIST / 'CapExp-Desktop-0.2.0.zip', old)
+        py = old / '.venv' / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')
+        prev = install.bridge(py, old, self.study)
+        install.connect_claude(self.claude, prev, self.home)
+        install.connect_chatgpt(self.home, old, prev)
+        install.connect_claude(self.claude, self.bridge, self.home)
+        install.connect_chatgpt(self.home, self.app, self.bridge)
+        self.assertEqual(json.loads(self.cfg.read_text())['mcpServers'][install.PLUGIN], self.bridge)
+        plugin, = json.loads(self.catalog.read_text())['plugins']
+        self.assertEqual(plugin['source']['path'], './.capexp/releases/'+install.VERSION+'/plugin')
+
     def test_communication(self):
         install.connect_claude(self.claude,self.bridge,self.home)
         install.connect_chatgpt(self.home,self.app,self.bridge)

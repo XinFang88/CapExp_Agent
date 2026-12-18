@@ -2,7 +2,9 @@
 
 Use **ChatGPT desktop or Claude Desktop** to plan generation, storage and transmission investments, compare annual costs and check the frequency response after a generator outage. Bring your own grid in an Excel or JSON file, or start with the included examples.
 
-## Install CapExp Desktop 0.2.0
+[Mathematical formulation](MODEL.md) · [Research citation](#cite-the-research)
+
+## Install CapExp Desktop 0.2.1
 
 **[Download for macOS](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-macOS.zip)** · **[Download for Windows](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Windows.zip)** · [Checksums](downloads/SHA256SUMS.txt)
 
@@ -119,6 +121,8 @@ capexp grid grid.json --out demo_cli
 ```
 
 ## Interpretation and reproducibility
+
+The [research notebook](https://github.com/XinFang88/Capacity_Expansion/blob/3d5898ad38aee178875012140325bded0cf0abe1/Capacity39_final.ipynb) builds the planning problem with PyPSA and calls Gurobi. CapExp Agent has its own [explicit mathematical formulation](MODEL.md) in Python. Its custom-grid solver uses SciPy and HiGHS. Its IEEE 39-bus mode also has a structured solver for longer horizons. Neither PyPSA nor a Gurobi license is needed to run the agent. ANDES is used for the custom-grid time-domain step after planning.
 
 The planning model uses DC network constraints, annualized investment and operating cost. The synthetic day represents 8,760 hours through weighting. It cannot establish chronological full-year performance. For custom systems the ANDES step constructs a dynamic AC operating point for the selected contingency. Review headroom, power, energy and MVA limits alongside nadir, RoCoF and post-event frequency. One simulated contingency cannot establish system-wide security.
 

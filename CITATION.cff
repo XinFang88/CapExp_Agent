@@ -5,7 +5,7 @@ type: software
 authors:
   - name: CapExp Agent contributors
 repository-code: https://github.com/XinFang88/CapExp_Agent
-version: 0.2.0
+version: 0.2.1
 preferred-citation:
   type: conference-paper
   authors:

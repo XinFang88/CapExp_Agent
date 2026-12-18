@@ -68,7 +68,10 @@ def command(*args):
 
 
 def invoke(*args):
-    proc = subprocess.run(command(*args), cwd=BASE, capture_output=True, text=True,
+    # The MCP client owns stdin. A child opening that pipe while the server is
+    # reading its next message can block at startup on Windows.
+    proc = subprocess.run(command(*args), cwd=BASE, stdin=subprocess.DEVNULL,
+                          capture_output=True, text=True,
                           encoding='utf-8', errors='replace', timeout=90, creationflags=NO_WINDOW)
     check(proc.returncode == 0, proc.stderr[-1200:] or 'Could not validate the study.')
     return proc.stdout
