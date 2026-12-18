@@ -101,6 +101,29 @@ Machine extrema span four surviving synchronous rotors and seven REGF2 speed cha
 
 ![Bus 35 frequency, bus 36 rotor speed and surviving synchronous center of inertia with estimated paper nadirs](results/frequency.png)
 
+### Storage inertia sensitivity
+
+**No tested increase met the 0.5 Hz/s limit.** The table shows the signed bus 35 rebound in the same 500 ms window for each setting. A single violating window rules out a pass across all buses. The baseline decks retain the original gains.
+
+| PV | Battery M before → after (s) | Baseline (Hz/s) | All batteries +25% (Hz/s) | All batteries +100% (Hz/s) |
+|---|---:|---:|---:|---:|
+| 30% | 91.156 → 113.945 | +2.344 | +2.349 | Unstable before trip |
+| 40% | 58.000 → 72.500 | +2.373 | +2.381 | Unstable before trip |
+| 50% | 36.860 → 46.075 | +2.407 | +2.414 | +2.432 |
+
+The M column describes the 25% increase. Each trial scales only the selected battery REGF2 `mf` coefficients. PV controls, droop, dispatch, frequency filters and outage size stay fixed. [All 45 trials](results/inertia.csv) include three baselines, eight uniform increases per scenario and two increases per individual site (buses 38, 32 and 34). Factors of 10 and 100 are numerical stress tests. A maximum real eigenvalue of at least $10^{-6}$ per second disqualifies a case before the trip.
+
+[The screening script](inertia.py) moves the trip from 5 s to 0.1 s after stationary initialization and stops at 0.65 s. It evaluates bus 35 from 20.1 to 520.1 ms after the trip. All three baseline slopes agree with the full 60 s runs within 0.00001 Hz/s. These short tests cannot certify a pass, settling or energy feasibility. Battery MW and MVA ratios are maxima over units and time in that short run. At 30% PV the 25% increase raises peak battery MW utilization from 102.9% to 104.2%.
+
+The early dip changes by less than 0.00002 Hz with 25% more inertia. Frequency is slightly higher at the end of the window, increasing the positive slope. Before changing gains further, inspect the local voltage angle change and confirm how the paper measured frequency. Keep the bus limit separate from the synchronous center-of-inertia metric.
+
+Run the screen or request a full replay with a chosen multiplier. To change one site, append e.g. `--site Storage_2` to the replay command. Modified JSON files go under the output directory.
+
+```sh
+python cases/ieee39/inertia.py --out inertia.csv
+python cases/ieee39/replay.py --storage-factor 1.25 --out runs/storage125
+```
+
 ### Can the resources deliver the response?
 
 In the primary case the REGF2 power loop uses the optimized MW nameplate. The [device audit](results/units.csv) then compares output with the actual hourly solar resource and battery MW, MVA and energy limits. Solar is already at available output at peak. All four PV plants exceed resource availability during the event in every case. The extra simulated MW would require a separate energy source or pre-event curtailment. A grid-forming control law alone cannot provide that energy.
