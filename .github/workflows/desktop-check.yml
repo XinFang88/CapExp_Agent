@@ -1,0 +1,50 @@
+name: Desktop installation check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/desktop-check.yml'
+      - 'downloads/CapExp-macOS.zip'
+      - 'downloads/CapExp-Windows.zip'
+      - 'downloads/CapExp-Desktop-*.zip'
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      CAPEXP_TEST_RUN: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run the macOS installer
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p "$HOME/Library/Application Support/Claude"
+          unzip -q downloads/CapExp-macOS.zip -d check
+          "./check/Install CapExp.command"
+      - name: Run the Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -Type Directory -Path "$env:APPDATA\Claude" -Force | Out-Null
+          Expand-Archive downloads/CapExp-Windows.zip -DestinationPath check
+          & ".\check\Install CapExp.cmd"
+          if ($LASTEXITCODE -ne 0) { throw "Installer returned $LASTEXITCODE" }
+      - name: Verify ANDES receipt and client registrations
+        shell: pwsh
+        run: |
+          $file = Get-ChildItem -Path "$HOME/CapExp/Checks" -Filter installation.json -File -Recurse | Select-Object -First 1
+          if (-not $file) { throw 'No installation receipt' }
+          $receipt = Get-Content -Raw $file.FullName | ConvertFrom-Json
+          if ($receipt.status -ne 'PASS' -or $receipt.version -ne '2.0.0') { throw 'ANDES test failed' }
+          if ($receipt.desktop_registration.Claude -notlike 'Local tools registered*') { throw 'Claude registration failed' }
+          if ($receipt.desktop_registration.ChatGPT -like 'Needs attention*') { throw 'ChatGPT registration failed' }
+          Write-Host "ANDES test passed. Nadir $($receipt.nadir_hz) Hz"
