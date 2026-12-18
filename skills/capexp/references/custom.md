@@ -1,0 +1,61 @@
+# Planning with your own grid
+
+The Excel template and JSON example in assets describe the same synthetic three-bus network. There is no fixed number of buses, sites, technologies or hourly rows. Problem size is limited by available memory and solve time. Use one connected system per file and one or more scenarios. A single bus is valid.
+
+## Preparing the data
+
+Read START.HERE. Use the original Excel sheet names and row 7 headers beginning in B7. Edit values starting at B8. Append contiguous data rows as needed and remove unused sample rows. The Study sheet accepts only one input row at row 8. Other material there is a map. Paste calculated input values, as formulas and errors in input rows are rejected. Profiles can change its columns after hour. Empty optional tables may keep their headers. A JSON object uses the same table names, each with an array of records keyed by its headers. Use null for optional blanks. A diagnostic referring to Excel row 8 corresponds to the first JSON record.
+
+IDs use up to 80 ASCII letters, digits, dots, hyphens and underscores. Start with a letter, digit or underscore. Match case. Integral numeric IDs become strings. Keep leading zeros by entering text. Use unique IDs within each table, unique unit IDs across both generator and storage tables, and scenario names distinct even ignoring case. Use no file paths. The Frequency keyword largest selects a dispatch-based event.
+
+| Table | Values and units |
+|---|---|
+| Study | A system_id, a positive base_mva for line reactances, annual_hours and nominal_hz. A 50 Hz system is supported. Set annual_hours to the number of hours represented in the year, commonly 8760 or 8784. |
+| Buses | bus_id, nonnegative load_mw, optional load_profile key. Demand is load_mw times that column times the scenario load_factor. A blank key means flat demand. For absolute hourly MW set load_mw to 1. A transit bus can have zero load. |
+| Lines | Each line_id joins from_bus and to_bus. Enter positive x_pu and existing_mw, plus max_new_mw and annual_usd_mw. The upgrade changes the symmetric transfer rating at fixed reactance. Parallel branches are allowed. Omit only on a one-bus system. |
+| Generators | Enter unit_id, bus_id, technology, kind, renewable, existing_mw, min_new_mw, max_new_mw, annual_usd_mw, variable_usd_mwh and optional availability profile key. Use solar and wind for those groups, both with renewable set to yes and a required availability key. Other technology labels may also count as renewable with yes. Use no for nonrenewables. The kind is sync, ibr or other. It controls eligibility for frequency response. Blank availability gives unity. |
+| Storage | Optional batteries use unit_id, bus_id, existing_mw, min_new_mw, max_new_mw, duration_h, annual_usd_mw including energy cost, charge_eff, discharge_eff, soc_floor and start_soc. Efficiencies must be positive and at most one. SOC fractions satisfy 0 ≤ floor ≤ start ≤ 1. Discharge is positive in dispatch.csv. End energy must equal start energy per site. |
+| Profiles | Use consecutive integers in hour starting at 1, one row per chronological hour. Add a column for each referenced load multiplier or plant availability. Shared profiles are allowed. Each column must be linked. No gaps or unused columns. Loads may exceed 1. Availability must be between 0 and 1. |
+| Scenarios | One row per study. Specify name, positive load_factor, basis of capacity or energy, and relation of exact or at_least. Apply this relation to each nonblank renewable, solar and wind target. Optional storage_min_mw and storage_max_mw constrain total fleet power including existing batteries. Set them equal to fix the fleet total. Blank is unconstrained and zero is explicit. |
+| Frequency | Optional single row. Clear all its values or omit the table to disable the contingency screen. Supply calibrated parameters when available. See below. |
+
+Enter percentages such as 68% in formatted Excel share cells or 0.68 in JSON. Profile availability is a fraction. All costs, power bounds and time series must be finite and nonnegative. For a fixed asset use zero new MW bounds. To represent alternative battery durations use distinct IDs with distinct all-in annual prices. Both can be built unless otherwise constrained. Reactances must be on the Study MVA base.
+
+## Translating a conversation
+
+For chat changes, generate complete replacement arrays for only the changed Scenarios and/or Frequency tables. Start from the user's existing rows, preserve settings they did not change, and show material overrides. Use the same JSON patch in both validation and optimization. This example requests two independent studies and turns off the optional frequency test.
+
+```json
+{
+  "Scenarios": [
+    {"name":"Base","load_factor":1,"basis":"energy","relation":"at_least"},
+    {"name":"Clean","load_factor":1,"basis":"energy","relation":"at_least","renewable":0.68,"solar":0.2,"wind":0.15,"storage_min_mw":15}
+  ],
+  "Frequency": []
+}
+```
+
+```bash
+python3 "$ROOT/scripts/plan.py" --system "$FILE" --config "$PATCH" --validate
+python3 "$ROOT/scripts/plan.py" --system "$FILE" --config "$PATCH" --out study
+```
+
+For changes to assets or profiles, make a separate system JSON using the same schema, preserve the source and document changes. Use system.json for exact normalized inputs from a previous solve. Never import paper defaults into a custom study. Flag remnants of the demo when the user intends a real network. If the user supplies another format, map only fields with unambiguous units and meanings, then validate. Request missing data together. Do not infer costs, branch ratings or dynamics.
+
+## Interpretation and quality checks
+
+- The economic problem minimizes annualized incremental generation, storage and line investment plus annualized generation dispatch cost. Existing capital is sunk. New capacity is continuous. Each supplied hour has weight annual_hours divided by row count for operating cost. A 24-hour study weighted by 365 represents a repeated day. Do not call it a chronological 8,760-hour run. Check for likely incomplete or truncated inputs when a year was requested.
+- A capacity share uses installed generator MW excluding batteries. An energy share uses eligible generator dispatch divided by total demand MWh. Discharge is excluded to avoid double counting. Gross renewable generation may cover battery losses and can exceed served demand. No source tracking after charging is modeled. Solar and wind count within renewable. All demands must be served. There is no shedding penalty or relaxation.
+- The network is lossless DC with a reference angle at the first listed bus. Operating limits include per-site availability, nodal balance, line ratings, charge and discharge power, and cyclic energy with separate efficiencies. If the continuous solution charges and discharges the same site simultaneously, the solver enforces exclusive battery modes. It first tries a fixed feasible schedule of modes against the relaxed cost bound, then uses a mixed-integer program if necessary. No new transmission corridors, AC voltage, reactive power, commitment, reserves, ramping, or dynamic security constraints are modeled.
+- For exclusive modes the default relative cost tolerance is 0.0001 (0.01%). A feasible_bounded result is a feasible plan with a certified cost interval. Report its lower bound and gap to the feasible cost. Do not present that plan as an exact optimum or use an unresolved cost difference to rank competing options. Use `--gap 0` for the tightest solver test, subject to numerical tolerances and resource limits. The gap applies only to cost. Never relax physical operating limits or policy targets to close it.
+- Read source.json, system.json, comparison.csv and each result.json. Check solver status, constraint and cost residuals, window size and weight. Distinguish investment and operation in USD/year, normalized cost per MWh of demand, total versus added MW and battery MWh. Use assets.csv and lines.csv for location results. Use hourly.csv, dispatch.csv, loads.csv, flows.csv and the optional charge.csv, discharge.csv and soc.csv for operating questions. An hour index is one-based. Line flow is positive from the listed origin. A structurally valid input can be infeasible. Read errors.json or stderr and preserve successful scenarios.
+
+## Optional frequency screen and ANDES validation
+
+For an automatic time-domain study with a matching parameter file, follow [the ANDES workflow](andes.md). The economic model remains separate.
+
+Use trip equal to largest for dispatch, largest_capacity for installed MW among online machines or a specific online synchronous unit ID. A blank hour selects peak demand. The screen needs another synchronous unit online after the loss. Enter positive rocof_limit_hz_s, nadir_drop_limit_hz and steady_limit_hz as magnitudes. The nadir allowance must exceed the steady deviation. Use positive damping_pu and governor_s, turbine_fraction in [0,1], positive sg_m_s (M = 2H in seconds) and nonnegative sg_inverse_droop. Optional ibr_m_s and ibr_inverse_droop prescribe common controls or, if blank, request sizing. A 5% droop corresponds to inverse droop of 20. Example settings are illustrative.
+
+The aggregate frequency base is the installed generator plus battery MW before the event, distinct from the network reactance base. Synchronous response uses positively dispatched, surviving sync units. The IBR allocation uses installed ibr and battery capacity, with upward response limited by available power and 60 seconds of usable stored energy at the start of the hour. Inspect response.csv, the 60-second frequency.csv and ideal versus headroom-limited checks. Limited RoCoF uses the maximum absolute derivative sampled every 0.05 s. The limiting steady estimate assumes sustained headroom. Large disturbances may be outside the small-signal model's range. These are separate post-dispatch screens. For a supplied dynamic simulation or measured trace, use the time-series procedure in inputs.md with the user's actual nominal frequency and thresholds. Never report a missing screen as a pass.
+
+Run `python3 "$ROOT/scripts/verify_system.py"` for custom regression tests and `python3 "$ROOT/scripts/verify.py"` for the benchmark.

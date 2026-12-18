@@ -1,0 +1,110 @@
+"""Validate and execute user-supplied systems with no benchmark defaults."""
+import json
+from pathlib import Path
+import sys
+import numpy as np
+import pandas as pd
+import scipy
+from frequency import Controls,evaluate
+from system_input import read_file,validate,require
+from network_lp import optimize_system
+from tds_report import write_dynamic_report
+from dynamics import dynamics_template,dynamics_config,event_controls,run_dynamics
+
+
+def encode(o):
+    return json.dumps(o,default=lambda v:v.item(),allow_nan=False,indent=2)
+
+
+def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,andes_path=None,template=None):
+    raw,sha=read_file(path)
+    require(isinstance(raw,dict),'Supply a system object with named tables')
+    if override:
+        # Explicit, whole-table replacement for a chat request, never a hidden merge.
+        patch,_=read_file(override)
+        require(isinstance(patch,dict) and set(patch)<=set(['Scenarios','Frequency']),
+                'Custom --config must hold Scenarios and/or Frequency replacements')
+        raw.update(patch)
+    data=validate(raw)
+    if template:
+        require(andes_path is None,'Request a new parameter template or run ANDES separately.')
+        with Path(template).open('x',encoding='utf-8') as dest:
+            dest.write(encode(dynamics_template(data))+'\n')
+        print('Illustrative ANDES parameters written to',template)
+        return 0
+    if andes_path is None:
+        paired=Path(path).with_suffix('.andes.json')
+        if paired!=Path(path) and paired.is_file(): andes_path=paired
+    if str(andes_path)=='off': andes_path=None
+    if andes_path:
+        d,digest=dynamics_config(data,andes_path)
+    identity=dict(system=data['Study'][0],source_sha256=sha,
+        rows={k:len(v) for k,v in data.items()},scenarios=[r['name'] for r in data['Scenarios']],
+        overridden=list(patch) if override else [])
+    if andes_path:
+        identity.update(andes_parameters_sha256=digest,parameter_source=d['parameters'],
+                        andes_timing=d['timing'])
+    hours=len(data['Profiles'])
+    preflight=dict(**identity, hour_weight=data['Study'][0]['annual_hours']/hours,
+                   targets=data['Scenarios'], frequency=data['Frequency'],
+                   share_unit='fraction', power_unit='MW',
+                   scope='Input validation only. Feasibility requires solving.')
+    print(encode(preflight),flush=True)
+    if validate_only: return 0
+    out=Path(out)
+    out.mkdir(parents=True,exist_ok=False)
+    (out/'system.json').write_text(encode(data))
+    (out/'source.json').write_text(encode(identity))
+    if andes_path: (out/'andes_parameters.json').write_text(encode(d))
+    errors={}
+    rows=[]
+    for s in data['Scenarios']:
+        name=s['name']
+        print(f'Solving {name}',file=sys.stderr,flush=True)
+        try:
+            summary,frames,checks,solver,oper=optimize_system(data,s,timeout,gap)
+        except (ValueError,RuntimeError,ArithmeticError,np.linalg.LinAlgError) as exc:
+            errors[name]=str(exc)
+            continue
+        output=dict(**identity,scenario=s,solver=solver,checks=checks,summary=summary,
+                    versions=dict(scipy=scipy.__version__,numpy=np.__version__,pandas=pd.__version__))
+        target=out/name
+        target.mkdir()
+        row=summary.copy()
+        if data['Frequency']:
+            try:
+                c=Controls(nominal_hz=data['Study'][0]['nominal_hz'],**data['Frequency'][0])
+                if andes_path: c=event_controls(oper,c,d)
+                screen,trace,allocation=evaluate(oper,c)
+                screen['hour']=int(screen['time'])
+                output['screen']=screen
+                trace.to_csv(target/'frequency.csv',index=False)
+                frames['response']=allocation
+                row.update(trip=screen['trip'],trip_hour=screen['hour'],lost_mw=screen['lost_mw'],
+                    limited_nadir_hz=screen['limited_nadir_60s_hz'],limited_steady_hz=screen['limited_steady_hz'],
+                    limited_rocof_hz_s=screen['max_sampled_limited_rocof_hz_s'],
+                    limited_pass=all(screen['limited_checks'].values()))
+            except (ValueError,TypeError,RuntimeError,ArithmeticError) as exc:
+                output['screen_error']=str(exc)
+                row['screen_error']=str(exc)
+                errors[name]='Economic solve succeeded. Screen unavailable. '+str(exc)
+        for file,frame in frames.items():
+            frame.to_csv(target/(file+'.csv'),float_format='%.12g')
+        (target/'result.json').write_text(encode(output))
+        if andes_path:
+            print(f'Running ANDES for {name}',file=sys.stderr,flush=True)
+            error=run_dynamics(data,d,digest,frames,output,row,target)
+            if error: errors[name]='Planning completed. ANDES incomplete. '+error
+            (target/'result.json').write_text(encode(output))
+        print(encode(row),flush=True)
+        rows.append(row)
+        pd.DataFrame(rows).to_csv(out/'comparison.csv',index=False,float_format='%.12g')
+    if andes_path:
+        try:
+            write_dynamic_report(out,data)
+        except Exception as exc:
+            errors['report_error']=str(exc)
+    if errors:
+        (out/'errors.json').write_text(encode(errors))
+        print(encode(errors),file=sys.stderr)
+    return int(bool(errors))

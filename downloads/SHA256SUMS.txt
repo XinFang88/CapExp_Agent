@@ -1,0 +1,2 @@
+c8376887be4ee0b3648f2ee355136ad87bcee0e31d0fba7d7723581cce77eacc  CapExp-ChatGPT-0.1.0.zip
+fc35a6ac6f398ba0b15b25471f6e0d10eacd3f81c4835e93bf4032191dab6ec1  CapExp-Python-0.1.0.zip

@@ -1,0 +1,124 @@
+{
+  "format": "CapExp-ANDES-1",
+  "system_id": "Demo_3bus",
+  "parameters": "illustrative",
+  "slack_unit": "auto",
+  "timing": {
+    "event_s": 1.0,
+    "end_s": 21.0,
+    "step_s": 0.005,
+    "window_s": 0.5,
+    "tail_s": 5.0,
+    "settle_hz": 0.02,
+    "filter_s": 0.02,
+    "washout_s": 0.1,
+    "rocof_method": "sampled"
+  },
+  "buses": {
+    "North": {
+      "kv": 110.0,
+      "voltage_pu": 1.0,
+      "q_over_p": 0.1
+    },
+    "Coast": {
+      "kv": 110.0,
+      "voltage_pu": 1.0,
+      "q_over_p": 0.1
+    },
+    "Metro": {
+      "kv": 110.0,
+      "voltage_pu": 1.0,
+      "q_over_p": 0.1
+    }
+  },
+  "lines": {
+    "L12": {
+      "r_pu": 0.0,
+      "b_pu": 0.0,
+      "tap": 1.0,
+      "shift_deg": 0.0
+    },
+    "L23": {
+      "r_pu": 0.0,
+      "b_pu": 0.0,
+      "tap": 1.0,
+      "shift_deg": 0.0
+    },
+    "L13": {
+      "r_pu": 0.0,
+      "b_pu": 0.0,
+      "tap": 1.0,
+      "shift_deg": 0.0
+    }
+  },
+  "synchronous": {
+    "G1": {
+      "mva_per_mw": 1.15,
+      "xd1_pu": 0.2,
+      "damping_pu": 1.0,
+      "valve_s": 0.1,
+      "m_s": null,
+      "inverse_droop": null
+    },
+    "G2": {
+      "mva_per_mw": 1.15,
+      "xd1_pu": 0.2,
+      "damping_pu": 1.0,
+      "valve_s": 0.1,
+      "m_s": null,
+      "inverse_droop": null
+    }
+  },
+  "inverters": {
+    "PV1": {
+      "mva_per_mw": 1.15,
+      "xs_pu": 0.2,
+      "tc_s": 0.01,
+      "kv": 0.0,
+      "kp_v": 0.5,
+      "ki_v": 0.02,
+      "kp_i": 0.2,
+      "ki_i": 0.01
+    },
+    "PV2": {
+      "mva_per_mw": 1.15,
+      "xs_pu": 0.2,
+      "tc_s": 0.01,
+      "kv": 0.0,
+      "kp_v": 0.5,
+      "ki_v": 0.02,
+      "kp_i": 0.2,
+      "ki_i": 0.01
+    },
+    "W1": {
+      "mva_per_mw": 1.15,
+      "xs_pu": 0.2,
+      "tc_s": 0.01,
+      "kv": 0.0,
+      "kp_v": 0.5,
+      "ki_v": 0.02,
+      "kp_i": 0.2,
+      "ki_i": 0.01
+    },
+    "B1": {
+      "mva_per_mw": 1.15,
+      "xs_pu": 0.2,
+      "tc_s": 0.01,
+      "kv": 0.0,
+      "kp_v": 0.5,
+      "ki_v": 0.02,
+      "kp_i": 0.2,
+      "ki_i": 0.01
+    },
+    "B2": {
+      "mva_per_mw": 1.15,
+      "xs_pu": 0.2,
+      "tc_s": 0.01,
+      "kv": 0.0,
+      "kp_v": 0.5,
+      "ki_v": 0.02,
+      "kp_i": 0.2,
+      "ki_i": 0.01
+    }
+  }
+}

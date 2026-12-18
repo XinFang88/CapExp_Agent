@@ -1,0 +1,5 @@
+[
+  {"name":"PV50","hours":8760,"target_pct":50,"screen":{}},
+  {"name":"PV40","hours":8760,"target_pct":40,"screen":{}},
+  {"name":"PV30","hours":8760,"target_pct":30,"screen":{"trip":"gen_5"}}
+]

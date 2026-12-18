@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "capexp-agent"
+version = "0.1.0"
+description = "Generation capacity expansion planning and ANDES frequency simulations"
+readme = "README.md"
+requires-python = ">=3.11"
+license-files = ["LICENSE"]
+dynamic = ["dependencies"]
+
+[project.urls]
+Repository = "https://github.com/XinFang88/CapExp_Agent"
+Research = "https://doi.org/10.1109/TD48022.2026.11562562"
+
+[project.scripts]
+capexp = "CapExp:main"
+
+[tool.setuptools]
+py-modules = ["CapExp"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}

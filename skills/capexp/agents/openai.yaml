@@ -1,0 +1,15 @@
+interface:
+  display_name: CapExp
+  short_description: Plan grid expansion and test frequency with ANDES
+  default_prompt: Use $capexp to validate my grid data, compare solar, wind and battery
+    scenarios, and validate frequency in ANDES. If I have no data yet, give me both
+    input templates.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

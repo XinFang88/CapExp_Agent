@@ -1,0 +1,27 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "capexp",
+  "version": "0.1.0",
+  "description": "Plan grid capacity expansion and check frequency response with ANDES.",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "CapExp",
+        "shortDescription": "Compare expansion plans and run ANDES frequency simulations.",
+        "longDescription": "Use an Excel or JSON grid to compare wind, solar, storage and network investments. Check a generator trip with ANDES. Requires local Python and the listed dependencies.",
+        "defaultPrompt": [
+          "Give me the CapExp planning and dynamics templates.",
+          "Run the synthetic three-bus example and explain its frequency limits."
+        ]
+      }
+    }
+  },
+  "repository": "https://github.com/XinFang88/CapExp_Agent",
+  "keywords": [
+    "capacity-expansion",
+    "power-systems",
+    "frequency-stability",
+    "andes"
+  ]
+}
