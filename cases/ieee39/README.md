@@ -101,6 +101,35 @@ Machine extrema span four surviving synchronous rotors and seven REGF2 speed cha
 
 ![Bus 35 frequency, bus 36 rotor speed and surviving synchronous center of inertia with estimated paper nadirs](results/frequency.png)
 
+### Storage droop and steady-state frequency
+
+The 60 s replays increase the storage inverse-droop gain $K=1/R$ while keeping the original PV controls, dispatch, generator outage and network-base virtual inertia. For each battery, a gain multiplier $g$ divides the original REGF2 `wdrp` by $g$. It also divides the REGF2 time constant `mf × wdrp` by $g$. The multipliers below are ordered by **bus 38, 32, 34**.
+
+| PV | Battery size | Gain multipliers | Baseline COI (Hz) | New COI (Hz) | Steady state | Battery ratings |
+|---|---:|---|---:|---:|---|---|
+| 30% | Original | 2.8 / 2.8 / 2.8 | 59.742 | 59.736 | FAIL | MW and MVA exceeded |
+| 30% | +40% | 2.8 / 2.8 / 2.8 | 59.742 | 59.813 | PASS | Within limits |
+| 40% | Original | 2.8 / 2.8 / 2.8 | 59.743 | 59.809 | PASS | MW and MVA exceeded |
+| 40% | Original | 1.68 / 2.48 / 2.83 | 59.743 | 59.805 | PASS | Within limits |
+| 50% | Original | 2.8 / 2.8 / 2.8 | 59.746 | 59.814 | PASS | Within limits |
+
+Steady state requires the four surviving synchronous machines’ center of inertia (COI) and each of the 39 bus frequencies to average 59.8–60.2 Hz over the last five seconds, with a peak-to-peak range no greater than 0.02 Hz per channel. Battery checks cover MW, MVA and stored energy over the entire run. [Frequency and limit results](results/droop.csv) · [Individual battery settings and outputs](results/droop_units.csv)
+
+**30% PV.** The AC operating point leaves 222.25 MW of battery headroom. With 2.8 times the gain, all three batteries exceed both MW and MVA ratings during the transient. Their combined extra output at 60 s is only 176.01 MW. The separate expansion sensitivity increases the original 1,031.61 MW by 412.64 MW and adds 1,650.57 MWh. It scales battery MW, MVA and four-hour energy ratings together, holding initial stored MWh fixed. It also recalculates reactive sharing and converter gains on the new ratings. On the larger battery bases the effective $K$ is 186.2, twice the original 93.1. The 40% expansion is illustrative. Its size and cost have not been optimized.
+
+**40% PV.** Uniform gain increases overload the inverter at bus 38 and briefly exceed the active power rating at bus 32. Redistributing the response toward bus 34 removes both violations. The remaining margin is small at bus 38, where peak apparent power is 252.33 MVA against 252.79 MVA rated.
+
+**All five runs fail the overall validation.** PV output exceeds available irradiance, synchronous output exceeds scheduled capacity limits, and local nadir and RoCoF at bus 35 violate the study criteria. A steady-state pass is conditional on this modeled response. The annual plans and original decks remain unchanged.
+
+Run from the repository root with a fresh output directory. Each modified JSON deck, full trace and device audit is saved alongside its summary.
+
+```sh
+python cases/ieee39/replay.py --droop-factor 2.8 --out runs/droop/k28
+python cases/ieee39/replay.py --pv 40 --site-gains 1.68 2.48 2.83 --out runs/droop/site
+python cases/ieee39/replay.py --pv 30 --droop-factor 2.8 --size-factor 1.4 --out runs/droop/up
+python cases/ieee39/droop.py runs/droop
+```
+
 ### Storage inertia sensitivity
 
 **No tested increase met the 0.5 Hz/s limit.** The table shows the signed bus 35 rebound in the same 500 ms window for each setting. A single violating window rules out a pass across all buses. The baseline decks retain the original gains.

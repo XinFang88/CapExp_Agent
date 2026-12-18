@@ -175,6 +175,8 @@ The [case folder](cases/ieee39/) compares three fresh 8,760-hour optimizations a
 
 **The ANDES reconstruction does not reproduce the paper’s frequency pass.** Four solar plants and three batteries use **REGF2 grid-forming inverters**. After a 1,200 MW trip, all three final frequencies fall below 59.8 Hz, the local rebound exceeds 0.5 Hz/s and the simulated PV output exceeds the power available at the modeled irradiance. The original calibrated deck and measurement definitions are unavailable. The local dip at bus 35 differs from the surviving machines’ speed response.
 
+[Storage droop results](cases/ieee39/#storage-droop-and-steady-state-frequency) show how stronger primary response brings the final mean above 59.8 Hz at 40% and 50% PV. At 30% PV, only the separate battery expansion scenario meets this target. Local frequency and generation limits still fail.
+
 [Storage inertia sensitivity](cases/ieee39/#storage-inertia-sensitivity) covers 42 increases across the three scenarios. Raising battery inertia by 25% slightly increases the bus 35 rebound in every case.
 
 ![ANDES bus and rotor frequencies for the three PV shares, with nadirs estimated from the paper](cases/ieee39/results/frequency.png)
