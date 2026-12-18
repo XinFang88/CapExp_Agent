@@ -40,7 +40,9 @@ def main():
     cli = {name: ROOT / name for name in ("CapExp.py", "README.md", "LICENSE", "requirements.txt", "pyproject.toml")}
     for name in ("CapExp_System_Example.json", "CapExp_System_Template.xlsx", "CapExp_System_Template.andes.json"):
         cli[name] = SKILL / "assets" / name
-    outputs = [pack("ChatGPT", plugin), pack("Python", cli)]
+    pack("ChatGPT", plugin)
+    pack("Python", cli)
+    outputs = sorted(DIST.glob("*.zip"))
     hashes = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in outputs]
     (DIST / "SHA256SUMS.txt").write_bytes(("\n".join(hashes) + "\n").encode())
     print("\n".join(hashes))

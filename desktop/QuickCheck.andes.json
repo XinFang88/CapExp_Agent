@@ -1,0 +1,67 @@
+{
+  "format": "CapExp-ANDES-1",
+  "system_id": "Two_Bus_50Hz",
+  "parameters": "illustrative",
+  "slack_unit": "auto",
+  "timing": {
+    "event_s": 0.5,
+    "end_s": 7.0,
+    "step_s": 0.01,
+    "window_s": 0.5,
+    "tail_s": 2.0,
+    "settle_hz": 0.02,
+    "filter_s": 0.02,
+    "washout_s": 0.1,
+    "rocof_method": "sampled"
+  },
+  "buses": {
+    "77": {
+      "kv": 110.0,
+      "voltage_pu": 1.0,
+      "q_over_p": 0.1
+    },
+    "South": {
+      "kv": 110.0,
+      "voltage_pu": 1.0,
+      "q_over_p": 0.1
+    }
+  },
+  "lines": {
+    "branch": {
+      "r_pu": 0.0005,
+      "b_pu": 0.0,
+      "tap": 1.0,
+      "shift_deg": 0.0
+    }
+  },
+  "synchronous": {
+    "small": {
+      "mva_per_mw": 1.15,
+      "xd1_pu": 0.2,
+      "damping_pu": 1.0,
+      "valve_s": 0.1,
+      "m_s": null,
+      "inverse_droop": null
+    },
+    "big": {
+      "mva_per_mw": 1.15,
+      "xd1_pu": 0.2,
+      "damping_pu": 1.0,
+      "valve_s": 0.1,
+      "m_s": 16.0,
+      "inverse_droop": 22.0
+    }
+  },
+  "inverters": {
+    "store": {
+      "mva_per_mw": 1.15,
+      "xs_pu": 0.2,
+      "tc_s": 0.01,
+      "kv": 0.0,
+      "kp_v": 0.5,
+      "ki_v": 0.02,
+      "kp_i": 0.2,
+      "ki_i": 0.01
+    }
+  }
+}

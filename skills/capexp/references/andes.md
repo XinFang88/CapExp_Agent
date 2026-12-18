@@ -1,6 +1,6 @@
 # ANDES time-domain validation for user systems
 
-Use this workflow for a grid supplied in CapExp format. It implements the stages of the Basnet, Fang and Zhang paper. The data and controller choices in a new system determine the outcome. The planning notebook does not provide the authors' complete dynamic case or tuned controllers. Do not present an example as a replication of the published traces.
+Use this workflow for a grid supplied in CapExp format. It implements the stages of the [Basnet and Fang paper](https://ieeexplore.ieee.org/abstract/document/11562562). The data and controller choices in a new system determine the outcome. The planning notebook does not provide the authors' complete dynamic case or tuned controllers. Do not present an example as a replication of the published traces.
 
 ## Inputs and execution
 

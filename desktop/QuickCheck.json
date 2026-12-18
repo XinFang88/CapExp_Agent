@@ -1,0 +1,122 @@
+{
+  "Study": [
+    {
+      "system_id": "Two_Bus_50Hz",
+      "base_mva": 25,
+      "annual_hours": 8760,
+      "nominal_hz": 50
+    }
+  ],
+  "Buses": [
+    {
+      "bus_id": "77",
+      "load_mw": 20,
+      "load_profile": "demand"
+    },
+    {
+      "bus_id": "South",
+      "load_mw": 0,
+      "load_profile": null
+    }
+  ],
+  "Generators": [
+    {
+      "unit_id": "small",
+      "bus_id": "77",
+      "technology": "gas",
+      "kind": "sync",
+      "renewable": "no",
+      "existing_mw": 4,
+      "min_new_mw": 0,
+      "max_new_mw": 0,
+      "annual_usd_mw": 100,
+      "variable_usd_mwh": 5,
+      "availability": "derated"
+    },
+    {
+      "unit_id": "big",
+      "bus_id": "South",
+      "technology": "gas",
+      "kind": "sync",
+      "renewable": "no",
+      "existing_mw": 100,
+      "min_new_mw": 0,
+      "max_new_mw": 0,
+      "annual_usd_mw": 100,
+      "variable_usd_mwh": 12,
+      "availability": null
+    }
+  ],
+  "Profiles": [
+    {
+      "hour": 1,
+      "demand": 0.8,
+      "derated": 0.125
+    },
+    {
+      "hour": 2,
+      "demand": 1.0,
+      "derated": 0.125
+    },
+    {
+      "hour": 3,
+      "demand": 0.92,
+      "derated": 0.125
+    }
+  ],
+  "Scenarios": [
+    {
+      "name": "Ref",
+      "load_factor": 1,
+      "basis": "capacity",
+      "relation": "at_least",
+      "renewable": null,
+      "wind": null,
+      "solar": null,
+      "storage_min_mw": null,
+      "storage_max_mw": null
+    }
+  ],
+  "Lines": [
+    {
+      "line_id": "branch",
+      "from_bus": "77",
+      "to_bus": "South",
+      "x_pu": 0.04,
+      "existing_mw": 50,
+      "max_new_mw": 0,
+      "annual_usd_mw": 0
+    }
+  ],
+  "Storage": [
+    {
+      "unit_id": "store",
+      "bus_id": "South",
+      "existing_mw": 10,
+      "min_new_mw": 0,
+      "max_new_mw": 0,
+      "duration_h": 4,
+      "annual_usd_mw": 99000,
+      "charge_eff": 0.95,
+      "discharge_eff": 0.94,
+      "soc_floor": 0.1,
+      "start_soc": 0.5
+    }
+  ],
+  "Frequency": [
+    {
+      "trip": "small",
+      "hour": null,
+      "rocof_limit_hz_s": 0.5,
+      "nadir_drop_limit_hz": 0.5,
+      "steady_limit_hz": 0.2,
+      "damping_pu": 1,
+      "governor_s": 1.0,
+      "turbine_fraction": 0.3,
+      "sg_m_s": 15,
+      "sg_inverse_droop": 20,
+      "ibr_m_s": 12.0,
+      "ibr_inverse_droop": 20.0
+    }
+  ]
+}

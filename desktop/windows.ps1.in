@@ -1,0 +1,30 @@
+$ErrorActionPreference = 'Stop';
+$ProgressPreference = 'SilentlyContinue';
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12;
+if (-not [Environment]::Is64BitOperatingSystem) { throw '64-bit Windows is required.' };
+$dir = Join-Path ([IO.Path]::GetTempPath()) ('CapExp-' + [guid]::NewGuid().ToString('N'));
+New-Item -ItemType Directory -Path $dir | Out-Null;
+function Get-CheckedPackage($uri, $file, $expected) {
+    Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file;
+    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) { throw 'Download verification failed. Get a fresh installer.' };
+};
+try {
+    $kit = Join-Path $dir 'CapExp.zip';
+    $pack = Join-Path $dir 'uv.zip';
+    Get-CheckedPackage '@PAYLOAD_URL@' $kit '@PAYLOAD_SHA@';
+    Get-CheckedPackage 'https://github.com/astral-sh/uv/releases/download/@UV@/uv-x86_64-pc-windows-msvc.zip' $pack '@WIN_SHA@';
+    Expand-Archive -LiteralPath $pack -DestinationPath (Join-Path $dir 'uv');
+    $uv = (Get-ChildItem -LiteralPath (Join-Path $dir 'uv') -Recurse -File -Filter 'uv.exe' | Select-Object -First 1).FullName;
+    if (-not $uv) { throw 'Missing uv executable.' };
+    $env:UV_PYTHON_INSTALL_DIR = Join-Path $env:USERPROFILE '.capexp\runtime';
+    $env:UV_PYTHON_DOWNLOADS = 'automatic';
+    $env:UV_NO_PROGRESS = '1';
+    Write-Host 'Preparing private Python 3.12 in your account...';
+    & $uv --no-config venv --managed-python --python 3.12 (Join-Path $dir 'setup');
+    if ($LASTEXITCODE -ne 0) { throw 'Could not prepare Python.' };
+    $python = Join-Path $dir 'setup\Scripts\python.exe';
+    & $python -I -X utf8 $kit $uv;
+    if ($LASTEXITCODE -ne 0) { throw 'CapExp installation did not complete. Review the error above.' };
+} finally {
+    Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue;
+}

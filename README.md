@@ -1,54 +1,72 @@
 # CapExp Agent
 
-Plan generation, storage, and transmission expansion for a power system you supply. Compare annualized costs and renewable targets, then simulate a generator outage in ANDES. Use **ChatGPT desktop** to describe a study in plain language or run the **Python command line** directly.
+Use **ChatGPT desktop or Claude Desktop** to plan generation, storage and transmission investments, compare annual costs and check the frequency response after a generator outage. Bring your own grid in an Excel or JSON file, or start with the included examples.
 
-[Download the ChatGPT plugin](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-ChatGPT-0.1.0.zip) · [Download the Python kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Python-0.1.0.zip) · [File checksums](https://github.com/XinFang88/CapExp_Agent/blob/main/downloads/SHA256SUMS.txt)
+## Install CapExp Desktop 0.2.0
 
-**Research preview 0.1.0** · Python 3.12 recommended · ANDES 2.0.0
+**[Download for macOS](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-macOS.zip)** · **[Download for Windows](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Windows.zip)** · [Checksums](downloads/SHA256SUMS.txt)
 
-## Install
+| Computer | Run after extracting the ZIP |
+| --- | --- |
+| Mac with Apple silicon or Intel | Double-click **Install CapExp.command** in Finder. |
+| Windows 10 or 11, x64 | Double-click **Install CapExp.cmd** in File Explorer. |
 
-### 1. Prepare the numerical environment
+1. Open your preferred desktop app once, sign in, then fully quit both desktop apps before installation. Either app is sufficient.
+2. Download the ZIP for your computer using the links above, extract it and run the installer. Leave the window open while it downloads the software and performs a generator-trip test. The first run can take several minutes.
+3. Open the **Start here** instructions shown when setup finishes. Restart the app and approve local tools if prompted.
 
-Download and extract the **Python kit** above. Open a terminal in the extracted folder containing `requirements.txt`. Use [Python 3.12](https://www.python.org/downloads/) and an internet connection for the first installation.
+These launchers are unsigned research previews. Your operating system or institution may restrict downloaded scripts. Review the [source](desktop/) and follow your organization's software policy. The installation needs internet access to GitHub, GitHub release assets and the Python package index. It uses your own account and requires no manual Python installation or shell commands.
 
-**macOS or Linux**
+### Ask for a first study
+
+> Use CapExp to validate QuickCheck.json, run ANDES and check the finished job. Show the lost MW, frequency nadir, peak absolute RoCoF and whether the case passes.
+
+The small 50 Hz test loses 0.5 MW and should pass near 49.987 Hz with a peak absolute RoCoF near 0.130 Hz/s. Open **CapExp → Checks** in your home folder to see the installation receipt and first HTML report.
+
+> Use CapExp_System_Template.xlsx with its companion parameter file. Compare all three scenarios, their annualized costs, energy shares and storage needs. Run ANDES, explain the failed limits and give me the report path.
+
+The larger example deliberately exercises the reporting of violations. A completed simulation may fail an engineering criterion. A case where the outage leaves no online synchronous generator is inconclusive in this version.
+
+### Connect the desktop app
+
+| App | What to check after restarting |
+| --- | --- |
+| ChatGPT desktop | In a local conversation, choose **CapExp Desktop** in the @ menu. If needed, open **Plugins**, choose the local source shown by setup and select **Install**. The installer uses the Codex plugin command when available. |
+| Claude Desktop | Look for **capexp-desktop** among local tools. If Claude was missing at setup, open it once, quit fully and run the installer again. |
+| Either | Ask the assistant to call `capexp_systems`. Check that it reports the Inputs folder and the two test systems. Local tool availability depends on the app version and administrator settings. |
+
+For more detail see [OpenAI's local plugin guide](https://developers.openai.com/plugins/build/plugins) and [Claude Desktop local server setup](https://modelcontextprotocol.io/docs/develop/connect-local-servers). Each app uses its own account. CapExp makes no external LLM API calls. The numerical simulation runs locally. Your chat provider can process prompts and tool responses. Use only data approved for that service.
+
+### What the installer sets up
+
+- A private Python 3.12 installation under `~/.capexp` using [uv](https://docs.astral.sh/uv/), along with NumPy, pandas, SciPy, openpyxl, ANDES 2.0.0 and the MCP Python SDK. The installer checks the uv and CapExp downloads against embedded SHA-256 values.
+- **Planning uses SciPy and HiGHS. PyPSA is not required.** ANDES provides the AC initialization, generator trip and time-domain checks.
+- A local tool server shared by both clients. The server communicates over standard input and output. It starts on demand and accepts grid filenames inside the Inputs folder.
+- A personal ChatGPT plugin catalog entry and, when Claude is detected, a Claude Desktop configuration entry. Setup backs up changed settings alongside the originals. Existing templates, unrelated settings and study folders are preserved.
+
+### Bring your own grid
+
+Place an Excel workbook or system JSON in **CapExp → Inputs** under your home folder. Ask the assistant to validate it and generate an ANDES parameter template. Review the parameters and keep `my_grid.xlsx` and `my_grid.andes.json` together. Ask for a planning-only study when you have no dynamic data. Results are stored by job ID in **CapExp → Runs**. Keep the job ID for follow-up questions.
+
+> For my_grid.xlsx, compare minimum renewable energy shares of 60% and 75% with at least 15 MW of storage. Keep demand unchanged. Report solver gaps and total annual cost. Trip the largest dispatched synchronous unit at peak demand and check frequency limits with ANDES.
+
+### Troubleshooting and removal
+
+If setup stops, check the error in its window. It tests a full ANDES run before connecting the apps. If a client configuration needs review, check the message in **Start here**. Existing files with invalid JSON or conflicting CapExp entries are left unchanged. A repeat installation checks the existing release and keeps completed studies. If a launcher reports a checksum mismatch, download a fresh ZIP from this page.
+
+To remove the desktop integration, uninstall CapExp Desktop in the ChatGPT plugin list, quit both apps, and remove only the `capexp-desktop` entries in `~/.agents/plugins/marketplace.json` and Claude's `claude_desktop_config.json` if present. Remove `~/.capexp` once you no longer need the runtime. The separate `~/CapExp` folder holds your data and results. On Windows, `~` means your user profile.
+
+## Optional command-line workflow
+
+Skip this section if you use the desktop installers. The [standalone Python kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Python-0.1.0.zip) contains the original numerical program, templates and requirements. Extract it, open a terminal there and use an activated Python 3.12 environment.
 
 ```sh
-python3.12 -m venv .venv
-source .venv/bin/activate
 python -m pip install -r requirements.txt
-```
-
-**Windows Command Prompt**
-
-```bat
-py -3.12 -m venv .venv
-.venv\Scripts\activate.bat
-python -m pip install -r requirements.txt
-```
-
-### 2. Add the conversational interface
-
-1. Download the **ChatGPT plugin** above. Keep this second file zipped. Use the plugin ZIP linked above for import. The green Code button downloads the entire source tree.
-2. On [ChatGPT web](https://chatgpt.com/), open **Plugins → Add ZIP file** and choose the ChatGPT ZIP. Review the contents and complete the import. Access depends on your plan and workspace permissions. See [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256).
-3. In the same workspace on ChatGPT desktop, open a local thread with access to the extracted Python kit folder. Select **CapExp** from the @ menu. Ask it to use the Python interpreter in the folder's `.venv`.
-4. Try the prompt below. If your organization disables plugin import or local execution, use the command line in step 3.
-
-> Use the .venv in this folder. Validate the three-bus example, then run all three scenarios with ANDES. Compare annualized investment, operating cost, renewable energy share, frequency nadir and peak absolute RoCoF. Explain any failed limits.
-
-The conversational interface uses your ChatGPT account. The numerical tools call no external LLM API and require no LLM API key. ChatGPT still processes conversation content. Follow your data policies when using grid inputs. The standalone Python calculation can run independently of ChatGPT. Imported plugin copies need to be updated manually.
-
-### 3. Verify the installation from the command line
-
-In the activated environment, run the following from the extracted Python kit.
-
-```sh
 python CapExp.py grid CapExp_System_Template.xlsx --validate
 python CapExp.py grid CapExp_System_Template.xlsx --out demo
 ```
 
-The first command checks the data. The second optimizes the portfolios and runs ANDES because the companion JSON file is present. Initial model preparation can take several minutes. Choose a fresh output directory for each run.
+The validation command checks the data. The final command optimizes the portfolios and runs ANDES because the companion JSON file is present. Initial model preparation can take several minutes. Choose a fresh output directory for each run.
 
 | Check | Expected result |
 | --- | --- |
@@ -82,7 +100,7 @@ python CapExp.py grid my_grid.xlsx --out study_01
 
 Add `--andes off` for planning alone. For a separate dynamic parameter file, specify `--andes PATH`. The companion uses CapExp's parameter schema. A generic ANDES case requires mapping to that schema.
 
-### Questions to try in ChatGPT
+### Questions to try in ChatGPT or Claude
 
 - “Compare a 60% and a 75% minimum renewable energy share. Hold demand fixed and report new wind, solar, storage MW and MWh, and annual costs.”
 - “Which lines need expansion in the higher-renewables case? Show the congested hours.”
@@ -108,10 +126,12 @@ The [IEEE 39-bus workflow](https://github.com/XinFang88/CapExp_Agent/blob/main/s
 
 ### Development
 
-For development, clone this project and run `python -m pip install .` in a virtual environment. Run `python tools/check.py` for the regression suite and `python tools/package.py` to rebuild the two downloads. Plugin source is in `skills/capexp/`. The single-file command line is in `CapExp.py`. Keep both interfaces aligned when changing model logic. Publish only reviewed example data.
+The numerical source lives in `skills/capexp/`. The desktop bridge and installers live in `desktop/`. Use `python tools/check.py` to run the model regression suite. To build the installers, run `python desktop/build.py`. In a development environment with the numerical requirements and `mcp>=1.25,<2`, run `python desktop/check.py` to test the packaged workflow, protocol, settings merges and ANDES response. See [the installer design and tests](desktop/README.md).
 
-### Research and attribution
+## Cite the research
 
-Prasant Basnet, Xin Fang and Jiazi Zhang, [Frequency Stability Constrained Capacity Expansion Planning through Virtual Inertia and Droop Capacities Allocation of IBRs](https://doi.org/10.1109/TD48022.2026.11562562), IEEE PES T&D, 2026.
+P. Basnet and X. Fang, “[Frequency Stability Constrained Capacity Expansion Planning through Virtual Inertia and Droop Capacities Allocation of IBRs](https://ieeexplore.ieee.org/abstract/document/11562562),” *2026 IEEE/PES Transmission and Distribution Conference and Exposition (T&D)*, Chicago, IL, USA, May 2026. [DOI 10.1109/TD48022.2026.11562562](https://doi.org/10.1109/TD48022.2026.11562562).
+
+[IEEE Xplore](https://ieeexplore.ieee.org/abstract/document/11562562) · [BibTeX](citation.bib) · [GitHub citation metadata](CITATION.cff)
 
 The capacity expansion model and benchmark data are adapted from [Capacity_Expansion](https://github.com/XinFang88/Capacity_Expansion/tree/3d5898ad38aee178875012140325bded0cf0abe1). The original [BSD 3-Clause notice](LICENSE) is retained. Dynamic simulation uses [ANDES](https://docs.andes.app/).

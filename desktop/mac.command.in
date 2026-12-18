@@ -1,0 +1,39 @@
+#!/bin/bash
+# CapExp desktop installer. All applications run as the current user.
+set -euo pipefail
+umask 077
+PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+export PATH
+echo "CapExp Desktop @VERSION@   |   macOS"
+echo "Setting up private Python, ANDES, ChatGPT and Claude integrations."
+echo "Keep this window open. You will see the study folder after the test."
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/capexp.XXXXXXXX")"
+finish() {
+    result=$?
+    rm -rf -- "$tmp"
+    if [ "$result" -ne 0 ]; then
+        echo "Setup did not finish. Review the error above and retry after correcting it."
+        if [ -t 0 ]; then read -r -p "Press Return to close." unused || true; fi
+    fi
+}
+trap finish EXIT
+case "$(uname -m)" in
+    arm64) arch=aarch64; digest=@ARM_SHA@ ;;
+    x86_64) arch=x86_64; digest=@INTEL_SHA@ ;;
+    *) echo "This Mac architecture is unsupported."; exit 1 ;;
+esac
+download() {
+    curl --disable --proto '=https' --proto-redir '=https' -fSL --retry 3 --connect-timeout 20 --output "$2" "$1"
+    actual="$(shasum -a 256 "$2" | cut -c1-64)"
+    if [ "$actual" != "$3" ]; then echo "Download verification failed. Get a fresh installer."; exit 1; fi
+}
+download '@PAYLOAD_URL@' "$tmp/CapExp.zip" '@PAYLOAD_SHA@'
+download "https://github.com/astral-sh/uv/releases/download/@UV@/uv-$arch-apple-darwin.tar.gz" "$tmp/uv.tar.gz" "$digest"
+tar -xzf "$tmp/uv.tar.gz" -C "$tmp" "uv-$arch-apple-darwin/uv"
+uv="$tmp/uv-$arch-apple-darwin/uv"
+export UV_PYTHON_INSTALL_DIR="$HOME/.capexp/runtime"
+export UV_PYTHON_DOWNLOADS=automatic
+export UV_NO_PROGRESS=1
+echo "Preparing Python 3.12 in your account..."
+"$uv" --no-config venv --managed-python --python 3.12 "$tmp/setup"
+"$tmp/setup/bin/python" -I -X utf8 "$tmp/CapExp.zip" "$uv"
