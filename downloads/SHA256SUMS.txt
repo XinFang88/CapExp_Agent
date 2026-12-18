@@ -1,5 +1,5 @@
 c8376887be4ee0b3648f2ee355136ad87bcee0e31d0fba7d7723581cce77eacc  CapExp-ChatGPT-0.1.0.zip
 6cc7c42ffb4e803da0da2e4ab218d97a839e8cf635a5477c495e724d773c6832  CapExp-Desktop-0.2.0.zip
 fc35a6ac6f398ba0b15b25471f6e0d10eacd3f81c4835e93bf4032191dab6ec1  CapExp-Python-0.1.0.zip
-017aa0d11c8feb7e0617949f5978ee0dadd02e5d27d8a4a32037784d70765cfe  CapExp-Windows.zip
+215d5901ec01a554e046e4632854b003876ccb00feb47e7a9d9f30919b6ee8e6  CapExp-Windows.zip
 67aa59a8d1cda50d2c8e3afdc0504d3b764d9595b1cbfeae9bec31f87cde5d2f  CapExp-macOS.zip

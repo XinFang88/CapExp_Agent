@@ -6,14 +6,17 @@ $dir = Join-Path ([IO.Path]::GetTempPath()) ('CapExp-' + [guid]::NewGuid().ToStr
 New-Item -ItemType Directory -Path $dir | Out-Null;
 function Get-CheckedPackage($uri, $file, $expected) {
     Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $file;
-    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) { throw 'Download verification failed. Get a fresh installer.' };
+    $sha = [System.Security.Cryptography.SHA256]::Create();
+    try { $actual = [BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($file))).Replace('-', '') } finally { $sha.Dispose() };
+    if ($actual -ne $expected) { throw 'Download verification failed. Get a fresh installer.' };
 };
 try {
     $kit = Join-Path $dir 'CapExp.zip';
     $pack = Join-Path $dir 'uv.zip';
     Get-CheckedPackage '@PAYLOAD_URL@' $kit '@PAYLOAD_SHA@';
     Get-CheckedPackage 'https://github.com/astral-sh/uv/releases/download/@UV@/uv-x86_64-pc-windows-msvc.zip' $pack '@WIN_SHA@';
-    Expand-Archive -LiteralPath $pack -DestinationPath (Join-Path $dir 'uv');
+    Add-Type -AssemblyName System.IO.Compression.FileSystem;
+    [IO.Compression.ZipFile]::ExtractToDirectory($pack, (Join-Path $dir 'uv'));
     $uv = (Get-ChildItem -LiteralPath (Join-Path $dir 'uv') -Recurse -File -Filter 'uv.exe' | Select-Object -First 1).FullName;
     if (-not $uv) { throw 'Missing uv executable.' };
     $env:UV_PYTHON_INSTALL_DIR = Join-Path $env:USERPROFILE '.capexp\runtime';
