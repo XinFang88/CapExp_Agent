@@ -129,6 +129,8 @@ For example, Clean68 requires at least 68% renewable energy, 20% solar energy, 1
 
 ## 4. IEEE 39-bus benchmark and frequency validation
 
+[Compare the three annual plans with the paper](cases/ieee39/) and inspect the reconstructed ANDES results for the same peak-hour schedules.
+
 ### Benchmark differences
 
 The [benchmark formulation](skills/capexp/scripts/model.py) optimizes total site capacities and ratings. Its objective prices those totals and applies $8760/T$ to hourly generator costs. The original notebook's solver objective subtracts a fixed line reference cost of USD 23,515,200. This affects objective reporting but preserves the minimizing portfolio.

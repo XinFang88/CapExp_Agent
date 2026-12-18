@@ -1,0 +1,20 @@
+[
+  {
+    "name": "PV30",
+    "layout": "notebook",
+    "hours": 8760,
+    "target_pct": 30
+  },
+  {
+    "name": "PV40",
+    "layout": "notebook",
+    "hours": 8760,
+    "target_pct": 40
+  },
+  {
+    "name": "PV50",
+    "layout": "notebook",
+    "hours": 8760,
+    "target_pct": 50
+  }
+]

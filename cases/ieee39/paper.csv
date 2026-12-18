@@ -1,0 +1,4 @@
+pv_pct,table2_gen_musd,table2_line_musd,table2_total_musd,table3_m_s,table3_k,table3_virtual_m_s,table3_virtual_k,machine_m_s,machine_k,figure,approx_rocof_magnitude_hz_s,approx_nadir_hz,approx_endpoint_hz
+30,2850.56,12.50,2863.07,39.79,44.87,35.22,35.62,91.156,93.10,4,0.461,59.767,59.801
+40,2865.73,12.60,2877.98,31.79,39.51,28.39,31.98,58.00,67.33,5,0.477,59.771,59.798
+50,2907.35,13.07,2907.35,24.25,34.11,21.51,28.09,36.86,49.10,8,0.494,59.790,59.799

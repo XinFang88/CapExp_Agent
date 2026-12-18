@@ -170,6 +170,8 @@ The limited screen also caps each surviving generator's upward response. It solv
 
 ## 5. ANDES time-domain validation
 
+The [IEEE 39-bus study](cases/ieee39/) applies the published inverter gains to three optimized portfolios. It compares the stock ANDES network with the planning data and reports bus measurements, rotor speeds, power limits and numerical sensitivities separately.
+
 ### Initialize the network and verify the trip
 
 For a custom grid, the [ANDES adapter](skills/capexp/scripts/dynamics.py) solves AC power flow, initializes the machines and applies a generator trip at $t_e$. In the differential-algebraic model, $x$ contains dynamic states, $z$ contains algebraic variables and $\sigma$ denotes the connected equipment.

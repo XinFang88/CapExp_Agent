@@ -1,0 +1,5591 @@
+{
+  "_config": [
+    {
+      "section": "System",
+      "key": "freq",
+      "value": 60.0
+    },
+    {
+      "section": "System",
+      "key": "mva",
+      "value": 100.0
+    },
+    {
+      "section": "System",
+      "key": "diag_eps",
+      "value": 1e-08
+    },
+    {
+      "section": "System",
+      "key": "warn_abnormal",
+      "value": 1
+    },
+    {
+      "section": "PFlow",
+      "key": "linsolve",
+      "value": 0
+    },
+    {
+      "section": "PFlow",
+      "key": "tol",
+      "value": 1e-08
+    },
+    {
+      "section": "PFlow",
+      "key": "max_iter",
+      "value": 25
+    },
+    {
+      "section": "PFlow",
+      "key": "method",
+      "value": "NR"
+    },
+    {
+      "section": "PFlow",
+      "key": "n_factorize",
+      "value": 4
+    },
+    {
+      "section": "PFlow",
+      "key": "report",
+      "value": 1
+    },
+    {
+      "section": "PFlow",
+      "key": "degree",
+      "value": 0
+    },
+    {
+      "section": "PFlow",
+      "key": "init_tds",
+      "value": 0
+    },
+    {
+      "section": "PFlow",
+      "key": "linesearch",
+      "value": 1
+    },
+    {
+      "section": "TDS",
+      "key": "linsolve",
+      "value": 0
+    },
+    {
+      "section": "TDS",
+      "key": "method",
+      "value": "trapezoid"
+    },
+    {
+      "section": "TDS",
+      "key": "tol",
+      "value": 1e-06
+    },
+    {
+      "section": "TDS",
+      "key": "t0",
+      "value": 0.0
+    },
+    {
+      "section": "TDS",
+      "key": "tf",
+      "value": 60.0
+    },
+    {
+      "section": "TDS",
+      "key": "fixt",
+      "value": 1
+    },
+    {
+      "section": "TDS",
+      "key": "shrinkt",
+      "value": 1
+    },
+    {
+      "section": "TDS",
+      "key": "honest",
+      "value": 0
+    },
+    {
+      "section": "TDS",
+      "key": "tstep",
+      "value": 0.005
+    },
+    {
+      "section": "TDS",
+      "key": "max_iter",
+      "value": 15
+    },
+    {
+      "section": "TDS",
+      "key": "refresh_event",
+      "value": 0
+    },
+    {
+      "section": "TDS",
+      "key": "test_init",
+      "value": 1
+    },
+    {
+      "section": "TDS",
+      "key": "check_conn",
+      "value": 1
+    },
+    {
+      "section": "TDS",
+      "key": "criteria",
+      "value": 0
+    },
+    {
+      "section": "TDS",
+      "key": "ddelta_limit",
+      "value": 180
+    },
+    {
+      "section": "TDS",
+      "key": "g_scale",
+      "value": 1
+    },
+    {
+      "section": "TDS",
+      "key": "reset_tiny",
+      "value": 1
+    },
+    {
+      "section": "TDS",
+      "key": "qrt",
+      "value": 0
+    },
+    {
+      "section": "TDS",
+      "key": "kqrt",
+      "value": 1.0
+    },
+    {
+      "section": "TDS",
+      "key": "store_z",
+      "value": 0
+    },
+    {
+      "section": "TDS",
+      "key": "store_f",
+      "value": 0
+    },
+    {
+      "section": "TDS",
+      "key": "store_h",
+      "value": 0
+    },
+    {
+      "section": "TDS",
+      "key": "store_i",
+      "value": 0
+    },
+    {
+      "section": "TDS",
+      "key": "limit_store",
+      "value": 0
+    },
+    {
+      "section": "TDS",
+      "key": "max_store",
+      "value": 900
+    },
+    {
+      "section": "TDS",
+      "key": "save_every",
+      "value": 1
+    },
+    {
+      "section": "TDS",
+      "key": "save_mode",
+      "value": "auto"
+    },
+    {
+      "section": "TDS",
+      "key": "no_tqdm",
+      "value": 1
+    },
+    {
+      "section": "TDS",
+      "key": "chatter_iter",
+      "value": 4
+    },
+    {
+      "section": "TDS",
+      "key": "linesearch",
+      "value": 1
+    },
+    {
+      "section": "TDS",
+      "key": "dtmax",
+      "value": 0
+    },
+    {
+      "section": "TDS",
+      "key": "dtmin_adapt",
+      "value": 0
+    },
+    {
+      "section": "TDS",
+      "key": "abstol",
+      "value": 1e-06
+    },
+    {
+      "section": "TDS",
+      "key": "reltol",
+      "value": 0.001
+    },
+    {
+      "section": "EIG",
+      "key": "linsolve",
+      "value": 0
+    },
+    {
+      "section": "EIG",
+      "key": "plot",
+      "value": 0
+    },
+    {
+      "section": "EIG",
+      "key": "tol",
+      "value": 1e-06
+    },
+    {
+      "section": "EIG",
+      "key": "gy_tol",
+      "value": 1e-06
+    },
+    {
+      "section": "SE",
+      "key": "linsolve",
+      "value": 0
+    },
+    {
+      "section": "SE",
+      "key": "tol",
+      "value": 0.0001
+    },
+    {
+      "section": "SE",
+      "key": "max_iter",
+      "value": 100
+    },
+    {
+      "section": "SE",
+      "key": "flat_start",
+      "value": 0
+    },
+    {
+      "section": "SE",
+      "key": "report",
+      "value": 1
+    },
+    {
+      "section": "CPF",
+      "key": "linsolve",
+      "value": 0
+    },
+    {
+      "section": "CPF",
+      "key": "parameterization",
+      "value": "pseudo_arclength"
+    },
+    {
+      "section": "CPF",
+      "key": "step",
+      "value": 0.1
+    },
+    {
+      "section": "CPF",
+      "key": "step_min",
+      "value": 0.0001
+    },
+    {
+      "section": "CPF",
+      "key": "step_max",
+      "value": 0.5
+    },
+    {
+      "section": "CPF",
+      "key": "adapt_step",
+      "value": 1
+    },
+    {
+      "section": "CPF",
+      "key": "tol",
+      "value": 1e-06
+    },
+    {
+      "section": "CPF",
+      "key": "max_iter",
+      "value": 20
+    },
+    {
+      "section": "CPF",
+      "key": "max_steps",
+      "value": 500
+    },
+    {
+      "section": "CPF",
+      "key": "stop_at",
+      "value": "NOSE"
+    },
+    {
+      "section": "CPF",
+      "key": "report",
+      "value": 1
+    },
+    {
+      "section": "Summary",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "Summary",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "Summary",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "Output",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "Output",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "Output",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "Toggle",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "Toggle",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "Toggle",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "Fault",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "Fault",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "Fault",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "Fault",
+      "key": "restore",
+      "value": 1
+    },
+    {
+      "section": "Fault",
+      "key": "mode",
+      "value": 1
+    },
+    {
+      "section": "Fault",
+      "key": "scale",
+      "value": 1.0
+    },
+    {
+      "section": "Alter",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "Alter",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "Alter",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "TimeSeries",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "TimeSeries",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "TimeSeries",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "Bus",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "Bus",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "Bus",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "Bus",
+      "key": "flat_start",
+      "value": 0
+    },
+    {
+      "section": "PQ",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "PQ",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "PQ",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "PQ",
+      "key": "pq2z",
+      "value": 0
+    },
+    {
+      "section": "PQ",
+      "key": "p2p",
+      "value": 0.0
+    },
+    {
+      "section": "PQ",
+      "key": "p2i",
+      "value": 0.0
+    },
+    {
+      "section": "PQ",
+      "key": "p2z",
+      "value": 1.0
+    },
+    {
+      "section": "PQ",
+      "key": "q2q",
+      "value": 0.0
+    },
+    {
+      "section": "PQ",
+      "key": "q2i",
+      "value": 0.0
+    },
+    {
+      "section": "PQ",
+      "key": "q2z",
+      "value": 1.0
+    },
+    {
+      "section": "PV",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "PV",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "PV",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "PV",
+      "key": "pv2pq",
+      "value": 0
+    },
+    {
+      "section": "PV",
+      "key": "npv2pq",
+      "value": 0
+    },
+    {
+      "section": "PV",
+      "key": "min_iter",
+      "value": 2
+    },
+    {
+      "section": "PV",
+      "key": "err_tol",
+      "value": 0.01
+    },
+    {
+      "section": "PV",
+      "key": "abs_violation",
+      "value": 1
+    },
+    {
+      "section": "Slack",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "Slack",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "Slack",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "Slack",
+      "key": "pv2pq",
+      "value": 0
+    },
+    {
+      "section": "Slack",
+      "key": "npv2pq",
+      "value": 0
+    },
+    {
+      "section": "Slack",
+      "key": "min_iter",
+      "value": 2
+    },
+    {
+      "section": "Slack",
+      "key": "err_tol",
+      "value": 0.01
+    },
+    {
+      "section": "Slack",
+      "key": "abs_violation",
+      "value": 1
+    },
+    {
+      "section": "Slack",
+      "key": "av2pv",
+      "value": 0
+    },
+    {
+      "section": "Shunt",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "Shunt",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "Shunt",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "ShuntTD",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "ShuntTD",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "ShuntTD",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "ShuntSw",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "ShuntSw",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "ShuntSw",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "ShuntSw",
+      "key": "min_iter",
+      "value": 2
+    },
+    {
+      "section": "ShuntSw",
+      "key": "err_tol",
+      "value": 0.01
+    },
+    {
+      "section": "Fortescue",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "Fortescue",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "Fortescue",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "Line",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "Line",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "Line",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "Jumper",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "Jumper",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "Jumper",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "Area",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "Area",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "Area",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "ACE",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "ACE",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "ACE",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "ACE",
+      "key": "freq_model",
+      "value": "BusFreq"
+    },
+    {
+      "section": "ACE",
+      "key": "interval",
+      "value": 4.0
+    },
+    {
+      "section": "ACE",
+      "key": "offset",
+      "value": 0.0
+    },
+    {
+      "section": "ACEc",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "ACEc",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "ACEc",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "ACEc",
+      "key": "freq_model",
+      "value": "BusFreq"
+    },
+    {
+      "section": "ZIP",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "ZIP",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "ZIP",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "FLoad",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "FLoad",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "FLoad",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "GENCLS",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "GENCLS",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "GENCLS",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "GENCLS",
+      "key": "vf_lower",
+      "value": 1.0
+    },
+    {
+      "section": "GENCLS",
+      "key": "vf_upper",
+      "value": 5.0
+    },
+    {
+      "section": "GENROU",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "GENROU",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "GENROU",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "GENROU",
+      "key": "vf_lower",
+      "value": 1.0
+    },
+    {
+      "section": "GENROU",
+      "key": "vf_upper",
+      "value": 5.0
+    },
+    {
+      "section": "PLBVFU1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "PLBVFU1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "PLBVFU1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "TG2",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "TG2",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "TG2",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "TG2",
+      "key": "deadband",
+      "value": 0
+    },
+    {
+      "section": "TG2",
+      "key": "hardlimit",
+      "value": 1
+    },
+    {
+      "section": "TGOV1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "TGOV1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "TGOV1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "TGOV1DB",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "TGOV1DB",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "TGOV1DB",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "TGOV1N",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "TGOV1N",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "TGOV1N",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "TGOV1NDB",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "TGOV1NDB",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "TGOV1NDB",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "IEEEG1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "IEEEG1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "IEEEG1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "IEESGO",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "IEESGO",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "IEESGO",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "GAST",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "GAST",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "GAST",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "HYGOV",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "HYGOV",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "HYGOV",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "HYGOVDB",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "HYGOVDB",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "HYGOVDB",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "HYGOV4",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "HYGOV4",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "HYGOV4",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "SHAFT5",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "SHAFT5",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "SHAFT5",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "IEEEVC",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "IEEEVC",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "IEEEVC",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "EXDC2",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "EXDC2",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "EXDC2",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "IEEEX1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "IEEEX1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "IEEEX1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "ESDC1A",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "ESDC1A",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "ESDC1A",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "ESDC2A",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "ESDC2A",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "ESDC2A",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "EXST1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "EXST1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "EXST1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "ESST3A",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "ESST3A",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "ESST3A",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "SEXS",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "SEXS",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "SEXS",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "IEEET1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "IEEET1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "IEEET1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "EXAC1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "EXAC1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "EXAC1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "EXAC2",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "EXAC2",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "EXAC2",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "EXAC4",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "EXAC4",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "EXAC4",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "ESST4B",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "ESST4B",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "ESST4B",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "ESST4B",
+      "key": "ksr",
+      "value": 2
+    },
+    {
+      "section": "ESST4B",
+      "key": "ksm",
+      "value": 2
+    },
+    {
+      "section": "AC8B",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "AC8B",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "AC8B",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "AC8B",
+      "key": "ks",
+      "value": 2
+    },
+    {
+      "section": "IEEET3",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "IEEET3",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "IEEET3",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "ESAC1A",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "ESAC1A",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "ESAC1A",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "ESST1A",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "ESST1A",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "ESST1A",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "ESAC5A",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "ESAC5A",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "ESAC5A",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "IEEEST",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "IEEEST",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "IEEEST",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "IEEEST",
+      "key": "freq_model",
+      "value": "BusFreq"
+    },
+    {
+      "section": "ST2CUT",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "ST2CUT",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "ST2CUT",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "ST2CUT",
+      "key": "freq_model",
+      "value": "BusFreq"
+    },
+    {
+      "section": "Motor3",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "Motor3",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "Motor3",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "Motor5",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "Motor5",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "Motor5",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "BusFreq",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "BusFreq",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "BusFreq",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "BusROCOF",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "BusROCOF",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "BusROCOF",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "PMU",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "PMU",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "PMU",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "PLL1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "PLL1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "PLL1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "PLL2",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "PLL2",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "PLL2",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "FreqDiv",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "FreqDiv",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "FreqDiv",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "Node",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "Node",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "Node",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "Node",
+      "key": "flat_start",
+      "value": 0
+    },
+    {
+      "section": "Ground",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "Ground",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "Ground",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "R",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "R",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "R",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "L",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "L",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "L",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "C",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "C",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "C",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "RCp",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "RCp",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "RCp",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "RCs",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "RCs",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "RCs",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "RLs",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "RLs",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "RLs",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "RLCs",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "RLCs",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "RLCs",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "RLCp",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "RLCp",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "RLCp",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "VSCShunt",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "VSCShunt",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "VSCShunt",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "REGCA1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "REGCA1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "REGCA1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "REGCP1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "REGCP1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "REGCP1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "REECA1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "REECA1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "REECA1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "REECA1",
+      "key": "kqs",
+      "value": 2
+    },
+    {
+      "section": "REECA1",
+      "key": "kvs",
+      "value": 2
+    },
+    {
+      "section": "REECA1",
+      "key": "tpfilt",
+      "value": 0.02
+    },
+    {
+      "section": "REECA1E",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "REECA1E",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "REECA1E",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "REECA1E",
+      "key": "kqs",
+      "value": 2
+    },
+    {
+      "section": "REECA1E",
+      "key": "kvs",
+      "value": 2
+    },
+    {
+      "section": "REECA1E",
+      "key": "tpfilt",
+      "value": 0.02
+    },
+    {
+      "section": "REECA1G",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "REECA1G",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "REECA1G",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "REECA1G",
+      "key": "kqs",
+      "value": 2
+    },
+    {
+      "section": "REECA1G",
+      "key": "kvs",
+      "value": 2
+    },
+    {
+      "section": "REECA1G",
+      "key": "tpfilt",
+      "value": 0.02
+    },
+    {
+      "section": "REECB1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "REECB1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "REECB1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "REECB1",
+      "key": "kqs",
+      "value": 2
+    },
+    {
+      "section": "REECB1",
+      "key": "kvs",
+      "value": 2
+    },
+    {
+      "section": "REECB1",
+      "key": "tpfilt",
+      "value": 0.02
+    },
+    {
+      "section": "REPCA1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "REPCA1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "REPCA1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "REPCA1",
+      "key": "kqs",
+      "value": 2
+    },
+    {
+      "section": "REPCA1",
+      "key": "ksg",
+      "value": 2
+    },
+    {
+      "section": "REPCA1",
+      "key": "freeze",
+      "value": 1
+    },
+    {
+      "section": "WTDTA1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "WTDTA1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "WTDTA1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "WTDS",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "WTDS",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "WTDS",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "WTARA1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "WTARA1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "WTARA1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "WTPTA1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "WTPTA1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "WTPTA1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "WTTQA1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "WTTQA1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "WTTQA1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "WTARV1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "WTARV1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "WTARV1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "REGCV1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "REGCV1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "REGCV1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "REGCV2",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "REGCV2",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "REGCV2",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "REGF1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "REGF1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "REGF1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "REGF2",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "REGF2",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "REGF2",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "REGF3",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "REGF3",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "REGF3",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "PVD1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "PVD1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "PVD1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "PVD1",
+      "key": "plim",
+      "value": 1
+    },
+    {
+      "section": "ESD1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "ESD1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "ESD1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "ESD1",
+      "key": "plim",
+      "value": 1
+    },
+    {
+      "section": "EV1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "EV1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "EV1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "EV1",
+      "key": "plim",
+      "value": 1
+    },
+    {
+      "section": "EV2",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "EV2",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "EV2",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "EV2",
+      "key": "plim",
+      "value": 1
+    },
+    {
+      "section": "DGPRCT1",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "DGPRCT1",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "DGPRCT1",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "DGPRCTExt",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "DGPRCTExt",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "DGPRCTExt",
+      "key": "adjust_upper",
+      "value": 1
+    },
+    {
+      "section": "COI",
+      "key": "allow_adjust",
+      "value": 1
+    },
+    {
+      "section": "COI",
+      "key": "adjust_lower",
+      "value": 0
+    },
+    {
+      "section": "COI",
+      "key": "adjust_upper",
+      "value": 1
+    }
+  ],
+  "Toggle": [
+    {
+      "idx": "Toggle_1",
+      "u": 1.0,
+      "name": "Toggle_1",
+      "model": "GENROU",
+      "dev": "GENROU_6",
+      "t": 5.0
+    }
+  ],
+  "Bus": [
+    {
+      "idx": 1,
+      "u": 1.0,
+      "name": "BUS1",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 1.03145,
+      "a0": -0.2140960486836404,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 1,
+      "owner": 2
+    },
+    {
+      "idx": 2,
+      "u": 1.0,
+      "name": "BUS2",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 1.00247,
+      "a0": -0.2502156375536631,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 1,
+      "owner": 2
+    },
+    {
+      "idx": 3,
+      "u": 1.0,
+      "name": "LOAD3",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.95348,
+      "a0": -0.33425324103719,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 1,
+      "owner": 2
+    },
+    {
+      "idx": 4,
+      "u": 1.0,
+      "name": "LOAD4",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.93103,
+      "a0": -0.3362516430307235,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 2,
+      "owner": 2
+    },
+    {
+      "idx": 5,
+      "u": 1.0,
+      "name": "BUS5",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.91744,
+      "a0": -0.3048758590676215,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 2,
+      "owner": 2
+    },
+    {
+      "idx": 6,
+      "u": 1.0,
+      "name": "BUS6",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.91858,
+      "a0": -0.2919185347008156,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 2,
+      "owner": 2
+    },
+    {
+      "idx": 7,
+      "u": 1.0,
+      "name": "LOAD7",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.86255,
+      "a0": -0.3252263981458753,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 2,
+      "owner": 2
+    },
+    {
+      "idx": 8,
+      "u": 1.0,
+      "name": "LOAD8",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.87995,
+      "a0": -0.3321710632395608,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 2,
+      "owner": 2
+    },
+    {
+      "idx": 9,
+      "u": 1.0,
+      "name": "BUS9",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.9788,
+      "a0": -0.2448749300425604,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 2,
+      "owner": 2
+    },
+    {
+      "idx": 10,
+      "u": 1.0,
+      "name": "BUS10",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.95616,
+      "a0": -0.2564970775315906,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 2,
+      "owner": 2
+    },
+    {
+      "idx": 11,
+      "u": 1.0,
+      "name": "BUS11",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.94295,
+      "a0": -0.27025376269581,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 2,
+      "owner": 2
+    },
+    {
+      "idx": 12,
+      "u": 1.0,
+      "name": "LOAD12",
+      "Vn": 138.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.94491,
+      "a0": -0.3002646991838525,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 2,
+      "owner": 2
+    },
+    {
+      "idx": 13,
+      "u": 1.0,
+      "name": "BUS13",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.95234,
+      "a0": -0.2721544262512318,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 2,
+      "owner": 2
+    },
+    {
+      "idx": 14,
+      "u": 1.0,
+      "name": "BUS14",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.94651,
+      "a0": -0.3029018916836159,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 2,
+      "zone": 3,
+      "owner": 2
+    },
+    {
+      "idx": 15,
+      "u": 1.0,
+      "name": "LOAD15",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.95647,
+      "a0": -0.3140266203358277,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 2,
+      "zone": 3,
+      "owner": 2
+    },
+    {
+      "idx": 16,
+      "u": 1.0,
+      "name": "LOAD16",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.97673,
+      "a0": -0.2877943216783529,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 2,
+      "zone": 3,
+      "owner": 2
+    },
+    {
+      "idx": 17,
+      "u": 1.0,
+      "name": "BUS17",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.97495,
+      "a0": -0.3076456965905365,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 1,
+      "owner": 2
+    },
+    {
+      "idx": 18,
+      "u": 1.0,
+      "name": "LOAD18",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.9652,
+      "a0": -0.3261688759419523,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 1,
+      "owner": 2
+    },
+    {
+      "idx": 19,
+      "u": 1.0,
+      "name": "BUS19",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 1.02958,
+      "a0": -0.2038387486696698,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 2,
+      "zone": 4,
+      "owner": 2
+    },
+    {
+      "idx": 20,
+      "u": 1.0,
+      "name": "LOAD20",
+      "Vn": 138.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.97981,
+      "a0": -0.2297045281842257,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 2,
+      "zone": 4,
+      "owner": 2
+    },
+    {
+      "idx": 21,
+      "u": 1.0,
+      "name": "LOAD21",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.99298,
+      "a0": -0.2427665723061513,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 2,
+      "zone": 3,
+      "owner": 2
+    },
+    {
+      "idx": 22,
+      "u": 1.0,
+      "name": "BUS22",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 1.02902,
+      "a0": -0.1614988063455393,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 2,
+      "zone": 3,
+      "owner": 2
+    },
+    {
+      "idx": 23,
+      "u": 1.0,
+      "name": "LOAD23",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 1.02329,
+      "a0": -0.1650837126291357,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 2,
+      "zone": 4,
+      "owner": 2
+    },
+    {
+      "idx": 24,
+      "u": 1.0,
+      "name": "LOAD24",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.98714,
+      "a0": -0.2857313425024957,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 2,
+      "zone": 3,
+      "owner": 2
+    },
+    {
+      "idx": 25,
+      "u": 1.0,
+      "name": "LOAD25",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 1.02124,
+      "a0": -0.2356037410559665,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 1,
+      "owner": 2
+    },
+    {
+      "idx": 26,
+      "u": 1.0,
+      "name": "LOAD26",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 1.01034,
+      "a0": -0.2660562458447636,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 1,
+      "owner": 2
+    },
+    {
+      "idx": 27,
+      "u": 1.0,
+      "name": "LOAD27",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.98758,
+      "a0": -0.3070592659618664,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 1,
+      "owner": 2
+    },
+    {
+      "idx": 28,
+      "u": 1.0,
+      "name": "LOAD28",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 1.02015,
+      "a0": -0.2013813250828617,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 2,
+      "zone": 3,
+      "owner": 2
+    },
+    {
+      "idx": 29,
+      "u": 1.0,
+      "name": "LOAD29",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 1.02428,
+      "a0": -0.1509378190417216,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 2,
+      "zone": 3,
+      "owner": 2
+    },
+    {
+      "idx": 30,
+      "u": 1.0,
+      "name": "GEN30",
+      "Vn": 34.5,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 1.00458,
+      "a0": -0.2041424359595168,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 1,
+      "owner": 1
+    },
+    {
+      "idx": 31,
+      "u": 1.0,
+      "name": "GEN31",
+      "Vn": 34.5,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.90644,
+      "a0": -0.1583205617776576,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 2,
+      "owner": 1
+    },
+    {
+      "idx": 32,
+      "u": 1.0,
+      "name": "GEN32",
+      "Vn": 21.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.97522,
+      "a0": -0.1067635356737451,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 2,
+      "owner": 1
+    },
+    {
+      "idx": 33,
+      "u": 1.0,
+      "name": "GEN33",
+      "Vn": 21.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 0.9972,
+      "a0": -0.1119541448691763,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 2,
+      "zone": 4,
+      "owner": 1
+    },
+    {
+      "idx": 34,
+      "u": 1.0,
+      "name": "GEN34",
+      "Vn": 15.5,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 1.0123,
+      "a0": -0.1386559370954375,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 2,
+      "zone": 4,
+      "owner": 1
+    },
+    {
+      "idx": 35,
+      "u": 1.0,
+      "name": "GEN35",
+      "Vn": 15.5,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 1.0493,
+      "a0": -0.07314849428033433,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 2,
+      "zone": 3,
+      "owner": 1
+    },
+    {
+      "idx": 36,
+      "u": 1.0,
+      "name": "GEN36",
+      "Vn": 12.5,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 1.0635,
+      "a0": -0.02551845899340909,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 2,
+      "zone": 4,
+      "owner": 1
+    },
+    {
+      "idx": 37,
+      "u": 1.0,
+      "name": "GEN37",
+      "Vn": 12.5,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 1.0278,
+      "a0": -0.113889715009638,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 1,
+      "owner": 1
+    },
+    {
+      "idx": 38,
+      "u": 1.0,
+      "name": "GEN38",
+      "Vn": 34.5,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 1.0265,
+      "a0": -0.02585181688054001,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 2,
+      "zone": 3,
+      "owner": 1
+    },
+    {
+      "idx": 39,
+      "u": 1.0,
+      "name": "GEN39",
+      "Vn": 345.0,
+      "vmax": 1.1,
+      "vmin": 0.9,
+      "v0": 1.03,
+      "a0": -0.1912880860185785,
+      "xcoord": 0,
+      "ycoord": 0,
+      "area": 1,
+      "zone": 2,
+      "owner": 1
+    }
+  ],
+  "PQ": [
+    {
+      "idx": "PQ_1",
+      "u": 1.0,
+      "name": "PQ_1",
+      "bus": 3,
+      "Vn": 345.0,
+      "p0": 6.0,
+      "q0": 2.5,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_2",
+      "u": 1.0,
+      "name": "PQ_2",
+      "bus": 4,
+      "Vn": 345.0,
+      "p0": 4.5,
+      "q0": 1.84,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_3",
+      "u": 1.0,
+      "name": "PQ_3",
+      "bus": 7,
+      "Vn": 345.0,
+      "p0": 2.338,
+      "q0": 0.84,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_4",
+      "u": 1.0,
+      "name": "PQ_4",
+      "bus": 8,
+      "Vn": 345.0,
+      "p0": 5.22,
+      "q0": 1.766,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_5",
+      "u": 1.0,
+      "name": "PQ_5",
+      "bus": 12,
+      "Vn": 138.0,
+      "p0": 1.2,
+      "q0": 0.3,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_6",
+      "u": 1.0,
+      "name": "PQ_6",
+      "bus": 15,
+      "Vn": 345.0,
+      "p0": 3.2,
+      "q0": 1.53,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_7",
+      "u": 1.0,
+      "name": "PQ_7",
+      "bus": 16,
+      "Vn": 345.0,
+      "p0": 3.29,
+      "q0": 0.32299999999999995,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_8",
+      "u": 1.0,
+      "name": "PQ_8",
+      "bus": 18,
+      "Vn": 345.0,
+      "p0": 1.58,
+      "q0": 0.3,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_9",
+      "u": 1.0,
+      "name": "PQ_9",
+      "bus": 20,
+      "Vn": 138.0,
+      "p0": 6.8,
+      "q0": 1.03,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_10",
+      "u": 1.0,
+      "name": "PQ_10",
+      "bus": 21,
+      "Vn": 345.0,
+      "p0": 2.74,
+      "q0": 1.15,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_11",
+      "u": 1.0,
+      "name": "PQ_11",
+      "bus": 23,
+      "Vn": 345.0,
+      "p0": 2.475,
+      "q0": 0.846,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_12",
+      "u": 1.0,
+      "name": "PQ_12",
+      "bus": 24,
+      "Vn": 345.0,
+      "p0": 3.0860000000000003,
+      "q0": -0.922,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_13",
+      "u": 1.0,
+      "name": "PQ_13",
+      "bus": 25,
+      "Vn": 345.0,
+      "p0": 2.24,
+      "q0": 0.47200000000000003,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_14",
+      "u": 1.0,
+      "name": "PQ_14",
+      "bus": 26,
+      "Vn": 345.0,
+      "p0": 1.39,
+      "q0": 0.17,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_15",
+      "u": 1.0,
+      "name": "PQ_15",
+      "bus": 27,
+      "Vn": 345.0,
+      "p0": 2.81,
+      "q0": 0.755,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_16",
+      "u": 1.0,
+      "name": "PQ_16",
+      "bus": 28,
+      "Vn": 345.0,
+      "p0": 2.06,
+      "q0": 0.276,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_17",
+      "u": 1.0,
+      "name": "PQ_17",
+      "bus": 29,
+      "Vn": 345.0,
+      "p0": 2.835,
+      "q0": 1.2690000000000001,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_18",
+      "u": 1.0,
+      "name": "PQ_18",
+      "bus": 31,
+      "Vn": 34.5,
+      "p0": 0.8,
+      "q0": 0.4,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    },
+    {
+      "idx": "PQ_19",
+      "u": 1.0,
+      "name": "PQ_19",
+      "bus": 39,
+      "Vn": 345.0,
+      "p0": 4.0,
+      "q0": 2.5,
+      "vmax": 1.2,
+      "vmin": 0.8,
+      "owner": 1
+    }
+  ],
+  "PV": [
+    {
+      "idx": 1,
+      "u": 1.0,
+      "name": 1,
+      "Sn": 214.4250595572,
+      "Vn": 34.5,
+      "bus": 30,
+      "busr": null,
+      "p0": 0.268589440637,
+      "q0": 0.0,
+      "pmax": 1.86456573528,
+      "pmin": -1.0,
+      "qmax": 999.0,
+      "qmin": -999.0,
+      "v0": 1.035534,
+      "vmax": 1.4,
+      "vmin": 0.6,
+      "ra": 0.0,
+      "xs": 0.3
+    },
+    {
+      "idx": 2,
+      "u": 1.0,
+      "name": 2,
+      "Sn": 345.0,
+      "Vn": 34.5,
+      "bus": 31,
+      "busr": null,
+      "p0": 3.0,
+      "q0": 0.0,
+      "pmax": 3.0,
+      "pmin": -1.0,
+      "qmax": 999.0,
+      "qmin": -999.0,
+      "v0": 0.9569197221474056,
+      "vmax": 1.4,
+      "vmin": 0.6,
+      "ra": 0.0,
+      "xs": 0.3
+    },
+    {
+      "idx": 3,
+      "u": 1.0,
+      "name": 3,
+      "Sn": 1903.84726551225,
+      "Vn": 21.0,
+      "bus": 32,
+      "busr": null,
+      "p0": 6.145083316341633,
+      "q0": 0.0,
+      "pmax": 16.55519361315,
+      "pmin": -1.0,
+      "qmax": 999.0,
+      "qmin": -999.0,
+      "v0": 1.020528,
+      "vmax": 1.4,
+      "vmin": 0.6,
+      "ra": 0.0,
+      "xs": 0.3
+    },
+    {
+      "idx": 4,
+      "u": 1.0,
+      "name": 4,
+      "Sn": 1380.0,
+      "Vn": 21.0,
+      "bus": 33,
+      "busr": null,
+      "p0": 12.0,
+      "q0": 0.0,
+      "pmax": 12.0,
+      "pmin": -1.0,
+      "qmax": 999.0,
+      "qmin": -999.0,
+      "v0": 1.01343,
+      "vmax": 1.4,
+      "vmin": 0.6,
+      "ra": 0.0,
+      "xs": 0.3
+    },
+    {
+      "idx": 5,
+      "u": 1.0,
+      "name": 5,
+      "Sn": 1799.13081762445,
+      "Vn": 15.5,
+      "bus": 34,
+      "busr": null,
+      "p0": 4.67661931568749,
+      "q0": 0.0,
+      "pmax": 15.64461580543,
+      "pmin": -1.0,
+      "qmax": 999.0,
+      "qmin": -999.0,
+      "v0": 1.019109,
+      "vmax": 1.4,
+      "vmin": 0.6,
+      "ra": 0.0,
+      "xs": 0.3
+    },
+    {
+      "idx": 6,
+      "u": 1.0,
+      "name": 6,
+      "Sn": 1380.0,
+      "Vn": 15.5,
+      "bus": 35,
+      "busr": null,
+      "p0": 12.0,
+      "q0": 0.0,
+      "pmax": 12.0,
+      "pmin": -1.0,
+      "qmax": 999.0,
+      "qmin": -999.0,
+      "v0": 1.06,
+      "vmax": 1.4,
+      "vmin": 0.6,
+      "ra": 0.0,
+      "xs": 0.3
+    },
+    {
+      "idx": 7,
+      "u": 1.0,
+      "name": 7,
+      "Sn": 796.5490825736499,
+      "Vn": 12.5,
+      "bus": 36,
+      "busr": null,
+      "p0": 6.92651376151,
+      "q0": 0.0,
+      "pmax": 6.92651376151,
+      "pmin": -1.0,
+      "qmax": 999.0,
+      "qmin": -999.0,
+      "v0": 1.06,
+      "vmax": 1.4,
+      "vmin": 0.6,
+      "ra": 0.0,
+      "xs": 0.3
+    },
+    {
+      "idx": 8,
+      "u": 1.0,
+      "name": 8,
+      "Sn": 976.4103449389999,
+      "Vn": 12.5,
+      "bus": 37,
+      "busr": null,
+      "p0": 1.2230543805,
+      "q0": 0.0,
+      "pmax": 8.4905247386,
+      "pmin": -1.0,
+      "qmax": 999.0,
+      "qmin": -999.0,
+      "v0": 1.013996,
+      "vmax": 1.4,
+      "vmin": 0.6,
+      "ra": 0.0,
+      "xs": 0.3
+    },
+    {
+      "idx": 9,
+      "u": 1.0,
+      "name": 9,
+      "Sn": 252.7949946451,
+      "Vn": 34.5,
+      "bus": 38,
+      "busr": null,
+      "p0": 1.352539087000408,
+      "q0": 0.0,
+      "pmax": 2.19821734474,
+      "pmin": -1.0,
+      "qmax": 999.0,
+      "qmin": -999.0,
+      "v0": 1.052803,
+      "vmax": 1.4,
+      "vmin": 0.6,
+      "ra": 0.0,
+      "xs": 0.3
+    }
+  ],
+  "Slack": [
+    {
+      "idx": 10,
+      "u": 1.0,
+      "name": 10,
+      "Sn": 1378.85,
+      "Vn": 345.0,
+      "bus": 39,
+      "busr": null,
+      "p0": 11.99,
+      "q0": 0.0,
+      "pmax": 11.99,
+      "pmin": -1.0,
+      "qmax": 999.0,
+      "qmin": -999.0,
+      "v0": 1.03,
+      "vmax": 1.4,
+      "vmin": 0.6,
+      "ra": 0.0,
+      "xs": 0.3,
+      "a0": -0.1912880860185785
+    }
+  ],
+  "Shunt": [
+    {
+      "idx": "Shunt_1",
+      "u": 1.0,
+      "name": "Shunt_1",
+      "bus": 4,
+      "Sn": 100.0,
+      "Vn": 345.0,
+      "g": 0.0,
+      "b": 1.0,
+      "fn": 60.0
+    },
+    {
+      "idx": "Shunt_2",
+      "u": 1.0,
+      "name": "Shunt_2",
+      "bus": 5,
+      "Sn": 100.0,
+      "Vn": 345.0,
+      "g": 0.0,
+      "b": 2.0,
+      "fn": 60.0
+    }
+  ],
+  "Line": [
+    {
+      "idx": "Line_1",
+      "u": 1.0,
+      "name": "Line_1",
+      "bus1": 1,
+      "bus2": 2,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0035,
+      "x": 0.0411,
+      "b": 0.6987,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_2",
+      "u": 1.0,
+      "name": "Line_2",
+      "bus1": 1,
+      "bus2": 39,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.001,
+      "x": 0.025,
+      "b": 0.75,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_3",
+      "u": 1.0,
+      "name": "Line_3",
+      "bus1": 2,
+      "bus2": 3,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0013,
+      "x": 0.0151,
+      "b": 0.2572,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_4",
+      "u": 1.0,
+      "name": "Line_4",
+      "bus1": 2,
+      "bus2": 25,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.007,
+      "x": 0.0086,
+      "b": 0.146,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_5",
+      "u": 1.0,
+      "name": "Line_5",
+      "bus1": 3,
+      "bus2": 4,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0013,
+      "x": 0.0213,
+      "b": 0.2214,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_6",
+      "u": 1.0,
+      "name": "Line_6",
+      "bus1": 3,
+      "bus2": 18,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0011,
+      "x": 0.0133,
+      "b": 0.2138,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_7",
+      "u": 1.0,
+      "name": "Line_7",
+      "bus1": 4,
+      "bus2": 5,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0008,
+      "x": 0.0128,
+      "b": 0.1342,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_8",
+      "u": 1.0,
+      "name": "Line_8",
+      "bus1": 4,
+      "bus2": 14,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0008,
+      "x": 0.0129,
+      "b": 0.1382,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_9",
+      "u": 1.0,
+      "name": "Line_9",
+      "bus1": 5,
+      "bus2": 6,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0002,
+      "x": 0.0026,
+      "b": 0.0434,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_10",
+      "u": 1.0,
+      "name": "Line_10",
+      "bus1": 5,
+      "bus2": 8,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0008,
+      "x": 0.0112,
+      "b": 0.1476,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_11",
+      "u": 1.0,
+      "name": "Line_11",
+      "bus1": 6,
+      "bus2": 7,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0006,
+      "x": 0.0092,
+      "b": 0.113,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_12",
+      "u": 1.0,
+      "name": "Line_12",
+      "bus1": 6,
+      "bus2": 11,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0007,
+      "x": 0.0082,
+      "b": 0.1389,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_13",
+      "u": 1.0,
+      "name": "Line_13",
+      "bus1": 7,
+      "bus2": 8,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0004,
+      "x": 0.0046,
+      "b": 0.078,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_14",
+      "u": 1.0,
+      "name": "Line_14",
+      "bus1": 8,
+      "bus2": 9,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0023,
+      "x": 0.0363,
+      "b": 0.3804,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_15",
+      "u": 1.0,
+      "name": "Line_15",
+      "bus1": 9,
+      "bus2": 39,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.001,
+      "x": 0.025,
+      "b": 1.2,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_16",
+      "u": 1.0,
+      "name": "Line_16",
+      "bus1": 10,
+      "bus2": 11,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0004,
+      "x": 0.0043,
+      "b": 0.0729,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_17",
+      "u": 1.0,
+      "name": "Line_17",
+      "bus1": 10,
+      "bus2": 13,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0004,
+      "x": 0.0043,
+      "b": 0.0729,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_18",
+      "u": 1.0,
+      "name": "Line_18",
+      "bus1": 13,
+      "bus2": 14,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0009,
+      "x": 0.0101,
+      "b": 0.1723,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_19",
+      "u": 1.0,
+      "name": "Line_19",
+      "bus1": 14,
+      "bus2": 15,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0018,
+      "x": 0.0217,
+      "b": 0.366,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_20",
+      "u": 1.0,
+      "name": "Line_20",
+      "bus1": 15,
+      "bus2": 16,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0009,
+      "x": 0.0094,
+      "b": 0.171,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_21",
+      "u": 1.0,
+      "name": "Line_21",
+      "bus1": 16,
+      "bus2": 17,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0007,
+      "x": 0.0089,
+      "b": 0.1342,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_22",
+      "u": 1.0,
+      "name": "Line_22",
+      "bus1": 16,
+      "bus2": 19,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0016,
+      "x": 0.0195,
+      "b": 0.304,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_23",
+      "u": 1.0,
+      "name": "Line_23",
+      "bus1": 16,
+      "bus2": 21,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0008,
+      "x": 0.0135,
+      "b": 0.2548,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_24",
+      "u": 1.0,
+      "name": "Line_24",
+      "bus1": 16,
+      "bus2": 24,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0003,
+      "x": 0.0059,
+      "b": 0.068,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_25",
+      "u": 1.0,
+      "name": "Line_25",
+      "bus1": 17,
+      "bus2": 18,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0007,
+      "x": 0.0082,
+      "b": 0.1319,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_26",
+      "u": 1.0,
+      "name": "Line_26",
+      "bus1": 17,
+      "bus2": 27,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0013,
+      "x": 0.0173,
+      "b": 0.3216,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_27",
+      "u": 1.0,
+      "name": "Line_27",
+      "bus1": 21,
+      "bus2": 22,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0008,
+      "x": 0.014,
+      "b": 0.2565,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_28",
+      "u": 1.0,
+      "name": "Line_28",
+      "bus1": 22,
+      "bus2": 23,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0006,
+      "x": 0.0096,
+      "b": 0.1846,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_29",
+      "u": 1.0,
+      "name": "Line_29",
+      "bus1": 23,
+      "bus2": 24,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0022,
+      "x": 0.035,
+      "b": 0.361,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_30",
+      "u": 1.0,
+      "name": "Line_30",
+      "bus1": 25,
+      "bus2": 26,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0032,
+      "x": 0.0323,
+      "b": 0.513,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_31",
+      "u": 1.0,
+      "name": "Line_31",
+      "bus1": 26,
+      "bus2": 27,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0014,
+      "x": 0.0147,
+      "b": 0.2396,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_32",
+      "u": 1.0,
+      "name": "Line_32",
+      "bus1": 26,
+      "bus2": 28,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0043,
+      "x": 0.0474,
+      "b": 0.7802,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_33",
+      "u": 1.0,
+      "name": "Line_33",
+      "bus1": 26,
+      "bus2": 29,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0057,
+      "x": 0.0625,
+      "b": 1.029,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_34",
+      "u": 1.0,
+      "name": "Line_34",
+      "bus1": 28,
+      "bus2": 29,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 345.0,
+      "r": 0.0014,
+      "x": 0.0151,
+      "b": 0.249,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 0.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_35",
+      "u": 1.0,
+      "name": "Line_35",
+      "bus1": 2,
+      "bus2": 30,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 34.5,
+      "r": 0.0,
+      "x": 0.0181,
+      "b": 0.0,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 1.0,
+      "tap": 1.025,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_36",
+      "u": 1.0,
+      "name": "Line_36",
+      "bus1": 31,
+      "bus2": 6,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 34.5,
+      "Vn2": 345.0,
+      "r": 0.0,
+      "x": 0.025,
+      "b": 0.0,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 1.0,
+      "tap": 0.9,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_37",
+      "u": 1.0,
+      "name": "Line_37",
+      "bus1": 10,
+      "bus2": 32,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 21.0,
+      "r": 0.0,
+      "x": 0.02,
+      "b": 0.0,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 1.0,
+      "tap": 1.07,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_38",
+      "u": 1.0,
+      "name": "Line_38",
+      "bus1": 12,
+      "bus2": 11,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 138.0,
+      "Vn2": 345.0,
+      "r": 0.0016,
+      "x": 0.0435,
+      "b": 0.0,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 1.0,
+      "tap": 1.006,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_39",
+      "u": 1.0,
+      "name": "Line_39",
+      "bus1": 12,
+      "bus2": 13,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 138.0,
+      "Vn2": 345.0,
+      "r": 0.0016,
+      "x": 0.0435,
+      "b": 0.0,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 1.0,
+      "tap": 1.006,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_40",
+      "u": 1.0,
+      "name": "Line_40",
+      "bus1": 19,
+      "bus2": 20,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 138.0,
+      "r": 0.0007,
+      "x": 0.0138,
+      "b": 0.0,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 1.0,
+      "tap": 1.06,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_41",
+      "u": 1.0,
+      "name": "Line_41",
+      "bus1": 19,
+      "bus2": 33,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 21.0,
+      "r": 0.0007,
+      "x": 0.0142,
+      "b": 0.0,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 1.0,
+      "tap": 1.07,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_42",
+      "u": 1.0,
+      "name": "Line_42",
+      "bus1": 20,
+      "bus2": 34,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 138.0,
+      "Vn2": 15.5,
+      "r": 0.0009,
+      "x": 0.018,
+      "b": 0.0,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 1.0,
+      "tap": 1.009,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_43",
+      "u": 1.0,
+      "name": "Line_43",
+      "bus1": 22,
+      "bus2": 35,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 15.5,
+      "r": 0.0,
+      "x": 0.0143,
+      "b": 0.0,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 1.0,
+      "tap": 1.025,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_44",
+      "u": 1.0,
+      "name": "Line_44",
+      "bus1": 23,
+      "bus2": 36,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 12.5,
+      "r": 0.0005,
+      "x": 0.0272,
+      "b": 0.0,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 1.0,
+      "tap": 1.0,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_45",
+      "u": 1.0,
+      "name": "Line_45",
+      "bus1": 25,
+      "bus2": 37,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 12.5,
+      "r": 0.0006,
+      "x": 0.0232,
+      "b": 0.0,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 1.0,
+      "tap": 1.025,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    },
+    {
+      "idx": "Line_46",
+      "u": 1.0,
+      "name": "Line_46",
+      "bus1": 29,
+      "bus2": 38,
+      "Sn": 100.0,
+      "fn": 60.0,
+      "Vn1": 345.0,
+      "Vn2": 34.5,
+      "r": 0.0008,
+      "x": 0.0156,
+      "b": 0.0,
+      "g": 0.0,
+      "b1": 0.0,
+      "g1": 0.0,
+      "b2": 0.0,
+      "g2": 0.0,
+      "trans": 1.0,
+      "tap": 1.025,
+      "phi": 0.0,
+      "rate_a": 0.0,
+      "rate_b": 0.0,
+      "rate_c": 0.0,
+      "owner": null,
+      "xcoord": null,
+      "ycoord": null
+    }
+  ],
+  "Area": [
+    {
+      "idx": 1,
+      "u": 1.0,
+      "name": "WEST"
+    },
+    {
+      "idx": 2,
+      "u": 1.0,
+      "name": "EAST"
+    }
+  ],
+  "GENROU": [
+    {
+      "idx": "GENROU_2",
+      "u": 1.0,
+      "name": "GENROU_2",
+      "bus": 31,
+      "gen": 2,
+      "coi": null,
+      "coi2": null,
+      "Sn": 345.0,
+      "Vn": 34.5,
+      "fn": 60.0,
+      "D": 0.0,
+      "M": 6.06,
+      "ra": 0.027,
+      "xl": 0.35,
+      "xd1": 0.697,
+      "kp": 0.0,
+      "kw": 0.0,
+      "S10": 0.0,
+      "S12": 0.0,
+      "gammap": 1.0,
+      "gammaq": 1.0,
+      "xd": 2.95,
+      "xq": 2.82,
+      "xd2": 0.29779,
+      "xq1": 0.697,
+      "xq2": 0.29779,
+      "Td10": 6.56,
+      "Td20": 0.03,
+      "Tq10": 1.5,
+      "Tq20": 0.04
+    },
+    {
+      "idx": "GENROU_4",
+      "u": 1.0,
+      "name": "GENROU_4",
+      "bus": 33,
+      "gen": 4,
+      "coi": null,
+      "coi2": null,
+      "Sn": 1380.0,
+      "Vn": 21.0,
+      "fn": 60.0,
+      "D": 0.0,
+      "M": 5.72,
+      "ra": 0.00222,
+      "xl": 0.295,
+      "xd1": 0.436,
+      "kp": 0.0,
+      "kw": 0.0,
+      "S10": 0.0,
+      "S12": 0.0,
+      "gammap": 1.0,
+      "gammaq": 1.0,
+      "xd": 2.62,
+      "xq": 2.58,
+      "xd2": 0.00803,
+      "xq1": 0.436,
+      "xq2": 0.00803,
+      "Td10": 5.69,
+      "Td20": 0.03,
+      "Tq10": 1.5,
+      "Tq20": 0.04
+    },
+    {
+      "idx": "GENROU_6",
+      "u": 1.0,
+      "name": "GENROU_6",
+      "bus": 35,
+      "gen": 6,
+      "coi": null,
+      "coi2": null,
+      "Sn": 1380.0,
+      "Vn": 15.5,
+      "fn": 60.0,
+      "D": 0.0,
+      "M": 6.96,
+      "ra": 0.0615,
+      "xl": 0.224,
+      "xd1": 0.5,
+      "kp": 0.0,
+      "kw": 0.0,
+      "S10": 0.0,
+      "S12": 0.0,
+      "gammap": 1.0,
+      "gammaq": 1.0,
+      "xd": 2.54,
+      "xq": 2.41,
+      "xd2": 0.46538,
+      "xq1": 0.5,
+      "xq2": 0.46538,
+      "Td10": 7.3,
+      "Td20": 0.03,
+      "Tq10": 0.4,
+      "Tq20": 0.04
+    },
+    {
+      "idx": "GENROU_7",
+      "u": 1.0,
+      "name": "GENROU_7",
+      "bus": 36,
+      "gen": 7,
+      "coi": null,
+      "coi2": null,
+      "Sn": 796.5490825736499,
+      "Vn": 12.5,
+      "fn": 60.0,
+      "D": 0.0,
+      "M": 5.28,
+      "ra": 0.00268,
+      "xl": 0.322,
+      "xd1": 0.49,
+      "kp": 0.0,
+      "kw": 0.0,
+      "S10": 0.0,
+      "S12": 0.0,
+      "gammap": 1.0,
+      "gammaq": 1.0,
+      "xd": 2.95,
+      "xq": 2.92,
+      "xd2": 0.02141,
+      "xq1": 0.49,
+      "xq2": 0.02141,
+      "Td10": 5.66,
+      "Td20": 0.03,
+      "Tq10": 1.5,
+      "Tq20": 0.04
+    },
+    {
+      "idx": "GENROU_10",
+      "u": 1.0,
+      "name": "GENROU_10",
+      "bus": 39,
+      "gen": 10,
+      "coi": null,
+      "coi2": null,
+      "Sn": 1378.85,
+      "Vn": 345.0,
+      "fn": 60.0,
+      "D": 0.0,
+      "M": 100.0,
+      "ra": 0.001,
+      "xl": 0.03,
+      "xd1": 0.06,
+      "kp": 0.0,
+      "kw": 0.0,
+      "S10": 0.0,
+      "S12": 0.0,
+      "gammap": 1.0,
+      "gammaq": 1.0,
+      "xd": 0.2,
+      "xq": 0.19,
+      "xd2": 0.0026,
+      "xq1": 0.06,
+      "xq2": 0.0026,
+      "Td10": 7.0,
+      "Td20": 0.03,
+      "Tq10": 0.7,
+      "Tq20": 0.04
+    }
+  ],
+  "TGOV1N": [
+    {
+      "idx": "TGOV1_2",
+      "u": 1.0,
+      "name": "TGOV1_2",
+      "syn": "GENROU_2",
+      "Tn": 0.0,
+      "wref0": 1.0,
+      "R": 0.05,
+      "VMAX": 1.05,
+      "VMIN": 0.1,
+      "T1": 0.05,
+      "T2": 1.0,
+      "T3": 2.1,
+      "Dt": 0.0
+    },
+    {
+      "idx": "TGOV1_4",
+      "u": 1.0,
+      "name": "TGOV1_4",
+      "syn": "GENROU_4",
+      "Tn": 0.0,
+      "wref0": 1.0,
+      "R": 0.05,
+      "VMAX": 1.05,
+      "VMIN": 0.1,
+      "T1": 0.05,
+      "T2": 1.0,
+      "T3": 2.1,
+      "Dt": 0.0
+    },
+    {
+      "idx": "TGOV1_6",
+      "u": 1.0,
+      "name": "TGOV1_6",
+      "syn": "GENROU_6",
+      "Tn": 0.0,
+      "wref0": 1.0,
+      "R": 0.05,
+      "VMAX": 1.05,
+      "VMIN": 0.1,
+      "T1": 0.05,
+      "T2": 1.0,
+      "T3": 2.1,
+      "Dt": 0.0
+    },
+    {
+      "idx": "TGOV1_7",
+      "u": 1.0,
+      "name": "TGOV1_7",
+      "syn": "GENROU_7",
+      "Tn": 0.0,
+      "wref0": 1.0,
+      "R": 0.05,
+      "VMAX": 1.05,
+      "VMIN": 0.1,
+      "T1": 0.05,
+      "T2": 1.0,
+      "T3": 2.1,
+      "Dt": 0.0
+    },
+    {
+      "idx": "TGOV1_10",
+      "u": 1.0,
+      "name": "TGOV1_10",
+      "syn": "GENROU_10",
+      "Tn": 0.0,
+      "wref0": 1.0,
+      "R": 0.05,
+      "VMAX": 1.05,
+      "VMIN": 0.1,
+      "T1": 0.05,
+      "T2": 1.0,
+      "T3": 2.1,
+      "Dt": 0.0
+    }
+  ],
+  "IEEEX1": [
+    {
+      "idx": "IEEEX1_2",
+      "u": 1.0,
+      "name": "IEEEX1_2",
+      "syn": "GENROU_2",
+      "TR": 0.0,
+      "TA": 0.05,
+      "TC": 0.0,
+      "TB": 0.0,
+      "TE": 0.41,
+      "TF1": 1.3,
+      "KF1": 0.23,
+      "KA": 10.1,
+      "KE": -0.05,
+      "VRMAX": 5.2,
+      "VRMIN": -5.0,
+      "E1": 3.0,
+      "SE1": 0.66,
+      "E2": 4.0,
+      "SE2": 0.88
+    },
+    {
+      "idx": "IEEEX1_4",
+      "u": 1.0,
+      "name": "IEEEX1_4",
+      "syn": "GENROU_4",
+      "TR": 0.0,
+      "TA": 0.06,
+      "TC": 0.0,
+      "TB": 0.0,
+      "TE": 0.5,
+      "TF1": 1.3,
+      "KF1": 0.23,
+      "KA": 10.1,
+      "KE": -0.05,
+      "VRMAX": 5.0,
+      "VRMIN": -5.0,
+      "E1": 3.0,
+      "SE1": 0.08,
+      "E2": 4.0,
+      "SE2": 0.31
+    },
+    {
+      "idx": "IEEEX1_6",
+      "u": 1.0,
+      "name": "IEEEX1_6",
+      "syn": "GENROU_6",
+      "TR": 0.0,
+      "TA": 0.02,
+      "TC": 0.0,
+      "TB": 0.0,
+      "TE": 0.471,
+      "TF1": 1.3,
+      "KF1": 0.23,
+      "KA": 10.1,
+      "KE": 1.0,
+      "VRMAX": 5.0,
+      "VRMIN": -5.0,
+      "E1": 3.0,
+      "SE1": 0.08,
+      "E2": 4.0,
+      "SE2": 0.25
+    },
+    {
+      "idx": "IEEEX1_7",
+      "u": 1.0,
+      "name": "IEEEX1_7",
+      "syn": "GENROU_7",
+      "TR": 0.0,
+      "TA": 0.02,
+      "TC": 0.0,
+      "TB": 0.0,
+      "TE": 0.73,
+      "TF1": 1.3,
+      "KF1": 0.23,
+      "KA": 40.0,
+      "KE": 1.0,
+      "VRMAX": 6.5,
+      "VRMIN": -6.5,
+      "E1": 3.0,
+      "SE1": 0.03,
+      "E2": 4.0,
+      "SE2": 0.74
+    },
+    {
+      "idx": "IEEEX1_10",
+      "u": 1.0,
+      "name": "IEEEX1_10",
+      "syn": "GENROU_10",
+      "TR": 0.0,
+      "TA": 0.02,
+      "TC": 0.0,
+      "TB": 0.0,
+      "TE": 0.95,
+      "TF1": 1.3,
+      "KF1": 0.23,
+      "KA": 10.1,
+      "KE": 1.0,
+      "VRMAX": 9.9,
+      "VRMIN": -9.9,
+      "E1": 3.0,
+      "SE1": 0.03,
+      "E2": 4.0,
+      "SE2": 0.85
+    }
+  ],
+  "IEEEST": [
+    {
+      "idx": "IEEEST_2",
+      "u": 1.0,
+      "name": "IEEEST_2",
+      "avr": "IEEEX1_2",
+      "MODE": 3.0,
+      "busr": null,
+      "busf": "BusFreq_2",
+      "A1": 0.0,
+      "A2": 0.0,
+      "A3": 0.0,
+      "A4": 0.0,
+      "A5": 0.0,
+      "A6": 0.0,
+      "T1": 0.0,
+      "T2": 0.0,
+      "T3": 0.0,
+      "T4": 0.75,
+      "T5": 1.0,
+      "T6": 4.2,
+      "KS": -2.0,
+      "LSMAX": 0.1,
+      "LSMIN": -0.1,
+      "VCU": 0.0,
+      "VCL": 0.0
+    },
+    {
+      "idx": "IEEEST_4",
+      "u": 1.0,
+      "name": "IEEEST_4",
+      "avr": "IEEEX1_4",
+      "MODE": 3.0,
+      "busr": null,
+      "busf": "BusFreq_4",
+      "A1": 0.0,
+      "A2": 0.0,
+      "A3": 0.0,
+      "A4": 0.0,
+      "A5": 0.0,
+      "A6": 0.0,
+      "T1": 0.0,
+      "T2": 0.0,
+      "T3": 0.0,
+      "T4": 0.75,
+      "T5": 1.0,
+      "T6": 4.2,
+      "KS": -2.0,
+      "LSMAX": 0.1,
+      "LSMIN": -0.1,
+      "VCU": 0.0,
+      "VCL": 0.0
+    },
+    {
+      "idx": "IEEEST_6",
+      "u": 1.0,
+      "name": "IEEEST_6",
+      "avr": "IEEEX1_6",
+      "MODE": 3.0,
+      "busr": null,
+      "busf": "BusFreq_6",
+      "A1": 0.0,
+      "A2": 0.0,
+      "A3": 0.0,
+      "A4": 0.0,
+      "A5": 0.0,
+      "A6": 0.0,
+      "T1": 0.0,
+      "T2": 0.0,
+      "T3": 0.0,
+      "T4": 0.75,
+      "T5": 1.0,
+      "T6": 4.2,
+      "KS": -2.0,
+      "LSMAX": 0.1,
+      "LSMIN": -0.1,
+      "VCU": 0.0,
+      "VCL": 0.0
+    },
+    {
+      "idx": "IEEEST_7",
+      "u": 1.0,
+      "name": "IEEEST_7",
+      "avr": "IEEEX1_7",
+      "MODE": 3.0,
+      "busr": null,
+      "busf": "BusFreq_7",
+      "A1": 0.0,
+      "A2": 0.0,
+      "A3": 0.0,
+      "A4": 0.0,
+      "A5": 0.0,
+      "A6": 0.0,
+      "T1": 0.0,
+      "T2": 0.0,
+      "T3": 0.0,
+      "T4": 0.75,
+      "T5": 1.0,
+      "T6": 4.2,
+      "KS": -2.0,
+      "LSMAX": 0.1,
+      "LSMIN": -0.1,
+      "VCU": 0.0,
+      "VCL": 0.0
+    },
+    {
+      "idx": "IEEEST_10",
+      "u": 1.0,
+      "name": "IEEEST_10",
+      "avr": "IEEEX1_10",
+      "MODE": 3.0,
+      "busr": null,
+      "busf": "BusFreq_10",
+      "A1": 0.0,
+      "A2": 0.0,
+      "A3": 0.0,
+      "A4": 0.0,
+      "A5": 0.0,
+      "A6": 0.0,
+      "T1": 0.0,
+      "T2": 0.0,
+      "T3": 0.0,
+      "T4": 0.75,
+      "T5": 1.0,
+      "T6": 4.2,
+      "KS": -2.0,
+      "LSMAX": 0.1,
+      "LSMIN": -0.1,
+      "VCU": 0.0,
+      "VCL": 0.0
+    }
+  ],
+  "BusFreq": [
+    {
+      "idx": "BusFreq_1",
+      "u": 1.0,
+      "name": "BusFreq_1",
+      "bus": 30,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "BusFreq_2",
+      "u": 1.0,
+      "name": "BusFreq_2",
+      "bus": 31,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "BusFreq_3",
+      "u": 1.0,
+      "name": "BusFreq_3",
+      "bus": 32,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "BusFreq_4",
+      "u": 1.0,
+      "name": "BusFreq_4",
+      "bus": 33,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "BusFreq_5",
+      "u": 1.0,
+      "name": "BusFreq_5",
+      "bus": 34,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "BusFreq_6",
+      "u": 1.0,
+      "name": "BusFreq_6",
+      "bus": 35,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "BusFreq_7",
+      "u": 1.0,
+      "name": "BusFreq_7",
+      "bus": 36,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "BusFreq_8",
+      "u": 1.0,
+      "name": "BusFreq_8",
+      "bus": 37,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "BusFreq_9",
+      "u": 1.0,
+      "name": "BusFreq_9",
+      "bus": 38,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "BusFreq_10",
+      "u": 1.0,
+      "name": "BusFreq_10",
+      "bus": 39,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_1",
+      "u": 1.0,
+      "name": "freq_1",
+      "bus": 1,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_2",
+      "u": 1.0,
+      "name": "freq_2",
+      "bus": 2,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_3",
+      "u": 1.0,
+      "name": "freq_3",
+      "bus": 3,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_4",
+      "u": 1.0,
+      "name": "freq_4",
+      "bus": 4,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_5",
+      "u": 1.0,
+      "name": "freq_5",
+      "bus": 5,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_6",
+      "u": 1.0,
+      "name": "freq_6",
+      "bus": 6,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_7",
+      "u": 1.0,
+      "name": "freq_7",
+      "bus": 7,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_8",
+      "u": 1.0,
+      "name": "freq_8",
+      "bus": 8,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_9",
+      "u": 1.0,
+      "name": "freq_9",
+      "bus": 9,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_10",
+      "u": 1.0,
+      "name": "freq_10",
+      "bus": 10,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_11",
+      "u": 1.0,
+      "name": "freq_11",
+      "bus": 11,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_12",
+      "u": 1.0,
+      "name": "freq_12",
+      "bus": 12,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_13",
+      "u": 1.0,
+      "name": "freq_13",
+      "bus": 13,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_14",
+      "u": 1.0,
+      "name": "freq_14",
+      "bus": 14,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_15",
+      "u": 1.0,
+      "name": "freq_15",
+      "bus": 15,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_16",
+      "u": 1.0,
+      "name": "freq_16",
+      "bus": 16,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_17",
+      "u": 1.0,
+      "name": "freq_17",
+      "bus": 17,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_18",
+      "u": 1.0,
+      "name": "freq_18",
+      "bus": 18,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_19",
+      "u": 1.0,
+      "name": "freq_19",
+      "bus": 19,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_20",
+      "u": 1.0,
+      "name": "freq_20",
+      "bus": 20,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_21",
+      "u": 1.0,
+      "name": "freq_21",
+      "bus": 21,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_22",
+      "u": 1.0,
+      "name": "freq_22",
+      "bus": 22,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_23",
+      "u": 1.0,
+      "name": "freq_23",
+      "bus": 23,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_24",
+      "u": 1.0,
+      "name": "freq_24",
+      "bus": 24,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_25",
+      "u": 1.0,
+      "name": "freq_25",
+      "bus": 25,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_26",
+      "u": 1.0,
+      "name": "freq_26",
+      "bus": 26,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_27",
+      "u": 1.0,
+      "name": "freq_27",
+      "bus": 27,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_28",
+      "u": 1.0,
+      "name": "freq_28",
+      "bus": 28,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    },
+    {
+      "idx": "freq_29",
+      "u": 1.0,
+      "name": "freq_29",
+      "bus": 29,
+      "Tf": 0.02,
+      "Tw": 0.02,
+      "fn": 60.0
+    }
+  ],
+  "REGF2": [
+    {
+      "idx": "gen_0",
+      "u": 1.0,
+      "name": "gen_0",
+      "bus": 30,
+      "gen": 1,
+      "Sn": 214.4250595572,
+      "rf": 0.02,
+      "xf": 0.2,
+      "Vdip": 0.8,
+      "Tfrz": 0.0,
+      "PQFLAG": 1.0,
+      "fn": 60.0,
+      "dwmax": 75.0,
+      "dwmin": -75.0,
+      "wdrp": 0.007965511821829384,
+      "Qdrp": 0.020986353037712832,
+      "Tr": 0.005,
+      "Te": 0.005,
+      "KPi": 0.2331817004190315,
+      "KIi": 9.32726801676126,
+      "KPv": 6.4327517867160005,
+      "KIv": 4.288501191144,
+      "Pmax": 0.8695652173913043,
+      "Pmin": 0.0,
+      "KPplim": 5.0,
+      "KIplim": 30.0,
+      "Qmax": 1.0,
+      "Qmin": -1.0,
+      "KPqlim": 0.1,
+      "KIqlim": 1.5,
+      "Tpm": 0.025,
+      "gammap": 1.0,
+      "gammaq": 1.0,
+      "mf": 108.14481264624001,
+      "dd": 0.0,
+      "pll": null
+    },
+    {
+      "idx": "gen_2",
+      "u": 1.0,
+      "name": "gen_2",
+      "bus": 32,
+      "gen": 3,
+      "Sn": 1103.2320530046,
+      "rf": 0.02,
+      "xf": 0.2,
+      "Vdip": 0.8,
+      "Tfrz": 0.0,
+      "PQFLAG": 1.0,
+      "fn": 60.0,
+      "dwmax": 75.0,
+      "dwmin": -75.0,
+      "wdrp": 0.0015481832150794344,
+      "Qdrp": 0.0040789242732247166,
+      "Tr": 0.005,
+      "Te": 0.005,
+      "KPi": 0.04532138081360796,
+      "KIi": 1.8128552325443184,
+      "KPv": 33.096961590138,
+      "KIv": 22.064641060092,
+      "Pmax": 0.8695652173913043,
+      "Pmin": 0.0,
+      "KPplim": 5.0,
+      "KIplim": 30.0,
+      "Qmax": 1.0,
+      "Qmin": -1.0,
+      "KPqlim": 0.1,
+      "KIqlim": 1.5,
+      "Tpm": 0.025,
+      "gammap": 0.2248808587745392,
+      "gammaq": 0.5794750834215495,
+      "mf": 556.41268760232,
+      "dd": 0.0,
+      "pll": null
+    },
+    {
+      "idx": "gen_4",
+      "u": 1.0,
+      "name": "gen_4",
+      "bus": 34,
+      "gen": 5,
+      "Sn": 1226.198597546,
+      "rf": 0.02,
+      "xf": 0.2,
+      "Vdip": 0.8,
+      "Tfrz": 0.0,
+      "PQFLAG": 1.0,
+      "fn": 60.0,
+      "dwmax": 75.0,
+      "dwmin": -75.0,
+      "wdrp": 0.001392927173638585,
+      "Qdrp": 0.0036698786061294493,
+      "Tr": 0.005,
+      "Te": 0.005,
+      "KPi": 0.04077642895699388,
+      "KIi": 1.6310571582797553,
+      "KPv": 36.78595792638,
+      "KIv": 24.52397195092,
+      "Pmax": 0.8695652173913043,
+      "Pmin": 0.0,
+      "KPplim": 5.0,
+      "KIplim": 30.0,
+      "Qmax": 1.0,
+      "Qmin": -1.0,
+      "KPqlim": 0.1,
+      "KIqlim": 1.5,
+      "Tpm": 0.025,
+      "gammap": 0.3284295243719679,
+      "gammaq": 0.6815505495954193,
+      "mf": 618.4305970232,
+      "dd": 0.0,
+      "pll": null
+    },
+    {
+      "idx": "gen_7",
+      "u": 1.0,
+      "name": "gen_7",
+      "bus": 37,
+      "gen": 8,
+      "Sn": 976.4103449389999,
+      "rf": 0.02,
+      "xf": 0.2,
+      "Vdip": 0.8,
+      "Tfrz": 0.0,
+      "PQFLAG": 1.0,
+      "fn": 60.0,
+      "dwmax": 75.0,
+      "dwmin": -75.0,
+      "wdrp": 0.0017492700232565152,
+      "Qdrp": 0.004608718069533698,
+      "Tr": 0.005,
+      "Te": 0.005,
+      "KPi": 0.05120797855037442,
+      "KIi": 2.048319142014977,
+      "KPv": 29.29231034817,
+      "KIv": 19.52820689878,
+      "Pmax": 0.8695652173913044,
+      "Pmin": 0.0,
+      "KPplim": 5.0,
+      "KIplim": 30.0,
+      "Qmax": 1.0,
+      "Qmin": -1.0,
+      "KPqlim": 0.1,
+      "KIqlim": 1.5,
+      "Tpm": 0.025,
+      "gammap": 1.0,
+      "gammaq": 1.0,
+      "mf": 492.4504348388,
+      "dd": 0.0,
+      "pll": null
+    },
+    {
+      "idx": "Storage_1",
+      "u": 1.0,
+      "name": "Storage_1",
+      "bus": 38,
+      "gen": 9,
+      "Sn": 252.7949946451,
+      "rf": 0.02,
+      "xf": 0.2,
+      "Vdip": 0.8,
+      "Tfrz": 0.0,
+      "PQFLAG": 1.0,
+      "fn": 60.0,
+      "dwmax": 75.0,
+      "dwmin": -75.0,
+      "wdrp": 0.006756484040347487,
+      "Qdrp": 0.01780098536491029,
+      "Tr": 0.005,
+      "Te": 0.005,
+      "KPi": 0.197788726276781,
+      "KIi": 7.9115490510712405,
+      "KPv": 7.583849839352999,
+      "KIv": 5.055899892902,
+      "Pmax": 0.8695652173913044,
+      "Pmin": -0.8695652173913044,
+      "KPplim": 5.0,
+      "KIplim": 30.0,
+      "Qmax": 1.0,
+      "Qmin": -1.0,
+      "KPqlim": 0.1,
+      "KIqlim": 1.5,
+      "Tpm": 0.025,
+      "gammap": 1.0,
+      "gammaq": 1.0,
+      "mf": 127.49660599492,
+      "dd": 0.0,
+      "pll": null
+    },
+    {
+      "idx": "Storage_2",
+      "u": 1.0,
+      "name": "Storage_2",
+      "bus": 32,
+      "gen": 3,
+      "Sn": 800.61521250765,
+      "rf": 0.02,
+      "xf": 0.2,
+      "Vdip": 0.8,
+      "Tfrz": 0.0,
+      "PQFLAG": 1.0,
+      "fn": 60.0,
+      "dwmax": 75.0,
+      "dwmin": -75.0,
+      "wdrp": 0.0021333660916204814,
+      "Qdrp": 0.005620677611040274,
+      "Tr": 0.005,
+      "Te": 0.005,
+      "KPi": 0.06245197345600305,
+      "KIi": 2.498078938240122,
+      "KPv": 24.0184563752295,
+      "KIv": 16.012304250153,
+      "Pmax": 0.8695652173913044,
+      "Pmin": -0.8695652173913044,
+      "KPplim": 5.0,
+      "KIplim": 30.0,
+      "Qmax": 1.0,
+      "Qmin": -1.0,
+      "KPqlim": 0.1,
+      "KIqlim": 1.5,
+      "Tpm": 0.025,
+      "gammap": 0.7751191412254609,
+      "gammaq": 0.4205249165784505,
+      "mf": 403.78854196038003,
+      "dd": 0.0,
+      "pll": null
+    },
+    {
+      "idx": "Storage_3",
+      "u": 1.0,
+      "name": "Storage_3",
+      "bus": 34,
+      "gen": 5,
+      "Sn": 572.93222007845,
+      "rf": 0.02,
+      "xf": 0.2,
+      "Vdip": 0.8,
+      "Tfrz": 0.0,
+      "PQFLAG": 1.0,
+      "fn": 60.0,
+      "dwmax": 75.0,
+      "dwmin": -75.0,
+      "wdrp": 0.0029811647642464132,
+      "Qdrp": 0.007854332226914777,
+      "Tr": 0.005,
+      "Te": 0.005,
+      "KPi": 0.08727035807683087,
+      "KIi": 3.4908143230732347,
+      "KPv": 17.187966602353498,
+      "KIv": 11.458644401569,
+      "Pmax": 0.8695652173913044,
+      "Pmin": -0.8695652173913044,
+      "KPplim": 5.0,
+      "KIplim": 30.0,
+      "Qmax": 1.0,
+      "Qmin": -1.0,
+      "KPqlim": 0.1,
+      "KIqlim": 1.5,
+      "Tpm": 0.025,
+      "gammap": 0.6715704756280321,
+      "gammaq": 0.31844945040458067,
+      "mf": 288.95711969174,
+      "dd": 0.0,
+      "pll": null
+    }
+  ]
+}

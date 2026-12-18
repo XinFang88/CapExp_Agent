@@ -2,7 +2,7 @@
 
 Use **ChatGPT desktop or Claude Desktop** to plan generation, storage and transmission investments, compare annual costs and check the frequency response after a generator outage. Bring your own grid in an Excel or JSON file, or start with the included examples.
 
-[Workflow](#workflow) · [Planning model](#mathematical-model) · [Virtual inertia and droop](#virtual-inertia-and-droop-allocation) · [ANDES validation](#frequency-stability-validation) · [Research citation](#cite-the-research)
+[Workflow](#workflow) · [Planning model](#mathematical-model) · [Virtual inertia and droop](#virtual-inertia-and-droop-allocation) · [ANDES validation](#frequency-stability-validation) · [Test systems](cases/) · [IEEE 39-bus results](cases/ieee39/) · [Research citation](#cite-the-research)
 
 ## Install CapExp Desktop 0.2.1
 
@@ -31,7 +31,7 @@ ChatGPT or Claude translates your planning objectives into scenario inputs. CapE
 
 [Open the full-size workflow figure](docs/CapExp_Workflow.webp) · [Prepare your grid](#use-your-own-system) · [Configure ANDES](skills/capexp/references/andes.md)
 
-**Frequency validation follows planning.** CapExp checks the rate of change of frequency (RoCoF), frequency nadir, quasi-steady-state frequency and device limits. A failed check leaves the investment plan unchanged. The built-in IEEE 39-bus benchmark uses an [aggregate frequency model](skills/capexp/references/study.md#frequency-screen).
+**Frequency validation follows planning.** CapExp checks the rate of change of frequency (RoCoF), frequency nadir, quasi-steady-state frequency and device limits. A failed check leaves the investment plan unchanged. The built-in IEEE 39-bus command offers an [aggregate frequency model](skills/capexp/references/study.md#frequency-screen). The [IEEE 39-bus case study](cases/ieee39/) adds a separate ANDES simulation using the full network workbook.
 
 ## Mathematical model
 
@@ -161,6 +161,24 @@ In the [three-bus example](FREQUENCY.md#6-worked-example), the ideal calculation
 
 [Frequency equations and worked example](FREQUENCY.md) · [Frequency model PDF](docs/CapExp_Frequency_Model.pdf) · [ANDES inputs and checks](skills/capexp/references/andes.md)
 
+## IEEE 39-bus results
+
+The [case folder](cases/ieee39/) compares three fresh 8,760-hour optimizations against the [paper](https://doi.org/10.1109/TD48022.2026.11562562). PV share is installed PV divided by generator MW, excluding storage. Costs are in million USD per year. The ANDES columns report the worst of 39 filtered bus measurements. RoCoF uses a sliding 0.5-second window. Final frequency is the mean over the last five seconds.
+
+| PV share | PV MW | Battery MW | Table II total | Run total | Bus nadir (Hz) | Peak absolute RoCoF (Hz/s) | Final mean (Hz) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 30% | 2,086.56 | 1,031.61 | 2,863.07 | 2,863.07 | 58.771 | 2.344 | 59.742 |
+| 40% | 3,061.10 | 1,414.21 | 2,877.98 | 2,877.98 | 58.772 | 2.373 | 59.743 |
+| 50% | 4,330.31 | 1,833.38 | 2,907.35 | 2,920.42 | 58.739 | 2.407 | 59.746 |
+
+**Planning agrees with Figure 2.** All 36 capacities agree within 0.02 MW of the digitized bars. At 50%, the run matches the sum of the two printed components. Table II repeats the generation cost in the total column.
+
+**The ANDES reconstruction does not reproduce the paper’s frequency pass.** Four solar plants and three batteries use **REGF2 grid-forming inverters**. After a 1,200 MW trip, all three final frequencies fall below 59.8 Hz, the local rebound exceeds 0.5 Hz/s and the simulated PV output exceeds the power available at the modeled irradiance. The original calibrated deck and measurement definitions are unavailable. The local dip at bus 35 differs from the surviving machines’ speed response.
+
+![ANDES bus and rotor frequencies for the three PV shares, with nadirs estimated from the paper](cases/ieee39/results/frequency.png)
+
+[Compare with Tables II–III and Figures 2, 4, 5 and 8](cases/ieee39/) · [Open the three native ANDES decks](cases/ieee39/decks/) · [Run the cases](cases/ieee39/#run-the-study) · [Browse test systems](cases/)
+
 ## Desktop examples and setup
 
 ### Ask for a first study
@@ -266,11 +284,11 @@ capexp grid grid.json --out demo_cli
 
 ## Interpretation and reproducibility
 
-The [research notebook](https://github.com/XinFang88/Capacity_Expansion/blob/3d5898ad38aee178875012140325bded0cf0abe1/Capacity39_final.ipynb) builds the planning problem with PyPSA and calls Gurobi. CapExp Agent has its own [explicit mathematical formulation](MODEL.md) in Python. Its custom-grid solver uses SciPy and HiGHS. Its IEEE 39-bus mode also has a structured solver for longer horizons. Neither PyPSA nor a Gurobi license is needed to run the agent. ANDES is used for the custom-grid time-domain step after planning.
+The [research notebook](https://github.com/XinFang88/Capacity_Expansion/blob/3d5898ad38aee178875012140325bded0cf0abe1/Capacity39_final.ipynb) builds the planning problem with PyPSA and calls Gurobi. CapExp Agent has its own [explicit mathematical formulation](MODEL.md) in Python. Its custom-grid solver uses SciPy and HiGHS. Its IEEE 39-bus mode also has a structured solver for longer horizons. Neither PyPSA nor a Gurobi license is needed to run the agent. ANDES runs after planning for custom grids and the [standalone 39-bus study](cases/ieee39/).
 
 The planning model uses DC network constraints, annualized investment and operating cost. The synthetic day represents 8,760 hours through weighting. It cannot establish chronological full-year performance. For custom systems the ANDES step constructs a dynamic AC operating point for the selected contingency. Review headroom, power, energy and MVA limits alongside nadir, RoCoF and post-event frequency. One simulated contingency cannot establish system-wide security.
 
-The [IEEE 39-bus workflow](https://github.com/XinFang88/CapExp_Agent/blob/main/skills/capexp/references/study.md) uses a separate aggregate frequency calculation. See [benchmark input options](https://github.com/XinFang88/CapExp_Agent/blob/main/skills/capexp/references/inputs.md) and [reserve checks](https://github.com/XinFang88/CapExp_Agent/blob/main/skills/capexp/references/reserve.md). The example controls are illustrative. Exact reproduction of published dynamic traces requires the original calibrated dynamic data.
+The default [IEEE 39-bus workflow](https://github.com/XinFang88/CapExp_Agent/blob/main/skills/capexp/references/study.md) uses a separate aggregate frequency calculation. See [benchmark input options](https://github.com/XinFang88/CapExp_Agent/blob/main/skills/capexp/references/inputs.md) and [reserve checks](https://github.com/XinFang88/CapExp_Agent/blob/main/skills/capexp/references/reserve.md). The example controls are illustrative. Exact reproduction of published dynamic traces requires the original calibrated dynamic data.
 
 ### Development
 
