@@ -1,6 +1,6 @@
 # The capacity expansion model in CapExp
 
-[Workflow in the README](README.md#workflow) · [Full-size workflow figure](docs/CapExp_Workflow.webp) · [Four-page mathematical model (PDF)](docs/CapExp_Mathematical_Model.pdf) · [Input fields and units](skills/capexp/references/custom.md)
+[Workflow](README.md#workflow) · [Planning PDF](docs/CapExp_Mathematical_Model.pdf) · [Virtual inertia, droop and frequency validation](FREQUENCY.md) · [Frequency PDF](docs/CapExp_Frequency_Model.pdf) · [Input fields and units](skills/capexp/references/custom.md)
 
 CapExp constructs a deterministic optimization problem for each scenario. The language model translates the user's objectives into data and explains results. The numerical code builds and solves the constraints. Different scenarios have independent investments. There is no shared first-stage plan or probability weighting across scenarios.
 
@@ -154,6 +154,8 @@ $$
 At 50% PV capacity, total PV MW equals total synchronous MW. The [8,760-hour benchmark](skills/capexp/references/study.md) reports about 4,330.31 MW of PV out of 8,660.62 MW and a solar energy share of 26.19%. The benchmark auto solver uses HiGHS through 336 hours, then a [structured primal-dual algorithm](skills/capexp/scripts/structured.py) with a dual check.
 
 ### How frequency enters the workflow
+
+The [frequency model](FREQUENCY.md) continues from the optimized capacities and hourly dispatch. It explains the paper's Eqs. (3)–(6), derives the [per-inverter settings](FREQUENCY.md#4-virtual-inertia-and-droop-allocation) and defines the [bus and device checks in ANDES](FREQUENCY.md#5-andes-time-domain-validation).
 
 The economic model does not impose RoCoF, nadir or quasi-steady-state limits during expansion. A separate, optional benchmark constraint can require 60 seconds of battery reserve at peak load. That reserve condition alone cannot certify frequency performance.
 

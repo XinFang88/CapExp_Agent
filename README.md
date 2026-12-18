@@ -2,7 +2,7 @@
 
 Use **ChatGPT desktop or Claude Desktop** to plan generation, storage and transmission investments, compare annual costs and check the frequency response after a generator outage. Bring your own grid in an Excel or JSON file, or start with the included examples.
 
-[Workflow](#workflow) · [Mathematical model](#mathematical-model) · [Full formulation](MODEL.md) · [Model PDF](docs/CapExp_Mathematical_Model.pdf) · [Research citation](#cite-the-research)
+[Workflow](#workflow) · [Planning model](#mathematical-model) · [Virtual inertia and droop](#virtual-inertia-and-droop-allocation) · [ANDES validation](#frequency-stability-validation) · [Research citation](#cite-the-research)
 
 ## Install CapExp Desktop 0.2.1
 
@@ -99,6 +99,67 @@ $$
 Use equality for an exact target. For example, the [annual IEEE 39-bus study](skills/capexp/references/study.md#verified-8760-hour-notebook-cases) with **50% solar capacity** supplied **26.19% of demand** from solar generation.
 
 [Full equations, variable definitions and benchmark differences](MODEL.md) · [Four-page PDF](docs/CapExp_Mathematical_Model.pdf) · [Template fields and units](skills/capexp/references/custom.md)
+
+## Virtual inertia and droop allocation
+
+Following [Sections III–IV of the paper](https://doi.org/10.1109/TD48022.2026.11562562), CapExp selects a generator outage after solving the expansion plan. At peak load or a specified hour, the lost dispatch divided by total installed generation and battery MW gives the per-unit deficit $\Delta p$. The tripped generator remains in the capacity base and contributes no post-trip response.
+
+### System requirements
+
+Let $M_S$ and $R_S$ denote the surviving synchronous machines' contributions. The paper uses $R_T$ for the capacity-weighted gain $K/R$, so a higher value means stronger response. The aggregate inertia and gain include virtual contributions from inverter-based resources (IBRs).
+
+$$
+M_T=M_S+M_V,\qquad R_T=R_S+R_V.
+$$
+
+For nominal frequency $f_n$ and aggregate damping $D_T$, the RoCoF limit $L_R$ and steady deviation limit $L_S$ give the lower bounds in Eqs. (4b)–(4c).
+
+$$
+M_{\mathrm{floor}}=\frac{f_n\Delta p}{L_R},\qquad
+R_V^\star=\max\left(0,\frac{f_n\Delta p}{L_S}-D_T-R_S\right).
+$$
+
+At that droop setting, the screen checks the nadir drop against $L_N$ using Eq. (4a). Here $T$ is the turbine time constant and $F=\phi R_S+R_V$ includes the fast turbine fraction $\phi$ and instantaneous inverter droop. For a finite nadir at time $t_m$, the damping ratio $\zeta$ and natural frequency $\omega_n$ determine the decay of the transient.
+
+$$
+\frac{f_n\Delta p}{D_T+R_T}
+\left(1+\sqrt{\frac{T(R_T-F)}{M_T}}e^{-\zeta\omega_n t_m}\right)\leq L_N.
+$$
+
+If the RoCoF lower bound already satisfies the nadir limit, it sets the required inertia $M_{\mathrm{req}}$. Otherwise, CapExp uses Brent's method to find the inertia that meets the nadir limit. Only the shortfall requires virtual inertia.
+
+$$
+M_V^\star=\max(0,M_{\mathrm{req}}-M_S).
+$$
+
+### Allocation to individual inverters
+
+Let $\beta$ be participating IBR capacity divided by the system capacity base. With automatic sizing and $\beta>0$, each participating inverter receives the same settings on its own MW base. Its system contribution therefore scales with its installed capacity $S_j$.
+
+$$
+M_j^\star=\frac{M_V^\star}{\beta},\qquad
+\left(\frac{K_j}{R_j}\right)^\star=\frac{R_V^\star}{\beta},\qquad
+w_j=\frac{S_j}{\sum_{i\in\mathcal{I}}S_i}.
+$$
+
+Inverter $j$ contributes $w_jM_V^\star$ and $w_jR_V^\star$ on the system base. The [full derivation](FREQUENCY.md) covers the transfer function, Eqs. (3)–(6), the nadir calculation and the limits imposed by available power and battery energy.
+
+## Frequency stability validation
+
+For a custom grid with dynamic data, ANDES initializes the AC operating point and trips the selected generator. At every bus $b$, CapExp checks the measured frequency $f_b$, the selected RoCoF magnitude $r_b$ and the mean frequency $\bar f_b$ over the settled final interval.
+
+$$
+\min_{t_e\leq t\leq t_f} f_b(t)\geq f_n-L_N,\qquad
+r_b\leq L_R,\qquad |\bar f_b-f_n|\leq L_S.
+$$
+
+The paper uses 60 Hz, a RoCoF limit of 0.5 Hz/s and a steady deviation limit of 0.2 Hz. Set the nadir allowance, measurement window and settling tolerance for your study. CapExp checks inverter MW and MVA, battery energy and rotor angle separation separately.
+
+In the [three-bus example](FREQUENCY.md#6-worked-example), the ideal calculation meets all three limits. The simulated nadir also passes, but the local RoCoF, steady deviation and device checks fail. The figure shows how much the measured RoCoF changes when the same trace is evaluated over a longer interval.
+
+![Three-bus example. The North bus reaches 59.7203 Hz. Its peak absolute RoCoF is 6.448 Hz/s between adjacent samples and 0.233 Hz/s over a sliding half-second window.](docs/CapExp_Frequency_Example.png)
+
+[Frequency equations and worked example](FREQUENCY.md) · [Frequency model PDF](docs/CapExp_Frequency_Model.pdf) · [ANDES inputs and checks](skills/capexp/references/andes.md)
 
 ## Desktop examples and setup
 
