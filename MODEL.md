@@ -1,5 +1,7 @@
 # The capacity expansion model in CapExp
 
+[Workflow in the README](README.md#workflow) · [Full-size workflow figure](docs/CapExp_Workflow.webp) · [Four-page mathematical model (PDF)](docs/CapExp_Mathematical_Model.pdf) · [Input fields and units](skills/capexp/references/custom.md)
+
 CapExp constructs a deterministic optimization problem for each scenario. The language model translates the user's objectives into data and explains results. The numerical code builds and solves the constraints. Different scenarios have independent investments. There is no shared first-stage plan or probability weighting across scenarios.
 
 The [original notebook](https://github.com/XinFang88/Capacity_Expansion/blob/3d5898ad38aee178875012140325bded0cf0abe1/Capacity39_final.ipynb) uses PyPSA and Gurobi. The agent separately implements the planning problem. [User grids](skills/capexp/scripts/network_lp.py) use SciPy with HiGHS. The [IEEE benchmark](skills/capexp/scripts/model.py) uses a separate linear program. The [frequency step](skills/capexp/scripts/custom.py) runs after the investment and dispatch decisions.
@@ -8,7 +10,18 @@ The [original notebook](https://github.com/XinFang88/Capacity_Expansion/blob/3d5
 
 The following model applies to an Excel or JSON grid. Let $i,g,s,\ell,t$ index buses, generators, storage units, transmission lines and hours. Each row represents $\Delta t=1$ hour. The number of rows is $T$, and the annual horizon is $H$ hours. The uniform weight $w=H/(T\Delta t)$ converts modeled variable costs to annual costs. For 24 rows and 8,760 annual hours, $w=365$. State-of-charge dynamics advance by one hour per row.
 
-### Investment variables
+### Decision variables
+
+| Decision variable | Meaning | Unit |
+| --- | --- | --- |
+| $\Delta G_g$, $\Delta P_s$, $\Delta F_\ell$ | Added generator capacity, battery power and line rating | MW |
+| $G_g$, $P_s$, $F_\ell$ | Installed generator capacity, battery power and line rating | MW |
+| $p_{gt}$ | Generator dispatch | MW |
+| $u_{st}$, $v_{st}$ | Battery charging and discharging power | MW |
+| $e_{st}$ | Stored energy at the end of the hour | MWh |
+| $f_{\ell t}$ | Signed line flow | MW |
+| $\theta_{it}$ | Bus voltage angle | rad |
+| $z_{st}$ | Battery mode when binary variables are needed | 0 or 1 |
 
 Installed capacities in MW are $G_g$ for generation, $P_s$ for storage power and $F_\ell$ for a line rating. Superscript 0 denotes existing capacity. For any asset $a$, let $X_a$ represent its corresponding installed capacity.
 

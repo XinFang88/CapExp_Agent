@@ -2,7 +2,7 @@
 
 Use **ChatGPT desktop or Claude Desktop** to plan generation, storage and transmission investments, compare annual costs and check the frequency response after a generator outage. Bring your own grid in an Excel or JSON file, or start with the included examples.
 
-[Mathematical formulation](MODEL.md) · [Research citation](#cite-the-research)
+[Workflow](#workflow) · [Mathematical model](#mathematical-model) · [Full formulation](MODEL.md) · [Model PDF](docs/CapExp_Mathematical_Model.pdf) · [Research citation](#cite-the-research)
 
 ## Install CapExp Desktop 0.2.1
 
@@ -18,6 +18,89 @@ Use **ChatGPT desktop or Claude Desktop** to plan generation, storage and transm
 3. Open the **Start here** instructions shown when setup finishes. Restart the app and approve local tools if prompted.
 
 These launchers are unsigned research previews. Your operating system or institution may restrict downloaded scripts. Review the [source](desktop/) and follow your organization's software policy. The installation needs internet access to GitHub, GitHub release assets and the Python package index. It uses your own account and requires no manual Python installation or shell commands.
+
+## Workflow
+
+ChatGPT or Claude translates your planning objectives into scenario inputs. CapExp solves each scenario locally. With a matching dynamic parameter file, it then runs ANDES on your grid for the selected generator outage.
+
+<p align="center">
+  <a href="docs/CapExp_Workflow.webp">
+    <img src="docs/CapExp_Workflow.webp" width="520" alt="User-defined planning objectives → LLM interprets objectives → capacity expansion optimization → optimal capacity and dispatch → select operating point and contingency → calculate virtual inertia and droop requirements → ANDES time-domain simulation → check RoCoF, nadir and steady-state frequency → economic and stability report">
+  </a>
+</p>
+
+[Open the full-size workflow figure](docs/CapExp_Workflow.webp) · [Prepare your grid](#use-your-own-system) · [Configure ANDES](skills/capexp/references/andes.md)
+
+**Frequency validation follows planning.** CapExp checks the rate of change of frequency (RoCoF), frequency nadir, quasi-steady-state frequency and device limits. A failed check leaves the investment plan unchanged. The built-in IEEE 39-bus benchmark uses an [aggregate frequency model](skills/capexp/references/study.md#frequency-screen).
+
+## Mathematical model
+
+The [custom-grid solver](skills/capexp/scripts/network_lp.py) chooses generation capacity $G_g$, battery power $P_s$, line ratings $F_\ell$ and hourly dispatch $p_{gt}$ together. For each asset $a$, installed capacity equals existing capacity plus the investment decision.
+
+$$
+X_a=X_a^0+\Delta X_a,\qquad \Delta X_a^{\min}\leq\Delta X_a\leq\Delta X_a^{\max}.
+$$
+
+### Annual cost
+
+CapExp minimizes annualized investment in new capacity plus generation operating costs. The coefficients $k$ are annual costs per MW and $c_g$ is cost per MWh. Each row represents $\Delta t=1$ hour. The weight $w$ scales dispatch costs to the study year.
+
+$$
+\min C_{\mathrm{ann}} =
+\sum_g k_g^G\Delta G_g+
+\sum_s k_s^P\Delta P_s+
+\sum_\ell k_\ell^F\Delta F_\ell+
+w\Delta t\sum_{t,g}c_g p_{gt}.
+$$
+
+### Hourly power balance and transmission
+
+At bus $i$, generation plus battery discharge $v_{st}$ minus charge $u_{st}$ supplies demand $D_{it}$ and net exports. The incidence matrix $A$ assigns positive flow to the sending bus.
+
+$$
+\sum_{g\in\mathcal{G}_i}p_{gt}+\sum_{s\in\mathcal{S}_i}(v_{st}-u_{st})-D_{it}
+=\sum_\ell A_{i\ell}f_{\ell t}.
+$$
+
+Generator output is limited by availability $a_{gt}$. A line from $i$ to $j$ carries lossless DC flow at fixed reactance $x_\ell$.
+
+$$
+0\leq p_{gt}\leq a_{gt}G_g,\qquad
+f_{\ell t}=\frac{S_{\mathrm{base}}}{x_\ell}(\theta_{it}-\theta_{jt}),\qquad
+|f_{\ell t}|\leq F_\ell.
+$$
+
+### Battery operation
+
+Each battery has fixed duration $\tau_s$ and energy capacity $E_s=\tau_sP_s$. Charging and discharging are mutually exclusive. The stored energy returns to its initial level at the end of the study.
+
+$$
+e_{st}=e_{s,t-1}+\Delta t\left(\eta_s^c u_{st}-\frac{v_{st}}{\eta_s^d}\right).
+$$
+
+$$
+\rho_s E_s\leq e_{st}\leq E_s,\qquad e_{sT}=e_{s0}=\sigma_s E_s,\qquad u_{st}+v_{st}\leq P_s.
+$$
+
+### Renewable penetration
+
+For renewables, wind or solar, choose a generator group $\mathcal{K}$ and target share $\alpha_K$. A **capacity target** measures the share of installed generator MW, excluding batteries. A **dispatched energy target** measures generation relative to demand in MWh, excluding battery discharge.
+
+$$
+\text{Capacity}\qquad
+\sum_{g\in\mathcal{K}}G_g\geq\alpha_K\sum_{g\in\mathcal{G}}G_g.
+$$
+
+$$
+\text{Energy}\qquad
+\sum_t\sum_{g\in\mathcal{K}}p_{gt}\Delta t\geq\alpha_K\sum_t\sum_i D_{it}\Delta t.
+$$
+
+Use equality for an exact target. For example, the [annual IEEE 39-bus study](skills/capexp/references/study.md#verified-8760-hour-notebook-cases) with **50% solar capacity** supplied **26.19% of demand** from solar generation.
+
+[Full equations, variable definitions and benchmark differences](MODEL.md) · [Four-page PDF](docs/CapExp_Mathematical_Model.pdf) · [Template fields and units](skills/capexp/references/custom.md)
+
+## Desktop examples and setup
 
 ### Ask for a first study
 
