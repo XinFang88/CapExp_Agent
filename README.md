@@ -6,7 +6,18 @@ Use **ChatGPT desktop or Claude Desktop** to plan generation, storage and transm
 
 Every custom-system solve automatically generates topology figures for each scenario, with generation and battery capacity at each bus. Open `CapExp_Topology.html` to compare added and installed capacity, or use the PNG, SVG and combined PDF exports. See [topology output](TOPOLOGY.md).
 
-## Install CapExp Desktop 0.2.2
+## Editable planning inputs
+
+| System | Excel template | Other inputs |
+| --- | --- | --- |
+| [IEEE 39-bus](cases/ieee39/) | [CapExp_IEEE39_Template.xlsx](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx) · 8,760 hours, PV50, PV40 and PV30 | [Network, hourly data and benchmark targets](cases/ieee39/input_data/) |
+| [Three-bus example](cases/threebus/) | [CapExp_System_Template.xlsx](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/cases/threebus/input_data/CapExp_System_Template.xlsx) · 24 hours, Reference, Clean68 and Growth | [JSON example and illustrative ANDES parameters](cases/threebus/input_data/) |
+
+Both workbooks use the same nine sheets and standard headers. Edit the yellow inputs starting at B8 and see START.HERE. The IEEE workbook adds optional battery starting energy, terminal conditions and scenario trip overrides. Desktop installs both examples in `~/CapExp/Inputs`. The [ChatGPT kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-ChatGPT-0.1.2.zip) and Python kit include both workbooks.
+
+> Validate CapExp_IEEE39_Template.xlsx. Run PV50, PV40 and PV30 with my edits. Compare annual costs and show the capacity additions on each bus.
+
+## Install CapExp Desktop 0.2.3
 
 **[Download for macOS](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-macOS.zip)** · **[Download for Windows](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Windows.zip)** · [Checksums](downloads/SHA256SUMS.txt)
 
@@ -74,7 +85,7 @@ $$
 
 ### Battery operation
 
-Each battery has fixed duration $\tau_s$ and energy capacity $E_s=\tau_sP_s$. Charging and discharging are mutually exclusive. The stored energy returns to its initial level at the end of the study.
+Each battery has fixed duration $\tau_s$ and energy capacity $E_s=\tau_sP_s$. Charging and discharging are mutually exclusive. By default the stored energy returns to its initial level at the end of the study. The IEEE workbook uses a fixed 400 MWh per battery and a free terminal. The following equations show the cyclic default.
 
 $$
 e_{st}=e_{s,t-1}+\Delta t\left(\eta_s^c u_{st}-\frac{v_{st}}{\eta_s^d}\right).
@@ -228,7 +239,7 @@ To remove the desktop integration, uninstall CapExp Desktop in the ChatGPT plugi
 
 ## Optional command-line workflow
 
-Skip this section if you use the desktop installers. The [standalone Python kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Python-0.1.1.zip) contains the numerical program, templates and requirements, including automatic topology figures. Extract it, open a terminal there and use an activated Python 3.12 environment.
+Skip this section if you use the desktop installers. The [standalone Python kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Python-0.1.2.zip) contains the numerical program, templates and requirements, including automatic topology figures. Extract it, open a terminal there and use an activated Python 3.12 environment.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -248,9 +259,16 @@ The validation command checks the data. The final command optimizes the portfoli
 
 A nonzero program exit or incomplete simulation requires investigation. Review solver status, optimality gap, resource violations and frequency limits separately.
 
+For the editable IEEE 39-bus case in the Python kit, run the following commands. The second command solves three annual cases and creates a topology viewer, PDF and scenario files. The workbook includes an aggregate screening model. For the research time-domain workflow, see the [IEEE 39-bus study](https://github.com/XinFang88/CapExp_Agent/tree/main/cases/ieee39).
+
+```sh
+python CapExp.py grid CapExp_IEEE39_Template.xlsx --validate
+python CapExp.py grid CapExp_IEEE39_Template.xlsx --out ieee39_excel
+```
+
 ## Use your own system
 
-Start from the [Excel workbook](https://github.com/XinFang88/CapExp_Agent/blob/main/skills/capexp/assets/CapExp_System_Template.xlsx) or [JSON example](https://github.com/XinFang88/CapExp_Agent/blob/main/skills/capexp/assets/CapExp_System_Example.json). See the [data dictionary](https://github.com/XinFang88/CapExp_Agent/blob/main/skills/capexp/references/custom.md) for required fields, units and constraints. These files and the [illustrative ANDES parameters](https://github.com/XinFang88/CapExp_Agent/blob/main/skills/capexp/assets/CapExp_System_Template.andes.json) are included in the Python kit.
+Start from the [Excel workbook](https://github.com/XinFang88/CapExp_Agent/blob/main/cases/threebus/input_data/CapExp_System_Template.xlsx) or [JSON example](https://github.com/XinFang88/CapExp_Agent/blob/main/cases/threebus/input_data/CapExp_System_Example.json). See the [data dictionary](https://github.com/XinFang88/CapExp_Agent/blob/main/skills/capexp/references/custom.md) for required fields, units and constraints. These files and the [illustrative ANDES parameters](https://github.com/XinFang88/CapExp_Agent/blob/main/cases/threebus/input_data/CapExp_System_Template.andes.json) are included in the Python kit.
 
 1. Save your workbook as `my_grid.xlsx`. Replace the example network, generators, storage, profiles, scenarios and frequency event. Retain worksheet names, headings and consistent IDs. Specify whether each percentage means an energy share or a capacity share.
 2. Validate the data and generate an editable file with your grid's IDs.

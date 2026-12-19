@@ -75,7 +75,9 @@ def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,and
         row=summary.copy()
         if data['Frequency']:
             try:
-                c=Controls(nominal_hz=data['Study'][0]['nominal_hz'],**data['Frequency'][0])
+                controls=data['Frequency'][0].copy()
+                if s.get('trip') is not None: controls['trip']=s['trip']
+                c=Controls(nominal_hz=data['Study'][0]['nominal_hz'],**controls)
                 if andes_path: c=event_controls(oper,c,d)
                 screen,trace,allocation=evaluate(oper,c)
                 screen['hour']=int(screen['time'])

@@ -33,6 +33,15 @@ def layout(data):
             xy += force / length[:, None] * np.minimum(length, .12 * (1-step/160))[:, None]
             xy -= xy.mean(axis=0)
     xy /= max(1e-9, np.abs(xy).max())
+    # The force layout can collapse short branches in a tight triangle.
+    # Separate nearby markers before selecting any scenario-specific labels.
+    if 10 < n <= 200:
+        spacing = min(.17, 1.25/np.sqrt(n))
+        for _ in range(24):
+            delta = xy[:, None, :] - xy[None, :, :]
+            distance = np.maximum(np.linalg.norm(delta, axis=2), 1e-9)
+            separation = np.maximum(0., spacing/distance - 1)
+            xy += .48 * (delta*separation[:, :, None]).sum(axis=1)
     return {b: xy[i].tolist() for i, b in enumerate(ids)}
 
 
@@ -62,6 +71,58 @@ def payload(data, scenario, frames, output, positions):
                 summary=output.get('summary', {}),
                 scope='Capacity planning schematic. Positions are not geographic; lines are not power-flow arrows.',
                 power_unit='MW', energy_unit='MWh', generation_excludes_storage=True)
+
+
+def compact_buses(ax, buses, xy, key, lines):
+    """Keep the network legible by labelling only nonzero investments or ratings."""
+    from matplotlib.transforms import Bbox
+    for dim, setter in enumerate((ax.set_xlim, ax.set_ylim)):
+        vals = [p[dim] for p in xy.values()]
+        pad = max(.18, (max(vals)-min(vals)) * (.16 if dim == 0 else .10))
+        setter(min(vals)-pad, max(vals)+pad)
+
+    # Reserve space for bus IDs and choose a nearby callout away from branches.
+    scale = ax.figure.dpi / 72
+    centers = {bid: ax.transData.transform(p)/scale for bid, p in xy.items()}
+    occupied = []
+    for row in buses:
+        bid = row['bus_id']
+        x, y = centers[bid]
+        w = max(11, 3.5*len(bid)+4)
+        occupied.append(Bbox.from_extents(x-w, y-11, x+w, y+11))
+        active = any(row[t][key] > 1e-6 for t in ('generation', 'storage'))
+        ax.text(*xy[bid], bid, ha='center', va='center', weight='bold', color='white',
+                fontsize=9, zorder=5, bbox=dict(boxstyle='round,pad=.36',
+                facecolor='#007067' if active else '#18384e', edgecolor='white', linewidth=1))
+    paths = np.vstack([np.linspace(centers[l['from_bus']], centers[l['to_bus']], 30)
+                       for l in lines])
+    bounds = ax.bbox.extents / scale
+    for row in buses:
+        bid = row['bus_id']
+        parts = [f"{label} {row[t][key]:,.1f} MW" for label, t in
+                 [('Gen', 'generation'), ('BESS', 'storage')] if row[t][key] > 1e-6]
+        if not parts:
+            continue
+        x, y = centers[bid]
+        w, h = 2.35*max(map(len, parts))+4, 5*len(parts)+3
+        best = None
+        for dy in (0, h+14, -h-14, h+34, -h-34):
+            for dx in (0, w+14, -w-14):
+                box = Bbox.from_extents(x+dx-w, y+dy-h, x+dx+w, y+dy+h)
+                overflow = not (bounds[0] <= box.x0 and box.x1 <= bounds[2] and
+                                bounds[1] <= box.y0 and box.y1 <= bounds[3])
+                crossed = np.sum(np.all(abs(paths-[x+dx, y+dy]) < [w, h], axis=1))
+                score = 10000*overflow + 1000*box.count_overlaps(occupied) + 15*crossed + np.hypot(dx, dy)
+                if best is None or score < best[0]:
+                    best = score, dx, dy, box
+        score, dx, dy, box = best
+        if score >= 1000:
+            continue  # Full precision by bus remains in the adjacent table.
+        occupied.append(box)
+        ax.annotate('\n'.join(parts), xy[bid], xytext=(dx, dy), textcoords='offset points',
+                    ha='center', va='center', fontsize=8, color='#005e55', zorder=4,
+                    bbox=dict(boxstyle='round,pad=.26', facecolor='white', edgecolor='#bfdad6'),
+                    arrowprops=dict(arrowstyle='-', color='#007067', shrinkB=8))
 
 
 def figure(item, mode='added'):
@@ -102,39 +163,43 @@ def figure(item, mode='added'):
                 text = f"{line['line_id']}  +{line['new_mw']:.1f} / {line['capacity_mw']:.1f} MW"
                 ax.text(*mid, text, fontsize=8, ha='center', va='center', color='#476073', zorder=2,
                         bbox=dict(facecolor='#f5f8fa', edgecolor='none', pad=2))
-    for row in buses:
+    compact = len(buses) > 10
+    if compact:
+        compact_buses(ax, buses, xy, key, lines)
+    for row in ([] if compact else buses):
         bid = row['bus_id']
         x, y = xy[bid]
         ax.plot([x-.055, x+.055], [y, y], color='#18384e', linewidth=6, solid_capstyle='round', zorder=4)
         title = ax.annotate(bid, (x, y), xytext=(0, 12), textcoords='offset points',
                             ha='center', fontsize=10, weight='bold', color='#18384e', zorder=5)
         text = f"Gen {'+' if mode == 'added' else ''}{row['generation'][key]:.1f} MW"
-        if len(buses) <= 10:
-            for unit in item['units']:
-                if unit['bus'] == bid:
-                    if mode == 'added' and abs(unit[key]) < 1e-6:
-                        continue
-                    tech = 'BESS' if unit['storage'] else unit['technology']
-                    text += f"\n{unit['unit_id']} · {tech} {'+' if mode == 'added' else ''}{unit[key]:.1f} MW"
-        else:
-            text += f"\nBESS {'+' if mode == 'added' else ''}{row['storage'][key]:.1f} MW"
+        for unit in item['units']:
+            if unit['bus'] == bid:
+                if mode == 'added' and abs(unit[key]) < 1e-6:
+                    continue
+                tech = 'BESS' if unit['storage'] else unit['technology']
+                text += f"\n{unit['unit_id']} · {tech} {'+' if mode == 'added' else ''}{unit[key]:.1f} MW"
         artist = ax.annotate(text, (x, y), xytext=(0, -14), textcoords='offset points',
                              ha='center', va='top', fontsize=8, color='#007067', zorder=5,
                              bbox=dict(facecolor='#f5f8fa', edgecolor='none', pad=1))
         for t in (title, artist):
             t.set_path_effects([patheffects.withStroke(linewidth=3, foreground='#f5f8fa')])
-    ax.set_xlim(-1.45, 1.45)
-    ax.set_ylim(-1.4, 1.4)
-    ax.set_aspect('equal')
+    if not compact:
+        ax.set_xlim(-1.45, 1.45)
+        ax.set_ylim(-1.4, 1.4)
+        ax.set_aspect('equal')
     rows = [[r['bus_id'], f"{r['generation'][key]:.2f}", f"{r['storage'][key]:.2f}",
              f"{r['peak_load_mw']:.2f}"] for r in buses]
     prefix = 'Added' if mode == 'added' else 'Installed'
     table = tab.table(cellText=rows, colLabels=['Bus', prefix+'\nGen MW', prefix+'\nBESS MW', 'Peak load MW'],
-                      cellLoc='right', colLoc='right', loc='upper center', colWidths=[.31, .21, .22, .26])
+                      cellLoc='right', colLoc='right', loc='upper center', colWidths=[.31, .21, .22, .26],
+                      bbox=[0, 0, 1, 1] if compact else None)
     table.auto_set_font_size(False)
     table.set_fontsize(8)
     table.scale(1, 1.6)
     for (i, j), cell in table.get_celld().items():
+        if compact and i == 0:
+            cell.set_height(1.6*cell.get_height())
         cell.set_edgecolor('#d9e3e8')
         cell.set_facecolor('#e5eff2' if i == 0 else 'white')
         if j == 0:
@@ -148,8 +213,9 @@ def figure(item, mode='added'):
     fig.text(.035, .855, f"Economic solver: {item['solver_status']}   ·   Demand factor {item['scenario']['load_factor']:g}"
              f"   ·   {item['hours']} hourly rows × {item['hour_weight']:g} weight",
              fontsize=10, color='#476073')
-    fig.text(.035, .085, 'Teal line: transmission addition. Line labels: added / installed MW. '
-             'Generation excludes batteries.', fontsize=10, color='#476073')
+    legend = ('Teal buses show generation or storage capacity. Teal lines show added ratings.'
+              if compact else 'Teal lines show transmission additions. Line labels give added / installed MW.')
+    fig.text(.035, .085, legend+' Generation excludes batteries.', fontsize=10, color='#476073')
     fig.text(.035, .045, item['scope'], fontsize=9, color='#476073')
     return fig
 

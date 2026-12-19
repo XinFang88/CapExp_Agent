@@ -1,12 +1,16 @@
 # IEEE 39-bus case study
 
-[Annual planning](#annual-planning) · [Virtual inertia and droop](#virtual-inertia-and-droop) · [Frequency comparison](#frequency-comparison) · [Run the study](#run-the-study) · [Data files](#data-files)
+[Editable Excel inputs](input_data/) · [Annual planning](#annual-planning) · [Virtual inertia and droop](#virtual-inertia-and-droop) · [Frequency comparison](#frequency-comparison) · [Run the study](#run-the-study) · [Data files](#data-files)
 
 **What was reproduced.** Three new 8,760-hour optimizations recover the 36 installed capacities plotted in Figure 2 of [Basnet and Fang, IEEE PES T&D 2026](https://doi.org/10.1109/TD48022.2026.11562562) to within 0.02 MW of the vector readings. The gross annual costs agree with the printed totals at 30% and 40% PV. At 50%, the cost agrees with the component sum.
 
 **What was reconstructed.** The [research repository](https://github.com/XinFang88/Capacity_Expansion/tree/3d5898ad38aee178875012140325bded0cf0abe1) provides planning data and code. The original modified ANDES input, controller settings beyond the published gains, frequency measurement definitions and raw traces were unavailable. This study starts with the [full ANDES 39-bus workbook](https://github.com/CURENT/andes/blob/v2.0.0/andes/cases/ieee39/ieee39_full.xlsx). It models each PV plant and each battery as a separate **REGF2 grid-forming inverter**. The results below describe that reconstruction.
 
 **[Replay PV30, PV40 and PV50 directly in ANDES](#replay-the-three-native-andes-cases)** or [rebuild the annual plans and dynamic cases](#rebuild-from-the-planning-inputs).
+
+## Edit the planning inputs
+
+Download [CapExp_IEEE39_Template.xlsx](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx) to edit the network, generation, batteries, 8,760 hourly profiles, solar targets and frequency screen together. The [input folder](input_data/) includes the benchmark source tables, conventions and validation commands. The Excel workflow generates topology figures for every solved scenario. The research workflow below uses the original benchmark files and separate ANDES decks.
 
 ## Annual planning
 
@@ -224,6 +228,7 @@ To check only the tables committed here, run `python cases/ieee39/verify.py`. Th
 
 | File | Contents |
 |---|---|
+| [Editable workbook](input_data/CapExp_IEEE39_Template.xlsx) and [source inputs](input_data/) | Planning system, hourly profiles, PV scenarios and aggregate screening assumptions |
 | [paper.csv](paper.csv) and [fig2.csv](fig2.csv) | Tables II and III, machine settings, figure readings |
 | [costs.csv](results/costs.csv) and [lines.csv](results/lines.csv) | Cost reconciliation, solver gaps and line ratings |
 | [units.csv](results/units.csv) | Capacity, peak MW, initial battery energy, AC injections, converter settings and equipment limits |

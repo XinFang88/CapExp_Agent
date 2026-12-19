@@ -1,5 +1,7 @@
 # Scenario fields
 
+For the editable annual inputs, use `assets/CapExp_IEEE39_Template.xlsx` with the [custom workflow](custom.md). Its scenario shares are fractions, displayed as percentages in Excel. The benchmark JSON below instead takes percentages from 0 to 100.
+
 Use a JSON list. Values below are examples of the defaults unless indicated. Each run is independent. The objective is minimum annualized investment plus dispatch cost. Portfolio targets are constraints. There is no emissions, reserve market, reliability or dynamic-security objective.
 
 | Key | Accepted value and interpretation |

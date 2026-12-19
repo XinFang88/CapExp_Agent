@@ -2,6 +2,7 @@ plugin.json
 LICENSE
 skills/capexp/SKILL.md
 skills/capexp/agents/openai.yaml
+skills/capexp/assets/CapExp_IEEE39_Template.xlsx
 skills/capexp/assets/CapExp_System_Example.json
 skills/capexp/assets/CapExp_System_Template.andes.json
 skills/capexp/assets/CapExp_System_Template.xlsx
@@ -33,6 +34,7 @@ skills/capexp/scripts/tds_report.py
 skills/capexp/scripts/topology.py
 skills/capexp/scripts/verify.py
 skills/capexp/scripts/verify_dynamics.py
+skills/capexp/scripts/verify_ieee39.py
 skills/capexp/scripts/verify_reserve.py
 skills/capexp/scripts/verify_system.py
 skills/capexp/scripts/verify_topology.py

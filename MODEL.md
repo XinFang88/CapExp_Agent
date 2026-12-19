@@ -91,7 +91,9 @@ $$
 \rho_s E_s\leq e_{st}\leq E_s,\qquad e_{s0}=e_{sT}=\sigma_s E_s,\qquad u_{st}+v_{st}\leq P_s.
 $$
 
-The following inequalities check energy and empty space at the start of each interval.
+The equality above describes the cyclic default. For fixed initial energy, replace $\sigma_s E_s$ by the supplied `start_mwh` and require it to fit in the installed battery. For `terminal=free` omit the equality between ending and starting energy. The end-of-hour bounds remain in force. The [IEEE workbook](cases/ieee39/input_data/) uses both options.
+
+The following inequalities check energy and empty space at the start of each interval. For a fixed starting energy, hour one instead bounds discharge by that initial energy before conversion losses. Exclusive operation and the end-of-hour floor require charging if the initial value falls below the floor.
 
 $$
 \eta_s^c u_{st}\Delta t\leq E_s-e_{s,t-1},\qquad v_{st}\Delta t/\eta_s^d\leq e_{s,t-1}-\rho_s E_s.

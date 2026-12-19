@@ -42,6 +42,9 @@ async def probe(workspace):
         data = await call(session, 'capexp_validate', system=example, andes='required')
         if data['scenarios'] != ['Reference','Clean68','Growth']:
             raise ValueError('Unexpected workbook.')
+        grid = await call(session, 'capexp_validate', system='CapExp_IEEE39_Template.xlsx')
+        if grid['rows']['Profiles'] != 8760 or grid['scenarios'] != ['PV50','PV40','PV30']:
+            raise ValueError('Unexpected IEEE 39-bus workbook.')
         job = await call(session, 'capexp_run', system='QuickCheck.json', andes='required')
         data = await finished(session, job['job_id'])
         if data['status'] != 'complete':

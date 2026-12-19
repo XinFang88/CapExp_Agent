@@ -15,6 +15,7 @@ FIELDS={
 }
 FIELDS={k:v.split() for k,v in FIELDS.items()}
 OPTIONAL={'Lines','Storage','Frequency'}
+EXTRA_FIELDS={'Storage':{'start_mwh','terminal'},'Scenarios':{'trip'}}
 def require(ok,msg):
     if not ok: raise ValueError(msg)
 
@@ -52,7 +53,8 @@ def read_file(path):
             expected=set(FIELDS[name])
             require(expected<=set(keys),f'{name} row 7 missing {sorted(expected-set(keys))}')
             if name!='Profiles':
-                require(set(keys)==expected,f'{name} row 7 unknown columns {sorted(set(keys)-expected)}')
+                extra=set(keys)-expected-EXTRA_FIELDS.get(name,set())
+                require(not extra,f'{name} row 7 unknown columns {sorted(extra)}')
             data[name]=[]
             empty=None
             for i,row in enumerate(rows,8):
@@ -89,7 +91,7 @@ def check_header(name,record,i):
     msg=f'{name} row {i+8}'
     require(isinstance(record,dict),f'{msg} needs a record')
     if name!='Profiles':
-        extra=set(record)-set(FIELDS[name])
+        extra=set(record)-set(FIELDS[name])-EXTRA_FIELDS.get(name,set())
         require(not extra,f'{msg} unknown fields {sorted(extra)}')
     return msg
 
@@ -143,7 +145,8 @@ def validate(data):
         graph[a].add(b)
         graph[b].add(a)
         for key in ('x_pu','existing_mw','max_new_mw','annual_usd_mw'):
-            number(row,key,loc,key in ('x_pu','existing_mw'))
+            number(row,key,loc,key=='x_pu')
+        require(row['existing_mw']+row['max_new_mw']>0,loc+' needs a positive maximum rating')
     seen=set()
     todo=[data['Buses'][0]['bus_id']]
     while todo:
@@ -173,9 +176,16 @@ def validate(data):
                 if row['availability']: avail.add(row['availability'])
             else:
                 number(row,'duration_h',loc,True)
-                for key in ('charge_eff','discharge_eff','soc_floor','start_soc'):
+                for key in ('charge_eff','discharge_eff','soc_floor'):
                     number(row,key,loc,key.endswith('_eff'),1)
-                require(row['start_soc']>=row['soc_floor'],loc+' start_soc below soc_floor')
+                require(row.get('terminal') in (None,'free','restore'),loc+' terminal must be free or restore')
+                if row.get('start_mwh') is None:
+                    require(number(row,'start_soc',loc,limit=1)>=row['soc_floor'],loc+' start_soc below soc_floor')
+                else:
+                    require(row.get('start_soc') is None,loc+' specify start_mwh or start_soc, not both')
+                    initial=number(row,'start_mwh',loc)
+                    require(initial<=row['duration_h']*(row['existing_mw']+row['max_new_mw']),
+                            loc+' start_mwh exceeds maximum storage energy')
     require(columns==used,f'Unused profile columns {sorted(columns-used)}. Check the profile links or remove unused columns.')
     for i,row in enumerate(data['Profiles']):
         loc=f'Profiles row {i+8}'
@@ -184,6 +194,11 @@ def validate(data):
         for col in columns: number(row,col,loc,limit=1 if col in avail else None)
     require(any(b['load_mw'] and (not b['load_profile'] or any(r[b['load_profile']]>0 for r in data['Profiles'])) for b in data['Buses']),
             'The supplied system has no positive demand.')
+    def check_trip(row,loc):
+        row['trip']=ident(row.get('trip'),loc+' trip')
+        require(row['trip'] in ('largest','largest_capacity') or any(
+            g['kind']=='sync' and g['unit_id']==row['trip'] for g in data['Generators']),
+            loc+' trip must be largest, largest_capacity or a synchronous unit ID')
     names=set()
     reserved={'source.json','system.json','errors.json','comparison.csv','andes_parameters.json',
               'capexp_andes_validation.html','capexp_topology.html','capexp_topologies.pdf'}
@@ -193,6 +208,7 @@ def validate(data):
         require(name not in reserved,loc+' use a distinct scenario name, ignoring letter case and output filenames')
         reserved.add(name)
         number(row,'load_factor',loc,True)
+        if row.get('trip') is not None: check_trip(row,loc)
         require(row.get('basis') in ('capacity','energy'),loc+' basis must be capacity or energy')
         require(row.get('relation') in ('exact','at_least'),loc+' relation must be exact or at_least')
         for key in ('renewable','wind','solar','storage_min_mw','storage_max_mw'):
@@ -206,9 +222,7 @@ def validate(data):
     if data['Frequency']:
         row=data['Frequency'][0]
         loc='Frequency row 8'
-        row['trip']=ident(row.get('trip'),loc+' trip')
-        require(row['trip'] in ('largest','largest_capacity') or any(g['kind']=='sync' and g['unit_id']==row['trip'] for g in data['Generators']),
-                loc+' trip must be largest, largest_capacity or a synchronous unit ID')
+        check_trip(row,loc)
         if row.get('hour') is not None:
             val=number(row,'hour',loc,True,len(data['Profiles']))
             require(int(val)==val,loc+' hour must be an integer')

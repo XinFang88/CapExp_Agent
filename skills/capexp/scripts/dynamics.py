@@ -302,7 +302,8 @@ def assess_dynamic(ss, frames, data, d, screen, target, params, buses, sync, inv
                 if k in stores:
                     b=stores[k]
                     emax=cap*b['duration_h']
-                    e0=frames['soc'].loc[hour-1,k] if hour>1 else emax*b['start_soc']
+                    e0=frames['soc'].loc[hour-1,k] if hour>1 else (
+                        b['start_mwh'] if b.get('start_mwh') is not None else emax*b['start_soc'])
                     rate=np.maximum(-p,0)*b['charge_eff']-np.maximum(p,0)/b['discharge_eff']
                     e=e0+np.r_[0,np.cumsum(np.diff(time)*(rate[1:]+rate[:-1])/7200)]
                     powers[k+'_mwh']=e

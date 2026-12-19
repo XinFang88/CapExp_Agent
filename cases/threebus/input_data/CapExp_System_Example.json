@@ -1,0 +1,396 @@
+{
+  "Study": [
+    {
+      "system_id": "Demo_3bus",
+      "base_mva": 100,
+      "annual_hours": 8760,
+      "nominal_hz": 60
+    }
+  ],
+  "Buses": [
+    {
+      "bus_id": "North",
+      "load_mw": 0,
+      "load_profile": null
+    },
+    {
+      "bus_id": "Coast",
+      "load_mw": 30,
+      "load_profile": "Coast_load"
+    },
+    {
+      "bus_id": "Metro",
+      "load_mw": 90,
+      "load_profile": "City_load"
+    }
+  ],
+  "Lines": [
+    {
+      "line_id": "L12",
+      "from_bus": "North",
+      "to_bus": "Coast",
+      "x_pu": 0.08,
+      "existing_mw": 28,
+      "max_new_mw": 50,
+      "annual_usd_mw": 8400
+    },
+    {
+      "line_id": "L23",
+      "from_bus": "Coast",
+      "to_bus": "Metro",
+      "x_pu": 0.1,
+      "existing_mw": 32,
+      "max_new_mw": 70,
+      "annual_usd_mw": 11000
+    },
+    {
+      "line_id": "L13",
+      "from_bus": "North",
+      "to_bus": "Metro",
+      "x_pu": 0.16,
+      "existing_mw": 30,
+      "max_new_mw": 45,
+      "annual_usd_mw": 10500
+    }
+  ],
+  "Generators": [
+    {
+      "unit_id": "G1",
+      "bus_id": "North",
+      "technology": "CCGT",
+      "kind": "sync",
+      "renewable": "no",
+      "existing_mw": 40,
+      "min_new_mw": 0,
+      "max_new_mw": 55,
+      "annual_usd_mw": 99000,
+      "variable_usd_mwh": 41,
+      "availability": null
+    },
+    {
+      "unit_id": "G2",
+      "bus_id": "Metro",
+      "technology": "OCGT",
+      "kind": "sync",
+      "renewable": "no",
+      "existing_mw": 25,
+      "min_new_mw": 0,
+      "max_new_mw": 70,
+      "annual_usd_mw": 68000,
+      "variable_usd_mwh": 93,
+      "availability": null
+    },
+    {
+      "unit_id": "PV1",
+      "bus_id": "Metro",
+      "technology": "solar",
+      "kind": "ibr",
+      "renewable": "yes",
+      "existing_mw": 0,
+      "min_new_mw": 0,
+      "max_new_mw": 95,
+      "annual_usd_mw": 76000,
+      "variable_usd_mwh": 0,
+      "availability": "PV_metro"
+    },
+    {
+      "unit_id": "PV2",
+      "bus_id": "North",
+      "technology": "solar",
+      "kind": "ibr",
+      "renewable": "yes",
+      "existing_mw": 0,
+      "min_new_mw": 0,
+      "max_new_mw": 50,
+      "annual_usd_mw": 87000,
+      "variable_usd_mwh": 0,
+      "availability": "PV_north"
+    },
+    {
+      "unit_id": "W1",
+      "bus_id": "Coast",
+      "technology": "wind",
+      "kind": "ibr",
+      "renewable": "yes",
+      "existing_mw": 0,
+      "min_new_mw": 0,
+      "max_new_mw": 85,
+      "annual_usd_mw": 142000,
+      "variable_usd_mwh": 0,
+      "availability": "Wind_coast"
+    }
+  ],
+  "Storage": [
+    {
+      "unit_id": "B1",
+      "bus_id": "Metro",
+      "existing_mw": 0,
+      "min_new_mw": 0,
+      "max_new_mw": 60,
+      "duration_h": 4,
+      "annual_usd_mw": 99000,
+      "charge_eff": 0.95,
+      "discharge_eff": 0.94,
+      "soc_floor": 0.1,
+      "start_soc": 0.5
+    },
+    {
+      "unit_id": "B2",
+      "bus_id": "North",
+      "existing_mw": 0,
+      "min_new_mw": 0,
+      "max_new_mw": 30,
+      "duration_h": 2,
+      "annual_usd_mw": 74000,
+      "charge_eff": 0.96,
+      "discharge_eff": 0.96,
+      "soc_floor": 0.15,
+      "start_soc": 0.4
+    }
+  ],
+  "Scenarios": [
+    {
+      "name": "Reference",
+      "load_factor": 1,
+      "basis": "capacity",
+      "relation": "at_least",
+      "renewable": null,
+      "solar": null,
+      "wind": null,
+      "storage_min_mw": null,
+      "storage_max_mw": null
+    },
+    {
+      "name": "Clean68",
+      "load_factor": 1,
+      "basis": "energy",
+      "relation": "at_least",
+      "renewable": 0.68,
+      "solar": 0.2,
+      "wind": 0.15,
+      "storage_min_mw": 15,
+      "storage_max_mw": null
+    },
+    {
+      "name": "Growth",
+      "load_factor": 1.1,
+      "basis": "energy",
+      "relation": "at_least",
+      "renewable": 0.68,
+      "solar": 0.2,
+      "wind": 0.15,
+      "storage_min_mw": 15,
+      "storage_max_mw": null
+    }
+  ],
+  "Frequency": [
+    {
+      "trip": "largest",
+      "hour": null,
+      "rocof_limit_hz_s": 0.5,
+      "nadir_drop_limit_hz": 0.5,
+      "steady_limit_hz": 0.2,
+      "damping_pu": 1,
+      "governor_s": 5,
+      "turbine_fraction": 0.3,
+      "sg_m_s": 8,
+      "sg_inverse_droop": 20,
+      "ibr_m_s": null,
+      "ibr_inverse_droop": null
+    }
+  ],
+  "Profiles": [
+    {
+      "hour": 1,
+      "Coast_load": 0.62,
+      "City_load": 0.53,
+      "PV_metro": 0,
+      "PV_north": 0,
+      "Wind_coast": 0.57
+    },
+    {
+      "hour": 2,
+      "Coast_load": 0.6,
+      "City_load": 0.5,
+      "PV_metro": 0,
+      "PV_north": 0,
+      "Wind_coast": 0.6
+    },
+    {
+      "hour": 3,
+      "Coast_load": 0.59,
+      "City_load": 0.47,
+      "PV_metro": 0,
+      "PV_north": 0,
+      "Wind_coast": 0.57
+    },
+    {
+      "hour": 4,
+      "Coast_load": 0.59,
+      "City_load": 0.49,
+      "PV_metro": 0,
+      "PV_north": 0,
+      "Wind_coast": 0.55
+    },
+    {
+      "hour": 5,
+      "Coast_load": 0.63,
+      "City_load": 0.55,
+      "PV_metro": 0,
+      "PV_north": 0,
+      "Wind_coast": 0.52
+    },
+    {
+      "hour": 6,
+      "Coast_load": 0.68,
+      "City_load": 0.62,
+      "PV_metro": 0,
+      "PV_north": 0,
+      "Wind_coast": 0.4
+    },
+    {
+      "hour": 7,
+      "Coast_load": 0.71,
+      "City_load": 0.67,
+      "PV_metro": 0.03,
+      "PV_north": 0.01,
+      "Wind_coast": 0.32
+    },
+    {
+      "hour": 8,
+      "Coast_load": 0.76,
+      "City_load": 0.7,
+      "PV_metro": 0.14,
+      "PV_north": 0.09,
+      "Wind_coast": 0.3
+    },
+    {
+      "hour": 9,
+      "Coast_load": 0.8,
+      "City_load": 0.74,
+      "PV_metro": 0.36,
+      "PV_north": 0.25,
+      "Wind_coast": 0.27
+    },
+    {
+      "hour": 10,
+      "Coast_load": 0.87,
+      "City_load": 0.77,
+      "PV_metro": 0.58,
+      "PV_north": 0.52,
+      "Wind_coast": 0.32
+    },
+    {
+      "hour": 11,
+      "Coast_load": 0.92,
+      "City_load": 0.8,
+      "PV_metro": 0.76,
+      "PV_north": 0.73,
+      "Wind_coast": 0.37
+    },
+    {
+      "hour": 12,
+      "Coast_load": 0.95,
+      "City_load": 0.81,
+      "PV_metro": 0.88,
+      "PV_north": 0.79,
+      "Wind_coast": 0.35
+    },
+    {
+      "hour": 13,
+      "Coast_load": 0.99,
+      "City_load": 0.82,
+      "PV_metro": 0.95,
+      "PV_north": 0.85,
+      "Wind_coast": 0.36
+    },
+    {
+      "hour": 14,
+      "Coast_load": 1,
+      "City_load": 0.85,
+      "PV_metro": 0.91,
+      "PV_north": 0.8,
+      "Wind_coast": 0.38
+    },
+    {
+      "hour": 15,
+      "Coast_load": 0.94,
+      "City_load": 0.87,
+      "PV_metro": 0.82,
+      "PV_north": 0.69,
+      "Wind_coast": 0.35
+    },
+    {
+      "hour": 16,
+      "Coast_load": 0.9,
+      "City_load": 0.9,
+      "PV_metro": 0.67,
+      "PV_north": 0.56,
+      "Wind_coast": 0.31
+    },
+    {
+      "hour": 17,
+      "Coast_load": 0.87,
+      "City_load": 0.94,
+      "PV_metro": 0.43,
+      "PV_north": 0.37,
+      "Wind_coast": 0.24
+    },
+    {
+      "hour": 18,
+      "Coast_load": 0.89,
+      "City_load": 0.97,
+      "PV_metro": 0.18,
+      "PV_north": 0.11,
+      "Wind_coast": 0.21
+    },
+    {
+      "hour": 19,
+      "Coast_load": 0.94,
+      "City_load": 1,
+      "PV_metro": 0.04,
+      "PV_north": 0.01,
+      "Wind_coast": 0.19
+    },
+    {
+      "hour": 20,
+      "Coast_load": 0.9,
+      "City_load": 0.97,
+      "PV_metro": 0,
+      "PV_north": 0,
+      "Wind_coast": 0.24
+    },
+    {
+      "hour": 21,
+      "Coast_load": 0.86,
+      "City_load": 0.91,
+      "PV_metro": 0,
+      "PV_north": 0,
+      "Wind_coast": 0.31
+    },
+    {
+      "hour": 22,
+      "Coast_load": 0.81,
+      "City_load": 0.8,
+      "PV_metro": 0,
+      "PV_north": 0,
+      "Wind_coast": 0.41
+    },
+    {
+      "hour": 23,
+      "Coast_load": 0.72,
+      "City_load": 0.67,
+      "PV_metro": 0,
+      "PV_north": 0,
+      "Wind_coast": 0.48
+    },
+    {
+      "hour": 24,
+      "Coast_load": 0.67,
+      "City_load": 0.56,
+      "PV_metro": 0,
+      "PV_north": 0,
+      "Wind_coast": 0.53
+    }
+  ]
+}

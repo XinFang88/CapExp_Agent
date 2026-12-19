@@ -1154,6 +1154,7 @@ FIELDS={
 }
 FIELDS={k:v.split() for k,v in FIELDS.items()}
 OPTIONAL={'Lines','Storage','Frequency'}
+EXTRA_FIELDS={'Storage':{'start_mwh','terminal'},'Scenarios':{'trip'}}
 def require(ok,msg):
     if not ok: raise ValueError(msg)
 
@@ -1191,7 +1192,8 @@ def read_file(path):
             expected=set(FIELDS[name])
             require(expected<=set(keys),f'{name} row 7 missing {sorted(expected-set(keys))}')
             if name!='Profiles':
-                require(set(keys)==expected,f'{name} row 7 unknown columns {sorted(set(keys)-expected)}')
+                extra=set(keys)-expected-EXTRA_FIELDS.get(name,set())
+                require(not extra,f'{name} row 7 unknown columns {sorted(extra)}')
             data[name]=[]
             empty=None
             for i,row in enumerate(rows,8):
@@ -1228,7 +1230,7 @@ def check_header(name,record,i):
     msg=f'{name} row {i+8}'
     require(isinstance(record,dict),f'{msg} needs a record')
     if name!='Profiles':
-        extra=set(record)-set(FIELDS[name])
+        extra=set(record)-set(FIELDS[name])-EXTRA_FIELDS.get(name,set())
         require(not extra,f'{msg} unknown fields {sorted(extra)}')
     return msg
 
@@ -1282,7 +1284,8 @@ def validate_grid(data):
         graph[a].add(b)
         graph[b].add(a)
         for key in ('x_pu','existing_mw','max_new_mw','annual_usd_mw'):
-            number(row,key,loc,key in ('x_pu','existing_mw'))
+            number(row,key,loc,key=='x_pu')
+        require(row['existing_mw']+row['max_new_mw']>0,loc+' needs a positive maximum rating')
     seen=set()
     todo=[data['Buses'][0]['bus_id']]
     while todo:
@@ -1312,9 +1315,16 @@ def validate_grid(data):
                 if row['availability']: avail.add(row['availability'])
             else:
                 number(row,'duration_h',loc,True)
-                for key in ('charge_eff','discharge_eff','soc_floor','start_soc'):
+                for key in ('charge_eff','discharge_eff','soc_floor'):
                     number(row,key,loc,key.endswith('_eff'),1)
-                require(row['start_soc']>=row['soc_floor'],loc+' start_soc below soc_floor')
+                require(row.get('terminal') in (None,'free','restore'),loc+' terminal must be free or restore')
+                if row.get('start_mwh') is None:
+                    require(number(row,'start_soc',loc,limit=1)>=row['soc_floor'],loc+' start_soc below soc_floor')
+                else:
+                    require(row.get('start_soc') is None,loc+' specify start_mwh or start_soc, not both')
+                    initial=number(row,'start_mwh',loc)
+                    require(initial<=row['duration_h']*(row['existing_mw']+row['max_new_mw']),
+                            loc+' start_mwh exceeds maximum storage energy')
     require(columns==used,f'Unused profile columns {sorted(columns-used)}. Check the profile links or remove unused columns.')
     for i,row in enumerate(data['Profiles']):
         loc=f'Profiles row {i+8}'
@@ -1323,6 +1333,11 @@ def validate_grid(data):
         for col in columns: number(row,col,loc,limit=1 if col in avail else None)
     require(any(b['load_mw'] and (not b['load_profile'] or any(r[b['load_profile']]>0 for r in data['Profiles'])) for b in data['Buses']),
             'The supplied system has no positive demand.')
+    def check_trip(row,loc):
+        row['trip']=ident(row.get('trip'),loc+' trip')
+        require(row['trip'] in ('largest','largest_capacity') or any(
+            g['kind']=='sync' and g['unit_id']==row['trip'] for g in data['Generators']),
+            loc+' trip must be largest, largest_capacity or a synchronous unit ID')
     names=set()
     reserved={'source.json','system.json','errors.json','comparison.csv','andes_parameters.json',
               'capexp_andes_validation.html','capexp_topology.html','capexp_topologies.pdf'}
@@ -1332,6 +1347,7 @@ def validate_grid(data):
         require(name not in reserved,loc+' use a distinct scenario name, ignoring letter case and output filenames')
         reserved.add(name)
         number(row,'load_factor',loc,True)
+        if row.get('trip') is not None: check_trip(row,loc)
         require(row.get('basis') in ('capacity','energy'),loc+' basis must be capacity or energy')
         require(row.get('relation') in ('exact','at_least'),loc+' relation must be exact or at_least')
         for key in ('renewable','wind','solar','storage_min_mw','storage_max_mw'):
@@ -1345,9 +1361,7 @@ def validate_grid(data):
     if data['Frequency']:
         row=data['Frequency'][0]
         loc='Frequency row 8'
-        row['trip']=ident(row.get('trip'),loc+' trip')
-        require(row['trip'] in ('largest','largest_capacity') or any(g['kind']=='sync' and g['unit_id']==row['trip'] for g in data['Generators']),
-                loc+' trip must be largest, largest_capacity or a synchronous unit ID')
+        check_trip(row,loc)
         if row.get('hour') is not None:
             val=number(row,'hour',loc,True,len(data['Profiles']))
             require(int(val)==val,loc+' hour must be an integer')
@@ -1422,7 +1436,11 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4):
     mc=col(gens,'variable_usd_mwh')
     duration=col(stores,'duration_h')
     floor=duration*col(stores,'soc_floor')
-    initial=duration*col(stores,'start_soc')
+    # Beginning energy is either proportional to installed MW or fixed in MWh.
+    initial=duration*np.array([r.get('start_soc') or 0. for r in stores])
+    fixed_start=np.array([r.get('start_mwh') is not None for r in stores],bool)
+    initial_mwh=np.array([r.get('start_mwh') or 0. for r in stores])
+    restore=np.array([r.get('terminal')!='free' for r in stores],bool)
     eta_in,eta_out=col(stores,'charge_eff'),col(stores,'discharge_eff')
     susceptance=study['base_mva']/col(lines,'x_pu')
     groups={k:np.array([r['renewable']=='yes' if k=='renewable' else r['technology']==k for r in gens])
@@ -1430,7 +1448,7 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4):
     diff=load-cf@upper[:G]-upper[G:G+S].sum()
     if diff.max()>1e-6:
         raise ValueError(f'Hour {1+diff.argmax()} is short by at least {diff.max():,.3f} MW at maximum build, even before network or SOC limits.')
-    if load.sum()>(cf@upper[:G]).sum()+1e-6:
+    if restore.all() and load.sum()>(cf@upper[:G]).sum()+1e-6:
         raise ValueError('Maximum available generation cannot supply the total load with cyclic storage.')
     if (scenario['storage_min_mw'] or 0)>upper[G:G+S].sum()+1e-7:
         raise ValueError('Storage floor exceeds total available battery power.')
@@ -1470,13 +1488,19 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4):
         ub.add(0,(ch,1),(dis,1),(b,-1))
         ub.add(0,(energy,1),(b,-duration))
         ub.add(0,(energy,-1),(b,floor))
-        eq.add(0,(energy[0],1),(b,-initial),(ch[0],-eta_in),(dis[0],1/eta_out))
+        eq.add(initial_mwh,(energy[0],1),(b,-initial),(ch[0],-eta_in),(dis[0],1/eta_out))
         eq.add(0,(energy[1:],1),(energy[:-1],-1),(ch[1:],-eta_in),(dis[1:],1/eta_out))
-        eq.add(0,(energy[-1],1),(b,-initial))
-        # A mode may draw only on beginning-of-hour SOC or empty space.
-        # These inequalities also tighten the relaxation at a full or empty battery.
-        ub.add(0,(dis[0],1/eta_out),(b,floor-initial))
-        ub.add(0,(ch[0],eta_in),(b,initial-duration))
+        if restore.any():
+            eq.add(initial_mwh[restore],(energy[-1,restore],1),(b[restore],-initial[restore]))
+        # A fixed start must fit the built battery. It may be below its floor
+        # before hour one, in which case the first dispatch must replenish it.
+        if fixed_start.any():
+            ub.add(-initial_mwh[fixed_start],(b[fixed_start],-duration[fixed_start]))
+            ub.add(initial_mwh[fixed_start],(dis[0,fixed_start],1/eta_out[fixed_start]))
+        frac=~fixed_start
+        if frac.any():
+            ub.add(0,(dis[0,frac],1/eta_out[frac]),(b[frac],(floor-initial)[frac]))
+        ub.add(-initial_mwh,(ch[0],eta_in),(b,initial-duration))
         if T>1:
             ub.add(0,(dis[1:],1/eta_out),(energy[:-1],-1),(b,floor))
             ub.add(0,(ch[1:],eta_in),(energy[:-1],1),(b,-duration))
@@ -1502,6 +1526,13 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4):
     engine='HiGHS LP'
     status='optimal'
     bound=None
+    # At unit efficiency, cancelling equal charge/discharge leaves the nodal
+    # injection, energy, objective and all capacity bounds unchanged.
+    lossless=(eta_in==1)&(eta_out==1)
+    if res.success and lossless.any():
+        cancel=np.minimum(res.x[ch[:,lossless]],res.x[dis[:,lossless]])
+        res.x[ch[:,lossless]]-=cancel
+        res.x[dis[:,lossless]]-=cancel
     conflict=res.success and S and np.minimum(res.x[ch],res.x[dis]).max()>1e-7
     if conflict and gap>0:
         # The continuous relaxation gives a lower bound. A second LP with a
@@ -1554,7 +1585,7 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4):
     balance=-demand.copy()
     for at,values in [(gb,gen),(sb,net),(u,-x[flow]),(v,x[flow])]:
         np.add.at(balance.T,at,values.T)
-    prev=np.vstack([initial*cap[b],soc[:-1]])
+    prev=np.vstack([initial*cap[b]+initial_mwh,soc[:-1]])
     residual=soc-prev-x[ch]*eta_in+x[dis]/eta_out
     annual=capital*add
     operating=gen.sum(axis=0)*mc*w
@@ -1911,7 +1942,8 @@ def assess_dynamic(ss, frames, data, d, screen, target, params, buses, sync, inv
                 if k in stores:
                     b=stores[k]
                     emax=cap*b['duration_h']
-                    e0=frames['soc'].loc[hour-1,k] if hour>1 else emax*b['start_soc']
+                    e0=frames['soc'].loc[hour-1,k] if hour>1 else (
+                        b['start_mwh'] if b.get('start_mwh') is not None else emax*b['start_soc'])
                     rate=np.maximum(-p,0)*b['charge_eff']-np.maximum(p,0)/b['discharge_eff']
                     e=e0+np.r_[0,np.cumsum(np.diff(time)*(rate[1:]+rate[:-1])/7200)]
                     powers[k+'_mwh']=e
@@ -2179,6 +2211,15 @@ def layout(data):
             xy += force / length[:, None] * np.minimum(length, .12 * (1-step/160))[:, None]
             xy -= xy.mean(axis=0)
     xy /= max(1e-9, np.abs(xy).max())
+    # The force layout can collapse short branches in a tight triangle.
+    # Separate nearby markers before selecting any scenario-specific labels.
+    if 10 < n <= 200:
+        spacing = min(.17, 1.25/np.sqrt(n))
+        for _ in range(24):
+            delta = xy[:, None, :] - xy[None, :, :]
+            distance = np.maximum(np.linalg.norm(delta, axis=2), 1e-9)
+            separation = np.maximum(0., spacing/distance - 1)
+            xy += .48 * (delta*separation[:, :, None]).sum(axis=1)
     return {b: xy[i].tolist() for i, b in enumerate(ids)}
 
 
@@ -2208,6 +2249,58 @@ def payload(data, scenario, frames, output, positions):
                 summary=output.get('summary', {}),
                 scope='Capacity planning schematic. Positions are not geographic; lines are not power-flow arrows.',
                 power_unit='MW', energy_unit='MWh', generation_excludes_storage=True)
+
+
+def compact_buses(ax, buses, xy, key, lines):
+    """Keep the network legible by labelling only nonzero investments or ratings."""
+    from matplotlib.transforms import Bbox
+    for dim, setter in enumerate((ax.set_xlim, ax.set_ylim)):
+        vals = [p[dim] for p in xy.values()]
+        pad = max(.18, (max(vals)-min(vals)) * (.16 if dim == 0 else .10))
+        setter(min(vals)-pad, max(vals)+pad)
+
+    # Reserve space for bus IDs and choose a nearby callout away from branches.
+    scale = ax.figure.dpi / 72
+    centers = {bid: ax.transData.transform(p)/scale for bid, p in xy.items()}
+    occupied = []
+    for row in buses:
+        bid = row['bus_id']
+        x, y = centers[bid]
+        w = max(11, 3.5*len(bid)+4)
+        occupied.append(Bbox.from_extents(x-w, y-11, x+w, y+11))
+        active = any(row[t][key] > 1e-6 for t in ('generation', 'storage'))
+        ax.text(*xy[bid], bid, ha='center', va='center', weight='bold', color='white',
+                fontsize=9, zorder=5, bbox=dict(boxstyle='round,pad=.36',
+                facecolor='#007067' if active else '#18384e', edgecolor='white', linewidth=1))
+    paths = np.vstack([np.linspace(centers[l['from_bus']], centers[l['to_bus']], 30)
+                       for l in lines])
+    bounds = ax.bbox.extents / scale
+    for row in buses:
+        bid = row['bus_id']
+        parts = [f"{label} {row[t][key]:,.1f} MW" for label, t in
+                 [('Gen', 'generation'), ('BESS', 'storage')] if row[t][key] > 1e-6]
+        if not parts:
+            continue
+        x, y = centers[bid]
+        w, h = 2.35*max(map(len, parts))+4, 5*len(parts)+3
+        best = None
+        for dy in (0, h+14, -h-14, h+34, -h-34):
+            for dx in (0, w+14, -w-14):
+                box = Bbox.from_extents(x+dx-w, y+dy-h, x+dx+w, y+dy+h)
+                overflow = not (bounds[0] <= box.x0 and box.x1 <= bounds[2] and
+                                bounds[1] <= box.y0 and box.y1 <= bounds[3])
+                crossed = np.sum(np.all(abs(paths-[x+dx, y+dy]) < [w, h], axis=1))
+                score = 10000*overflow + 1000*box.count_overlaps(occupied) + 15*crossed + np.hypot(dx, dy)
+                if best is None or score < best[0]:
+                    best = score, dx, dy, box
+        score, dx, dy, box = best
+        if score >= 1000:
+            continue  # Full precision by bus remains in the adjacent table.
+        occupied.append(box)
+        ax.annotate('\n'.join(parts), xy[bid], xytext=(dx, dy), textcoords='offset points',
+                    ha='center', va='center', fontsize=8, color='#005e55', zorder=4,
+                    bbox=dict(boxstyle='round,pad=.26', facecolor='white', edgecolor='#bfdad6'),
+                    arrowprops=dict(arrowstyle='-', color='#007067', shrinkB=8))
 
 
 def figure(item, mode='added'):
@@ -2248,39 +2341,43 @@ def figure(item, mode='added'):
                 text = f"{line['line_id']}  +{line['new_mw']:.1f} / {line['capacity_mw']:.1f} MW"
                 ax.text(*mid, text, fontsize=8, ha='center', va='center', color='#476073', zorder=2,
                         bbox=dict(facecolor='#f5f8fa', edgecolor='none', pad=2))
-    for row in buses:
+    compact = len(buses) > 10
+    if compact:
+        compact_buses(ax, buses, xy, key, lines)
+    for row in ([] if compact else buses):
         bid = row['bus_id']
         x, y = xy[bid]
         ax.plot([x-.055, x+.055], [y, y], color='#18384e', linewidth=6, solid_capstyle='round', zorder=4)
         title = ax.annotate(bid, (x, y), xytext=(0, 12), textcoords='offset points',
                             ha='center', fontsize=10, weight='bold', color='#18384e', zorder=5)
         text = f"Gen {'+' if mode == 'added' else ''}{row['generation'][key]:.1f} MW"
-        if len(buses) <= 10:
-            for unit in item['units']:
-                if unit['bus'] == bid:
-                    if mode == 'added' and abs(unit[key]) < 1e-6:
-                        continue
-                    tech = 'BESS' if unit['storage'] else unit['technology']
-                    text += f"\n{unit['unit_id']} · {tech} {'+' if mode == 'added' else ''}{unit[key]:.1f} MW"
-        else:
-            text += f"\nBESS {'+' if mode == 'added' else ''}{row['storage'][key]:.1f} MW"
+        for unit in item['units']:
+            if unit['bus'] == bid:
+                if mode == 'added' and abs(unit[key]) < 1e-6:
+                    continue
+                tech = 'BESS' if unit['storage'] else unit['technology']
+                text += f"\n{unit['unit_id']} · {tech} {'+' if mode == 'added' else ''}{unit[key]:.1f} MW"
         artist = ax.annotate(text, (x, y), xytext=(0, -14), textcoords='offset points',
                              ha='center', va='top', fontsize=8, color='#007067', zorder=5,
                              bbox=dict(facecolor='#f5f8fa', edgecolor='none', pad=1))
         for t in (title, artist):
             t.set_path_effects([patheffects.withStroke(linewidth=3, foreground='#f5f8fa')])
-    ax.set_xlim(-1.45, 1.45)
-    ax.set_ylim(-1.4, 1.4)
-    ax.set_aspect('equal')
+    if not compact:
+        ax.set_xlim(-1.45, 1.45)
+        ax.set_ylim(-1.4, 1.4)
+        ax.set_aspect('equal')
     rows = [[r['bus_id'], f"{r['generation'][key]:.2f}", f"{r['storage'][key]:.2f}",
              f"{r['peak_load_mw']:.2f}"] for r in buses]
     prefix = 'Added' if mode == 'added' else 'Installed'
     table = tab.table(cellText=rows, colLabels=['Bus', prefix+'\nGen MW', prefix+'\nBESS MW', 'Peak load MW'],
-                      cellLoc='right', colLoc='right', loc='upper center', colWidths=[.31, .21, .22, .26])
+                      cellLoc='right', colLoc='right', loc='upper center', colWidths=[.31, .21, .22, .26],
+                      bbox=[0, 0, 1, 1] if compact else None)
     table.auto_set_font_size(False)
     table.set_fontsize(8)
     table.scale(1, 1.6)
     for (i, j), cell in table.get_celld().items():
+        if compact and i == 0:
+            cell.set_height(1.6*cell.get_height())
         cell.set_edgecolor('#d9e3e8')
         cell.set_facecolor('#e5eff2' if i == 0 else 'white')
         if j == 0:
@@ -2294,8 +2391,9 @@ def figure(item, mode='added'):
     fig.text(.035, .855, f"Economic solver: {item['solver_status']}   ·   Demand factor {item['scenario']['load_factor']:g}"
              f"   ·   {item['hours']} hourly rows × {item['hour_weight']:g} weight",
              fontsize=10, color='#476073')
-    fig.text(.035, .085, 'Teal line: transmission addition. Line labels: added / installed MW. '
-             'Generation excludes batteries.', fontsize=10, color='#476073')
+    legend = ('Teal buses show generation or storage capacity. Teal lines show added ratings.'
+              if compact else 'Teal lines show transmission additions. Line labels give added / installed MW.')
+    fig.text(.035, .085, legend+' Generation excludes batteries.', fontsize=10, color='#476073')
     fig.text(.035, .045, item['scope'], fontsize=9, color='#476073')
     return fig
 
@@ -2468,7 +2566,9 @@ def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,and
         row=summary.copy()
         if data['Frequency']:
             try:
-                c=Controls(nominal_hz=data['Study'][0]['nominal_hz'],**data['Frequency'][0])
+                controls=data['Frequency'][0].copy()
+                if s.get('trip') is not None: controls['trip']=s['trip']
+                c=Controls(nominal_hz=data['Study'][0]['nominal_hz'],**controls)
                 if andes_path: c=event_controls(oper,c,d)
                 screen,trace,allocation=evaluate(oper,c)
                 screen['hour']=int(screen['time'])

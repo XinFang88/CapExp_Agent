@@ -68,7 +68,11 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4):
     mc=col(gens,'variable_usd_mwh')
     duration=col(stores,'duration_h')
     floor=duration*col(stores,'soc_floor')
-    initial=duration*col(stores,'start_soc')
+    # Beginning energy is either proportional to installed MW or fixed in MWh.
+    initial=duration*np.array([r.get('start_soc') or 0. for r in stores])
+    fixed_start=np.array([r.get('start_mwh') is not None for r in stores],bool)
+    initial_mwh=np.array([r.get('start_mwh') or 0. for r in stores])
+    restore=np.array([r.get('terminal')!='free' for r in stores],bool)
     eta_in,eta_out=col(stores,'charge_eff'),col(stores,'discharge_eff')
     susceptance=study['base_mva']/col(lines,'x_pu')
     groups={k:np.array([r['renewable']=='yes' if k=='renewable' else r['technology']==k for r in gens])
@@ -76,7 +80,7 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4):
     diff=load-cf@upper[:G]-upper[G:G+S].sum()
     if diff.max()>1e-6:
         raise ValueError(f'Hour {1+diff.argmax()} is short by at least {diff.max():,.3f} MW at maximum build, even before network or SOC limits.')
-    if load.sum()>(cf@upper[:G]).sum()+1e-6:
+    if restore.all() and load.sum()>(cf@upper[:G]).sum()+1e-6:
         raise ValueError('Maximum available generation cannot supply the total load with cyclic storage.')
     if (scenario['storage_min_mw'] or 0)>upper[G:G+S].sum()+1e-7:
         raise ValueError('Storage floor exceeds total available battery power.')
@@ -116,13 +120,19 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4):
         ub.add(0,(ch,1),(dis,1),(b,-1))
         ub.add(0,(energy,1),(b,-duration))
         ub.add(0,(energy,-1),(b,floor))
-        eq.add(0,(energy[0],1),(b,-initial),(ch[0],-eta_in),(dis[0],1/eta_out))
+        eq.add(initial_mwh,(energy[0],1),(b,-initial),(ch[0],-eta_in),(dis[0],1/eta_out))
         eq.add(0,(energy[1:],1),(energy[:-1],-1),(ch[1:],-eta_in),(dis[1:],1/eta_out))
-        eq.add(0,(energy[-1],1),(b,-initial))
-        # A mode may draw only on beginning-of-hour SOC or empty space.
-        # These inequalities also tighten the relaxation at a full or empty battery.
-        ub.add(0,(dis[0],1/eta_out),(b,floor-initial))
-        ub.add(0,(ch[0],eta_in),(b,initial-duration))
+        if restore.any():
+            eq.add(initial_mwh[restore],(energy[-1,restore],1),(b[restore],-initial[restore]))
+        # A fixed start must fit the built battery. It may be below its floor
+        # before hour one, in which case the first dispatch must replenish it.
+        if fixed_start.any():
+            ub.add(-initial_mwh[fixed_start],(b[fixed_start],-duration[fixed_start]))
+            ub.add(initial_mwh[fixed_start],(dis[0,fixed_start],1/eta_out[fixed_start]))
+        frac=~fixed_start
+        if frac.any():
+            ub.add(0,(dis[0,frac],1/eta_out[frac]),(b[frac],(floor-initial)[frac]))
+        ub.add(-initial_mwh,(ch[0],eta_in),(b,initial-duration))
         if T>1:
             ub.add(0,(dis[1:],1/eta_out),(energy[:-1],-1),(b,floor))
             ub.add(0,(ch[1:],eta_in),(energy[:-1],1),(b,-duration))
@@ -148,6 +158,13 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4):
     engine='HiGHS LP'
     status='optimal'
     bound=None
+    # At unit efficiency, cancelling equal charge/discharge leaves the nodal
+    # injection, energy, objective and all capacity bounds unchanged.
+    lossless=(eta_in==1)&(eta_out==1)
+    if res.success and lossless.any():
+        cancel=np.minimum(res.x[ch[:,lossless]],res.x[dis[:,lossless]])
+        res.x[ch[:,lossless]]-=cancel
+        res.x[dis[:,lossless]]-=cancel
     conflict=res.success and S and np.minimum(res.x[ch],res.x[dis]).max()>1e-7
     if conflict and gap>0:
         # The continuous relaxation gives a lower bound. A second LP with a
@@ -200,7 +217,7 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4):
     balance=-demand.copy()
     for at,values in [(gb,gen),(sb,net),(u,-x[flow]),(v,x[flow])]:
         np.add.at(balance.T,at,values.T)
-    prev=np.vstack([initial*cap[b],soc[:-1]])
+    prev=np.vstack([initial*cap[b]+initial_mwh,soc[:-1]])
     residual=soc-prev-x[ch]*eta_in+x[dis]/eta_out
     annual=capital*add
     operating=gen.sum(axis=0)*mc*w

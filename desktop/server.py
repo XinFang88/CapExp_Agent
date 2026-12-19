@@ -39,6 +39,7 @@ class Goal(BaseModel):
     solar: float | None = Field(default=None, ge=0, le=1)
     storage_min_mw: float | None = Field(default=None, ge=0)
     storage_max_mw: float | None = Field(default=None, ge=0)
+    trip: str | None = None
 
 
 def check(ok, message):
@@ -87,7 +88,8 @@ def pair(p, mode):
 @TOOLS.tool(annotations=READ)
 def capexp_systems() -> dict:
     """List local workbooks and JSON grids in CapExp/Inputs, companion files and recent job IDs.
-    QuickCheck is a 50 Hz smoke test. CapExp_System_Template is a synthetic 60 Hz planning example."""
+    QuickCheck is a 50 Hz smoke test. CapExp_System_Template is a synthetic 60 Hz three-bus example.
+    CapExp_IEEE39_Template is an editable 8,760-hour IEEE 39-bus planning case."""
     systems = []
     for p in sorted(INPUTS.iterdir()):
         if p.name.startswith(('.', '~$')) or not p.is_file() or p.is_symlink():
@@ -146,7 +148,7 @@ def capexp_run(system: str, andes: Literal['auto', 'required', 'off'] = 'auto',
     Default retains the workbook objectives. Optional scenarios REPLACE the entire table.
     Specify 0.75 for 75%, wind/solar as fractions, storage in MW and load_factor=1 for unchanged load.
     Include any original constraints to keep. Optional trip is largest, largest_capacity or an online
-    synchronous generator ID. Hour is one-based. Use required for ANDES, off for planning alone.
+    synchronous generator ID. A top-level trip replaces all scenario trips. Hour is one-based. Use required for ANDES, off for planning alone.
     The automatic mode runs ANDES if a companion exists. Inspect parameter_source before interpretation."""
     p = source(system)
     d = pair(p, andes)
@@ -165,10 +167,14 @@ def capexp_run(system: str, andes: Literal['auto', 'required', 'off'] = 'auto',
         check(len(scenarios) > 0, 'Specify one or more scenarios.')
         patch['Scenarios'] = [s.model_dump() for s in scenarios]
     if trip is not None or hour is not None:
-        freq = json.loads(invoke(*opts, '--validate'))['frequency']
+        original = json.loads(invoke(*opts, '--validate'))
+        freq = original['frequency']
         check(freq, 'Provide a complete Frequency row before changing the trip or hour.')
         if trip is not None:
             freq[0]['trip'] = trip
+            targets = patch.get('Scenarios', original['targets'])
+            if any(s.get('trip') is not None for s in targets):
+                patch['Scenarios'] = [dict(s, trip=None) for s in targets]
         if hour is not None:
             freq[0]['hour'] = hour
         patch['Frequency'] = freq

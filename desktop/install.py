@@ -12,7 +12,7 @@ import tempfile
 import uuid
 import zipfile
 
-VERSION = '0.2.2'
+VERSION = '0.2.3'
 PLUGIN = 'capexp-desktop'
 
 
@@ -193,7 +193,7 @@ def unpack(archive, app):
 def copy_grids(app, folder):
     folder.mkdir(parents=True, exist_ok=True)
     for src in (app / 'engine/assets').iterdir():
-        if src.name.startswith(('CapExp_System_', 'QuickCheck.')):
+        if src.name.startswith(('CapExp_System_', 'QuickCheck.')) or src.name == 'CapExp_IEEE39_Template.xlsx':
             dest = folder / src.name
             if not dest.exists():
                 atomic(dest, src.read_bytes())

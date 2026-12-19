@@ -11,7 +11,7 @@ SKILL = ROOT / "skills" / "capexp"
 
 def main():
     with tempfile.TemporaryDirectory() as cwd:
-        for script in ("verify", "verify_reserve", "verify_system", "verify_dynamics", "verify_topology"):
+        for script in ("verify", "verify_reserve", "verify_system", "verify_ieee39", "verify_dynamics", "verify_topology"):
             print("Running", script, flush=True)
             subprocess.run([sys.executable, str(SKILL / "scripts" / (script + ".py"))],
                            cwd=cwd, check=True)
@@ -21,7 +21,12 @@ def main():
             result = json.loads(raw)
             if result["scenarios"] != ["Reference", "Clean68", "Growth"]:
                 raise RuntimeError("Unexpected template results")
-        print("Both interfaces recognized all three example scenarios.")
+            ieee = ROOT / "cases" / "ieee39" / "input_data" / "CapExp_IEEE39_Template.xlsx"
+            raw = subprocess.check_output([sys.executable, *command, ieee, "--validate"], cwd=cwd)
+            check = json.loads(raw)
+            if check["scenarios"] != ["PV50", "PV40", "PV30"] or check["rows"]["Profiles"] != 8760:
+                raise RuntimeError("Unexpected IEEE 39-bus workbook")
+        print("Both interfaces recognized both templates and all six scenarios.")
 
 
 if __name__ == "__main__":

@@ -111,6 +111,13 @@ class DesktopTest(unittest.TestCase):
                 result = await s.call_tool('capexp_validate', {'system':filename})
                 self.assertTrue(result.isError)
             if check_goals:
+                book = 'CapExp_IEEE39_Template.xlsx'
+                grids = await call(s, 'capexp_systems')
+                self.assertIn({'file':book, 'andes_file_present':False}, grids['systems'])
+                check = await call(s, 'capexp_validate', system=book)
+                self.assertEqual(check['rows']['Buses'],39)
+                self.assertEqual(check['rows']['Profiles'],8760)
+                self.assertEqual(check['scenarios'],['PV50','PV40','PV30'])
                 study = await call(s, 'capexp_run',system='CapExp_System_Template.xlsx',
                     andes='off',scenarios=[dict(name='Request',renewable=.68,wind=.15,solar=.20,
                     storage_min_mw=15,load_factor=1,basis='energy',relation='at_least')])
