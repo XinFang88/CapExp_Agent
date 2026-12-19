@@ -1397,8 +1397,8 @@ def validate_grid(data):
     def check_trip(row,loc):
         row['trip']=ident(row.get('trip'),loc+' trip')
         require(row['trip'] in ('largest','largest_capacity') or any(
-            g['kind']=='sync' and g['unit_id']==row['trip'] for g in data['Generators']),
-            loc+' trip must be largest, largest_capacity or a synchronous unit ID')
+            g['unit_id']==row['trip'] for g in data['Generators']+data['Storage']),
+            loc+' trip must be largest, largest_capacity or a unit ID')
     names=set()
     reserved={'source.json','system.json','errors.json','comparison.csv','andes_parameters.json',
               'capexp_andes_validation.html','capexp_topology.html','capexp_topologies.pdf'}
@@ -1438,8 +1438,6 @@ def validate_grid(data):
 def primary_controls(data):
     if not data.get('Frequency'):
         raise ValueError('Hourly primary response requires a complete Frequency row.')
-    if not any(r['kind']=='sync' for r in data['Generators']):
-        raise ValueError('Hourly primary response needs a synchronous generator outage set.')
     f = data['Frequency'][0]
     hz = data['Study'][0]['nominal_hz']
     R,N,S = (f[k] for k in ('rocof_limit_hz_s','nadir_drop_limit_hz','steady_limit_hz'))
@@ -1511,19 +1509,20 @@ def add_primary(data, ub, p, ch, dis, energy, q, g, b, cf, floor, initial,
             else:
                 ub.add(initial_mwh[j],(r[0,j],a[j]),(dis[0,j],a[j]),(ch[0,j],-a[j]),
                        (b[j],floor[j]-initial[j]))
-    Q=[(q[:,j],-1.) for j in inv]
-    for k in sg:
+    for k in range(q.shape[1]):
         remaining=[j for j in sg if j!=k]
-        loss=(p[:,k],1.)
+        Q=[(q[:,j],-1.) for j in inv if j!=k]
+        # Signed net battery injection: charging is not a positive loss.
+        loss=[(p[:,k],1.)] if k<len(g) else [(dis[:,k-len(g)],1.),(ch[:,k-len(g)],-1.)]
         def gov(coef):
             return [(q[:,j],coef) for j in remaining]
         def damping(drop):
             return [(j,-drop*c.d) for j in np.r_[g,b]]
-        # A single pre-event schedule, independent of the identity of the lost SG.
-        ub.add(0,loss,*Q,*gov(-1.))
-        ub.add(0,loss,*Q,*[(p[:,j],-c.R*c.inertia) for j in remaining])
-        ub.add(0,loss,*Q,*gov(-c.phi),*damping(c.N))
-        ub.add(0,loss,*Q,*gov(-c.S/c.N),*damping(c.S))
+        # A single pre-event schedule, independent of the identity of the lost unit.
+        ub.add(0,*loss,*Q,*gov(-1.))
+        ub.add(0,*loss,*Q,*[(p[:,j],-c.R*c.inertia) for j in remaining])
+        ub.add(0,*loss,*Q,*gov(-c.phi),*damping(c.N))
+        ub.add(0,*loss,*Q,*gov(-c.S/c.N),*damping(c.S))
         # Invariance and recovery-rate conditions for the delayed turbine state.
         if c.phi<.5:
             ub.add(0,*Q,*gov(1-2*c.phi),*damping(c.N))
@@ -1693,24 +1692,29 @@ def controller_sensitivity(c,frames,cap,ids,sg,inv,ceiling,L,U,A,K,H,Q):
     trip,rule=np.unravel_index(terms.reshape(len(L),-1).argmax(axis=1),terms.shape[1:])
     demand=np.maximum(terms[row,trip,rule],0.)
     available=np.maximum(ceiling[:,inv],0.)
-    if np.any(available.sum(axis=1)<demand-1e-5):
+    def surviving(schedule):
+        total=np.broadcast_to(schedule.sum(axis=1,keepdims=True),L.shape).copy()
+        total[:,inv]-=schedule
+        return total
+    required=terms.max(axis=2)
+    if np.any(surviving(available)<required-1e-5):
         raise RuntimeError('Inverter limits cannot cover the fixed-dispatch reserve requirement')
     # The deliverable sum is monotone in the common ceiling alpha.
     lower=np.zeros_like(demand)
     upper=(demand>0).astype(float)
     for _ in range(48):
         mid=(lower+upper)/2
-        enough=np.minimum(available,mid[:,None]*cap[inv]).sum(axis=1)>=demand-1e-8
+        enough=(surviving(np.minimum(available,mid[:,None]*cap[inv]))>=required-1e-8).all(axis=1)
         upper=np.where(enough,mid,upper)
         lower=np.where(enough,lower,mid)
     allocation=np.minimum(available,upper[:,None]*cap[inv])
-    if np.any(allocation.sum(axis=1)[:,None,None]<terms-1e-5):
+    if np.any(surviving(allocation)[:,:,None]<terms-1e-5):
         raise RuntimeError('Reallocated IBR response violates a contingency constraint')
     time=frames['dispatch'].index
     m=upper*c.hz/c.R
     gain=upper*c.hz/c.S
-    frames['controller_check']=pd.DataFrame(dict(scheduled_ibr_mw=Q,minimum_ibr_mw=demand,
-        excess_ibr_mw=np.maximum(Q-demand,0.),critical_trip=np.where(demand>0,ids[sg[trip]],''),
+    frames['controller_check']=pd.DataFrame(dict(scheduled_ibr_mw=Q,minimum_surviving_ibr_mw=demand,common_gain_schedule_mw=allocation.sum(axis=1),
+        minimum_survivor_margin_mw=(surviving(frames["reserve"].to_numpy()[:,inv])-required).min(axis=1),critical_trip=np.where(demand>0,ids[trip],''),
         criterion=np.where(demand>0,names[rule],''),paired_fraction=upper,
         virtual_m_s=m,virtual_inverse_droop=gain),index=time)
     if len(inv):
@@ -1719,7 +1723,7 @@ def controller_sensitivity(c,frames,cap,ids,sg,inv,ceiling,L,U,A,K,H,Q):
     return dict(scope='Fixed investment, dispatch and governor schedule. Reallocate inverter response only.',
         median_m_s=float(np.median(m)),p95_m_s=float(np.percentile(m,95)),max_m_s=float(m[j]),
         max_inverse_droop=float(gain[j]),max_hour=int(time[j]) if upper[j]>0 else None,
-        max_trip=ids[sg[trip[j]]] if upper[j]>0 else None,hours_above_90pct=int((upper>.9).sum()))
+        max_trip=ids[trip[j]] if upper[j]>0 else None,hours_above_90pct=int((upper>.9).sum()))
 
 
 def check_primary(data,scenario,frames,summary):
@@ -1762,15 +1766,15 @@ def check_primary(data,scenario,frames,summary):
     if violation>1e-5:
         raise RuntimeError(f'Reserve exceeds the deliverable envelope by {violation} MW')
     q=np.maximum(q,0.)
-    x=np.maximum(x[:,sg],0.)
+    x=np.maximum(x,0.)
     base=cap.sum()
     damp=c.d*base
     Q=q[:,inv].sum(axis=1)
-    U=q[:,sg].sum(axis=1,keepdims=True)-q[:,sg]
-    A=c.inertia*(x.sum(axis=1,keepdims=True)-x)
+    U=q[:,sg].sum(axis=1,keepdims=True)-q*(kinds=="sync")
+    A=c.inertia*(x[:,sg].sum(axis=1,keepdims=True)-x*(kinds=="sync"))
     K=damp+c.phi*U/c.N
     H=(1-c.phi)*U/c.N
-    fast=Q[:,None]
+    fast=Q[:,None]-q*(kinds=="ibr")
     margins=np.stack([fast+U-x,fast+c.R*A-x,fast+K*c.N-x,fast+(K+H)*c.S-x,
                       fast+(K-H)*c.N,K*c.R*c.tau-H*c.N],axis=-1)
     if margins.min() < -1e-5:
@@ -1783,12 +1787,12 @@ def check_primary(data,scenario,frames,summary):
     rate=np.maximum(initial,rebound)
     steady=x/(K+H+fast/c.S)
     active=x>1e-3
-    if not active.any(): raise ValueError('No dispatched synchronous outage to assess')
+    if not active.any(): raise ValueError('No dispatched injection to assess')
     passed=(rate<=c.R+1e-6)&(drop<=c.N+1e-6)&(steady<=c.S+1e-6)
     if not passed[active].all(): raise RuntimeError('All-hour primary response audit failed')
     i,j=np.nonzero(active)
-    events=pd.DataFrame(dict(hour=i+1,trip=ids[sg[j]],loss_mw=x[i,j],surviving_sg_mw=U[i,j],
-        ibr_reserve_mw=Q[i],reserve_margin_mw=margins[i,j,0],sg_mass_mw_s_hz=A[i,j],
+    events=pd.DataFrame(dict(hour=i+1,trip=ids[j],loss_mw=x[i,j],surviving_sg_mw=U[i,j],
+        ibr_reserve_mw=fast[i,j],reserve_margin_mw=margins[i,j,0],sg_mass_mw_s_hz=A[i,j],
         rocof_bound_hz_s=rate[i,j],initial_rocof_hz_s=initial[i,j],
         nadir_lower_hz=c.hz-drop[i,j],steady_hz=c.hz-steady[i,j],passed=passed[i,j]))
     frames['outages']=events.set_index('hour')
@@ -1799,7 +1803,8 @@ def check_primary(data,scenario,frames,summary):
     frames['governor_inverse_droop']=pd.DataFrame(frac[:,sg]*c.hz/c.N,index=time,columns=ids[sg])
     frames['hourly']['ibr_reserve_mw']=Q
     frames['hourly']['sg_reserve_mw']=q[:,sg].sum(axis=1)
-    frames['hourly']['largest_sg_loss_mw']=x.max(axis=1)
+    frames['hourly']['largest_sg_loss_mw']=x[:,sg].max(axis=1,initial=0.)
+    frames['hourly']['largest_injection_mw']=x.max(axis=1)
     sensitivity=controller_sensitivity(c,frames,cap,ids,sg,inv,ceiling,x,U,A,K,H,Q)
     unspecified=[u for u in ids[inv] if not limits[u]['both_specified']]
     if len(inv):
@@ -1813,7 +1818,7 @@ def check_primary(data,scenario,frames,summary):
                 raise RuntimeError('Scheduled machine gain exceeds '+limit)
         frames['inverter_limits']=devices
     result=dict(controller_sensitivity=sensitivity,incomplete_ibr_limits=unspecified,
-        scope='Single dispatched synchronous outages. Aggregate, 60 s upward response. No AC network or ANDES certification.',
+        scope='Single positive generator and battery injections. Aggregate, 60 s upward response. No AC network or ANDES certification.',
         hours=T,active_hours=int(active.any(axis=1).sum()),outages_tested=len(events),failed_outages=0,
         max_envelope_violation_mw=violation,minimum_all_constraints_mw=float(margins.min()),
         worst_rocof_bound_hz_s=events.rocof_bound_hz_s.max(),lowest_nadir_bound_hz=events.nadir_lower_hz.min(),
@@ -1825,29 +1830,29 @@ def check_primary(data,scenario,frames,summary):
                    lowest_nadir_bound_hz=result['lowest_nadir_bound_hz'],lowest_steady_hz=result['lowest_steady_hz'])
     f=data['Frequency'][0]
     at=(f.get('hour') or summary['peak_hour'])-1
-    sensitivity['selected_hour_minimum_ibr_mw']=float(frames['controller_check'].minimum_ibr_mw.iloc[at])
+    sensitivity['selected_hour_minimum_surviving_ibr_mw']=float(frames['controller_check'].minimum_surviving_ibr_mw.iloc[at])
     summary.update(ibr_limits_incomplete=len(unspecified),
         required_common_m_s=sensitivity['max_m_s'],required_common_inverse_droop=sensitivity['max_inverse_droop'])
     trip=scenario.get('trip') or f['trip']
     if trip in ('largest','largest_capacity'):
         candidates=np.where(active[at])[0]
         if len(candidates):
-            ranking=x[at] if trip=='largest' else cap[sg]
-            trip=ids[sg[candidates[np.argmax(np.round(ranking[candidates],5))]]]
-    event=np.where((ids[sg]==trip)&active[at])[0]
+            ranking=x[at] if trip=='largest' else cap
+            trip=ids[candidates[np.argmax(ranking[candidates])]]
+    event=np.where((ids==trip)&active[at])[0]
     if not len(event):
         result['event_error']=f'{trip} is not dispatched at hour {at+1}. No replacement event was selected.'
         return result,None
     j=event[0]
     loss=x[at,j]
-    trace,nadir=primary_trace(c,loss,A[at,j],damp,U[at,j],Q[at])
+    trace,nadir=primary_trace(c,loss,A[at,j],damp,U[at,j],fast[at,j])
     if nadir<c.hz-drop[at,j]-1e-5:
         raise RuntimeError('Time trace escaped the calculated frequency bound')
     frames['frequency']=trace.set_index('seconds')
     primary=dict(hour=int(at+1),trip=trip,lost_mw=loss,base_mw=base,limited_nadir_60s_hz=nadir,
         limited_steady_hz=c.hz-steady[at,j],max_sampled_limited_rocof_hz_s=trace.limited_rocof_hz_s.abs().max(),
-        ibr_up_mw=Q[at],surviving_sg_up_mw=U[at,j],reserve_margin_mw=margins[at,j,0],
-        virtual_m_system_s=Q[at]*c.hz/(base*c.R),virtual_inverse_droop_system=Q[at]*c.hz/(base*c.S),
+        ibr_up_mw=fast[at,j],surviving_sg_up_mw=U[at,j],reserve_margin_mw=margins[at,j,0],
+        virtual_m_system_s=fast[at,j]*c.hz/(base*c.R),virtual_inverse_droop_system=fast[at,j]*c.hz/(base*c.S),
         limited_checks=dict(rocof=bool(rate[at,j]<=c.R+1e-6 and trace.limited_rocof_hz_s.abs().max()<=c.R+1e-6),
                             nadir=bool(nadir>=c.hz-c.N-1e-6),
                             steady=bool(steady[at,j]<=c.S+1e-6)),scope=result['scope'])
@@ -3090,7 +3095,7 @@ def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,and
                         inverter_limits=caps,incomplete_ibr_limits=missing,
                         equipment_review=('Missing inverter ceilings. Treat gains as design requirements.'
                             if missing else 'Specified limits applied. Hardware behavior requires separate validation.'),
-                        contingency_set='all hourly synchronous generator losses',
+                        contingency_set='all individual positive generator and battery injections',
                         simulation='aggregate only, no automatic ANDES companion')
     elif any(r.get(k) is not None for r in data['Generators']+data['Storage']
              for k in ('ibr_m_max_s','ibr_inverse_droop_max')):

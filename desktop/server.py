@@ -150,7 +150,7 @@ def capexp_run(system: str, andes: Literal['auto', 'required', 'off'] = 'auto',
                hour: int | None = None, primary_response: bool = False) -> dict:
     """Schedule expansion planning for an Inputs grid and return a job ID.
     Use primary_response=True for hourly co-optimization of SG and IBR reserve, virtual inertia and droop.
-    This mode uses aggregate frequency constraints for all synchronous outages and skips automatic ANDES.
+    This mode uses aggregate frequency constraints for all individual injection losses and skips automatic ANDES.
     Default retains the workbook objectives. Optional scenarios REPLACE the entire table.
     Specify 0.75 for 75%, wind/solar as fractions, storage in MW and load_factor=1 for unchanged load.
     Include any original constraints to keep. Optional trip is largest, largest_capacity or an online

@@ -31,14 +31,14 @@ python CapExp.py grid cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx --vali
 python CapExp.py grid cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx --primary-response --out runs/ieee39_excel
 ```
 
-Validation reads all sheets without solving. The second command solves the three full-year scenarios with hourly upward reserve. Omit `--primary-response` for energy-only planning with the selected event screened afterwards. In primary mode, the `trip` field picks the reported trajectory. Constraints cover all synchronous losses. Leave gain limits blank only for an exploratory study. Each portfolio has its own topology, dispatch, line ratings and costs. Compare scenarios in `CapExp_Topology.html`, `CapExp_Topologies.pdf` and `comparison.csv`. The Excel route uses the general DC network solver. A full year can require substantial memory and time. To run a short test, copy the workbook and keep the desired consecutive rows starting at hour 1. Label the result as a weighted sample.
+Validation reads all sheets without solving. The second command solves the three full-year scenarios with hourly upward reserve. Omit `--primary-response` for energy-only planning with the selected event screened afterwards. In primary mode, the `trip` field picks the reported trajectory. Constraints cover all individual injection losses. Leave gain limits blank only for an exploratory study. Each portfolio has its own topology, dispatch, line ratings and costs. Compare scenarios in `CapExp_Topology.html`, `CapExp_Topologies.pdf` and `comparison.csv`. The Excel route uses the general DC network solver. A full year can require substantial memory and time. To run a short test, copy the workbook and keep the desired consecutive rows starting at hour 1. Label the result as a weighted sample.
 
 ## How to interpret the case
 
 - All generation and battery site minimums are mandatory investments. Existing MW is zero because the benchmark charges the full installed amount. Each branch remains connected at fixed reactance. Its full rating is priced at 568 USD per MW-year in the DC model. Compare gross annual costs. The notebook subtracts a constant 900 MVA reference per line from its objective.
 - The nuclear unit at bus 39 uses the notebook's coal cost coefficients. Change both cost cells to test a different assumption.
 - In Storage, `start_mwh` gives 400 MWh per site. Leave `start_soc` blank when using it. The first hour must end at or above the floor even when initial energy is lower. A `terminal` value of `free` allows any feasible ending charge. To model repeated days use a fractional `start_soc`, clear `start_mwh` and select `restore`.
-- In Scenarios, `trip` overrides the Frequency setting for that row. PV30 trips gen_5 at bus 35. PV40 and PV50 use the largest dispatched synchronous generator. Clear the Frequency input row to disable all screening.
+- In Scenarios, `trip` overrides the Frequency setting for that row. PV30 trips gen_5 at bus 35. PV40 and PV50 use the largest injecting generator or discharging battery. Clear the Frequency input row to disable all screening.
 - The [native ANDES decks](../decks/) and [published-study comparison](../) stay separate. The three-bus ANDES companion is specific to that grid.
 
 ## Sources and checks

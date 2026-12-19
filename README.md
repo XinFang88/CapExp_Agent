@@ -16,7 +16,7 @@ Every custom-system solve automatically generates topology figures for each scen
 
 **Battery sizing is open in the current IEEE template.** Blank `Storage.max_new_mw` and `Scenarios.storage_max_mw` leave site and fleet MW to the optimizer. The three 200 MW site minimums and four-hour duration remain. Set explicit limits to study constrained sites. Use the [capped reference workbook](cases/ieee39/input_data/CapExp_IEEE39_Capped.xlsx) to reproduce the original limits. The [updated hourly reserve study](cases/ieee39/#expansion-with-hourly-upward-primary-reserve) reports costs, battery MW at each bus and frequency checks for all three annual scenarios.
 
-All three workbooks use the same nine sheets and standard headers. Edit the yellow inputs starting at B8 and see START.HERE. The IEEE workbook adds optional battery starting energy, terminal conditions, scenario trip overrides and inverter gain limits. Desktop installs these workbooks in `~/CapExp/Inputs`. The [ChatGPT kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-ChatGPT-0.1.5.zip) and Python kit include all three workbooks.
+All three workbooks use the same nine sheets and standard headers. Edit the yellow inputs starting at B8 and see START.HERE. The IEEE workbook adds optional battery starting energy, terminal conditions, scenario trip overrides and inverter gain limits. Desktop installs these workbooks in `~/CapExp/Inputs`. The [ChatGPT kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-ChatGPT-0.1.6.zip) and Python kit include all three workbooks.
 
 > Validate CapExp_IEEE39_Template.xlsx. Run PV50, PV40 and PV30 with my edits. Compare annual costs and show the capacity additions on each bus.
 
@@ -24,7 +24,7 @@ All three workbooks use the same nine sheets and standard headers. Edit the yell
 
 > Run the uncapped IEEE 39-bus SolarE50 case with hourly primary response. Show solar and battery MW by bus, curtailment, annual cost and the network topology.
 
-The [SolarE50 case study](cases/ieee39/#solare50) supplies exactly half of annual demand from dispatched solar. PV50 sets a 50% share of generator nameplate MW. Each solar site in SolarE50 retains its 100 MW minimum. Blank `Generators.max_new_mw` entries let the solver choose solar additions without a site ceiling. The annual run selected 12,275.16 MW of solar and 3,678.09 MW of four-hour storage. Removing the four 2,500 MW ceilings reduced annual cost by $240.87 million and raised curtailment from 18.24% to 33.39%.
+The [SolarE50 case study](cases/ieee39/#solare50) supplies exactly half of annual demand from dispatched solar. PV50 sets a 50% share of generator nameplate MW. Each solar site in SolarE50 retains its 100 MW minimum. Blank `Generators.max_new_mw` entries let the solver choose solar additions without a site ceiling. With --primary-response, every generator and net-exporting battery is tested individually without its own support. See the case study for hourly security results. The historical synchronous-only run selected 12,275.16 MW of solar and 3,678.09 MW of four-hour storage. Removing the four 2,500 MW ceilings reduced annual cost by $240.87 million and raised curtailment from 18.24% to 33.39%.
 
 From a source checkout, run
 
@@ -35,7 +35,7 @@ python CapExp.py grid cases/ieee39/input_data/IEEE39_SolarE50_Open.xlsx --primar
 
 In the standalone Python kit use `IEEE39_SolarE50_Open.xlsx` directly in the kit folder. On desktop select this workbook and set `primary_response=True` and `andes='off'`. The [annual report](cases/ieee39/results/SolarE50/IEEE39_SolarE50_Open_Study.pdf) includes frequency limits, inverter assumptions and the network diagram.
 
-## Install CapExp Desktop 0.2.6
+## Install CapExp Desktop 0.2.7
 
 **[Download for macOS](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-macOS.zip)** · **[Download for Windows](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Windows.zip)** · [Checksums](downloads/SHA256SUMS.txt)
 
@@ -62,7 +62,7 @@ ChatGPT or Claude translates your planning objectives into scenario inputs. CapE
 
 [Open the full-size workflow figure](docs/CapExp_Workflow.webp) · [Prepare your grid](#use-your-own-system) · [Configure ANDES](skills/capexp/references/andes.md)
 
-**For hourly primary reserve**, use [frequency-constrained expansion](skills/capexp/references/primary.md). CapExp schedules synchronous and inverter-based upward reserve with capacity and dispatch. It enforces sufficient aggregate RoCoF, nadir and steady frequency limits for the loss of each dispatched synchronous generator in every hour. Virtual inertia and droop share inverter headroom. Storage must sustain response for 60 seconds.
+**For hourly primary reserve**, use [frequency-constrained expansion](skills/capexp/references/primary.md). CapExp schedules synchronous and inverter-based upward reserve with capacity and dispatch. It enforces sufficient aggregate RoCoF, nadir and steady frequency limits for the loss of each injecting generator or discharging battery in every hour. Virtual inertia and droop share inverter headroom. Storage must sustain response for 60 seconds.
 
 ```bash
 python CapExp.py grid cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx --primary-response --validate
@@ -142,7 +142,7 @@ Use equality for an exact target. For example, the [annual IEEE 39-bus study](sk
 
 ### Hourly primary reserve
 
-In primary mode the optimizer chooses one hourly reserve schedule covering each dispatched synchronous generator loss. It excludes the tripped unit, limits renewable response to available power and checks battery energy for 60 seconds. See [the six planning inequalities](MODEL.md#4-hourly-primary-reserve-and-frequency-constraints). Common and per-device ceilings jointly limit virtual inertia and droop. Inspect `inverter_limits.csv` and `controller_check.csv` for the applied limits and minimum common controller requirements at fixed dispatch.
+In primary mode the optimizer chooses one hourly reserve schedule covering each individual injection loss. It excludes the tripped unit, limits renewable response to available power and checks battery energy for 60 seconds. See [the six planning inequalities](MODEL.md#4-hourly-primary-reserve-and-frequency-constraints). Common and per-device ceilings jointly limit virtual inertia and droop. Inspect `inverter_limits.csv` and `controller_check.csv` for the applied limits and minimum common controller requirements at fixed dispatch.
 
 ## Virtual inertia and droop allocation
 
@@ -270,7 +270,7 @@ To remove the desktop integration, uninstall CapExp Desktop in the ChatGPT plugi
 
 ## Optional command-line workflow
 
-Skip this section if you use the desktop installers. The [standalone Python kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Python-0.1.5.zip) contains the numerical program, templates and requirements, including automatic topology figures. Extract it, open a terminal there and use an activated Python 3.12 environment.
+Skip this section if you use the desktop installers. The [standalone Python kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Python-0.1.6.zip) contains the numerical program, templates and requirements, including automatic topology figures. Extract it, open a terminal there and use an activated Python 3.12 environment.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -323,7 +323,7 @@ Add `--andes off` for planning alone. For a separate dynamic parameter file, spe
 
 - “Compare a 60% and a 75% minimum renewable energy share. Hold demand fixed and report new wind, solar, storage MW and MWh, and annual costs.”
 - “Which lines need expansion in the higher-renewables case? Show the congested hours.”
-- “Simulate loss of the largest dispatched synchronous generator. Check the frequency limits and whether the proposed inverter response exceeds power or energy limits.”
+- “Simulate loss of the largest injecting generator or discharging battery. Check the frequency limits and whether the proposed inverter response exceeds power or energy limits.”
 
 ## Install the command-line tool directly from GitHub
 

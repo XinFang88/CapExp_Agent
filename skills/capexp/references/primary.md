@@ -1,5 +1,8 @@
 # Hourly upward primary response in expansion planning
 
+With primary response enabled, enforce all six frequency inequalities for every single generator and battery in each hour. Use dispatched MW for a generator and discharge minus charge for a battery. A negative injection creates no upward deficit. Omit the lost unit from all reserves, inertia and droop. The recovery envelope also applies to inactive candidates as a conservative restriction. Report positive injections above 0.001 MW in outages.csv. Treat each site as one unit, with colocated devices independent. Check scheduled gains against equipment capabilities. The intact-grid aggregate model does not certify AC stability or cover the overfrequency caused by losing a charging load.
+
+
 Use a validated CapExp grid workbook or system JSON with a complete Frequency row. The standalone commands below preserve all profile hours and scenario objectives.
 
 ~~~bash
@@ -11,7 +14,7 @@ For the agent, replace “CapExp.py grid” with “scripts/plan.py --system”.
 
 ## Decisions and contingency set
 
-For each hour, schedule one upward reserve vector before any outage. Apply the following constraints for **each individual synchronous generator (SG) trip**. The loss is its dispatched power. Remove its inertia and reserve. The selected hour and trip control only the detailed trace. Redispatch can change the size of the contingency. Avoid interpreting this as a fixed external loss.
+For each hour, schedule one upward reserve vector before any outage. Apply the following constraints for **each individual injection loss**. The loss is its dispatched power. Remove its inertia and reserve. The selected hour and trip control only the detailed trace. Redispatch can change the size of the contingency. Avoid interpreting this as a fixed external loss.
 
 The IEEE template leaves Storage.max_new_mw and Scenarios.storage_max_mw blank. The optimizer chooses battery MW at each bus subject to the 200 MW site floors, a 600 MW fleet minimum, four-hour duration and hourly constraints. A filled site or fleet maximum reinstates that limit. The historical case uses separate capped inputs.
 
@@ -28,7 +31,7 @@ Scheduled machine coefficients are $M_i=f_0q_i/(P_iR)$ in seconds and $b_i=f_0q_
 
 ## Aggregate dynamics
 
-For one loss $L$, let $U$ be surviving SG reserve and $Q$ be total IBR reserve. Use $A=M_g\sum_{surv}p_i/f_0$ in MW s/Hz. This deliberately credits SG inertia on dispatched MW, a conservative proxy in the absence of unit commitment. Use $D=d\sum_iP_i/f_0$ in MW/Hz on the pre-trip generator plus storage power base, consistent with the workbook damping convention. Validate this damping assumption for a real system. Let $\phi$ be the turbine fraction, $T$ the governor time constant, $K=D+\phi U/N$ and $H=(1-\phi)U/N$.
+For one loss $L$, let $U$ be surviving SG reserve and $Q$ be surviving IBR reserve. Use $A=M_g\sum_{surv}p_i/f_0$ in MW s/Hz. This deliberately credits SG inertia on dispatched MW, a conservative proxy in the absence of unit commitment. Use $D=d\sum_iP_i/f_0$ in MW/Hz on the pre-trip generator plus storage power base, consistent with the workbook damping convention. Validate this damping assumption for a real system. Let $\phi$ be the turbine fraction, $T$ the governor time constant, $K=D+\phi U/N$ and $H=(1-\phi)U/N$.
 
 Start at nominal frequency with $z=f_0-f=0$ and delayed turbine response $u=0$. Define $v=\dot z$. The response obeys
 
@@ -71,9 +74,9 @@ Read comparison.csv and each result.json for solver status, gap and limits. For 
 
 * reserve.csv and hourly.csv report each unit's upward MW and system totals. Surviving reserve depends on the trip.
 * virtual_m_s.csv, virtual_inverse_droop.csv and governor_inverse_droop.csv give hourly machine settings.
-* outages.csv covers SG losses above 0.001 MW. Every SG row enters the optimization. It records conservative bounds and the held-response equilibrium. The independent audit checks headroom, energy and every inequality before publishing results.
+* outages.csv covers positive injection losses above 0.001 MW. Every unit row enters the optimization. It records conservative bounds and the held-response equilibrium. The independent audit checks headroom, energy and every inequality before publishing results.
 * inverter_limits.csv lists the effective per-unit ceilings and maximum scheduled settings. Missing ratings are reported in incomplete_ibr_limits. Specified limits still require hardware verification.
-* controller_check.csv and minimum_ibr_reserve.csv give a separate fixed-dispatch sensitivity. For each hour the minimum required inverter MW is the maximum of zero and the five inverter-dependent right-hand sides obtained by isolating Q in the inequalities above, across every SG outage. With $h_i$ the power available after all limits, minimize the common fraction $a$ such that $\sum_i\min(h_i,aP_i)$ covers this requirement. Bisection returns $a$, $f_0a/R$, $f_0a/S$ and the alternative allocation. The original procured reserve and its trace remain unchanged.
+* controller_check.csv reports the largest requirement for surviving IBR MW and the smallest common gain ceiling at fixed dispatch and governor schedules. Bisection checks each contingency against the sum of available reserves from surviving inverters only. minimum_ibr_reserve.csv records the common-ceiling allocation. Its total need not minimize procured MW.
 * response.csv and frequency.csv show the selected event, surviving support and a 60-second aggregate trajectory. The 0.05 s samples supplement the continuous bounds. A missing or offline requested trip is reported explicitly.
 
-The formulation covers one synchronous loss at a time and an intact pre-event DC grid. It assumes controllable upward response, instantaneous virtual inertia and droop, a single turbine lag and constant damping. It omits inverter outages, detailed control delays, current and ramp limits, local frequency, post-trip network constraints, recovery energy and secondary control. An aggregate pass cannot establish AC dynamic security or equipment feasibility. Primary mode skips automatic ANDES loading. Validate the actual dispatched point and tuned controllers with matching dynamic data in a separate study.
+The formulation covers one individual injection loss at a time and an intact pre-event DC grid. It assumes controllable upward response, instantaneous virtual inertia and droop, a single turbine lag and constant damping. It omits simultaneous outages, detailed control delays, current and ramp limits, local frequency, post-trip network constraints, recovery energy and secondary control. An aggregate pass cannot establish AC dynamic security or equipment feasibility. Primary mode skips automatic ANDES loading. Validate the actual dispatched point and tuned controllers with matching dynamic data in a separate study.

@@ -14,6 +14,20 @@ Download [CapExp_IEEE39_Template.xlsx](https://github.com/XinFang88/CapExp_Agent
 
 ## SolarE50
 
+### Individual injection security
+
+[Annual results](results/SolarE50_AllInjections/comparison.csv) · [Capacities](results/SolarE50_AllInjections/assets.csv) · [February 3 largest hourly trips](results/SolarE50_AllInjections/feb03.csv) · [Energy audit](results/SolarE50_AllInjections/energy_audit.json)
+
+The uncapped 8,760-hour solve supplies 13,717,378 MWh from solar, exactly half of annual load. It selects 12,285.74 MW of solar and 3,676.62 MW of four-hour storage at $3,866.65 million per year (relative solver gap 0.0000734%). Curtailment is 33.45%. The cost increase over the synchronous-only benchmark is $0.988 million per year.
+
+All 54,077 individual exports above 1 kW passed the aggregate 60-second replay across all hours, including 20,136 solar, 16,337 battery and 17,604 synchronous trips. Maximum absolute RoCoF was 0.49999991 Hz/s, minimum replay nadir 59.74573 Hz and minimum steady frequency 59.80000043 Hz. The conservative nadir lower bound was 59.53514 Hz. At hour 801 the bus 34 PV trip falls to 873.40 MW with 830.92 MW of surviving inverter reserve and 82.14 MW of governor reserve. The replay nadir is 59.80956 Hz.
+
+Each device is independent even at a shared bus. Charging-load loss and simultaneous outages are outside this upward-response study. The workbook has no hardware gain ceilings. Required common virtual inertia and inverse droop coefficients approach 120 s and 300, respectively. Verify these capabilities before treating the schedule as implementable. The replay uses aggregate dynamics.
+
+![Annual plan with individual injection security](results/SolarE50_AllInjections/topology.png)
+
+### Historical comparison with synchronous trips only
+
 [Editable workbook](input_data/IEEE39_SolarE50_Open.xlsx) · [Study and topology](results/SolarE50/IEEE39_SolarE50_Open_Study.pdf) · [Annual comparison](results/SolarE50/annual_comparison.csv) · [Capacity by bus](results/SolarE50/capacity_by_bus.csv) · [Monthly energy](results/SolarE50/monthly_energy.csv)
 
 SolarE50 requires exactly 50% of annual load from solar dispatch after curtailment. Charging from PV counts once. Discharge adds no solar credit. The solver selects solar additions at buses 30, 32, 34 and 37 without a site maximum and co-optimizes four-hour batteries, line ratings, generation and hourly upward reserve. The reference comparison keeps both energy targets at 50% and changes only the four solar maxima. The separate PV50 scenario targets generator nameplate share.
@@ -43,9 +57,9 @@ python cases/ieee39/audit_solare50.py runs/solare50
 python cases/ieee39/audit_primary.py runs/solare50 SolarE50
 ```
 
-The agent uses `python skills/capexp/scripts/plan.py --system skills/capexp/assets/IEEE39_SolarE50_Open.xlsx` with the same switches. Open `runs/solare50/CapExp_Topology.html` to explore the allocation. The [energy audit](results/SolarE50/energy_audit.json) checks hourly nodal balances, flows, solar headroom, battery accounting and the target. For the capped comparison set Generators!I8:I11 to 2500 in a copy and run the first two commands with that file and a fresh output folder. The energy audit expects the supplied uncapped inputs.
+The agent uses `python skills/capexp/scripts/plan.py --system skills/capexp/assets/IEEE39_SolarE50_Open.xlsx` with the same switches. Open `runs/solare50/CapExp_Topology.html` to explore the allocation. The [energy audit](results/SolarE50_AllInjections/energy_audit.json) checks hourly nodal balances, flows, solar headroom, battery accounting and the target. For the capped comparison set Generators!I8:I11 to 2500 in a copy and run the first two commands with that file and a fresh output folder. The energy audit expects the supplied uncapped inputs.
 
-All 17,576 synchronous trips above 0.001 MW passed the aggregate replay across 6,467 hours. Maximum absolute RoCoF was 0.4999999 Hz/s, minimum nadir 59.7456 Hz and minimum steady frequency 59.8000003 Hz. Of those trips, 243 used adaptive Radau integration for low surviving inertia. The remaining 17,333 used 20 ms RK4 steps. This leaves 2,293 hours without a reportable synchronous loss. These hours require separate inverter contingency and stability analysis. Device gain limits are unspecified. The scheduled maximum virtual inertia coefficient reaches 119.99 s and inverse droop reaches 299.98. The results depend on these capabilities and the aggregate model. The ANDES reconstructions below concern the original capacity cases.
+In the historical synchronous-only run, all 17,576 synchronous trips above 0.001 MW passed the aggregate replay across 6,467 hours. Maximum absolute RoCoF was 0.4999999 Hz/s, minimum nadir 59.7456 Hz and minimum steady frequency 59.8000003 Hz. Of those trips, 243 used adaptive Radau integration for low surviving inertia. The remaining 17,333 used 20 ms RK4 steps. This leaves 2,293 hours without a reportable synchronous loss. These hours require separate inverter contingency and stability analysis. Device gain limits are unspecified. The scheduled maximum virtual inertia coefficient reaches 119.99 s and inverse droop reaches 299.98. The results depend on these capabilities and the aggregate model. The ANDES reconstructions below concern the original capacity cases.
 
 ## Expansion with hourly upward primary reserve
 

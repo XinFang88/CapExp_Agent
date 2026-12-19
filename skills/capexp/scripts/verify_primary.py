@@ -35,8 +35,14 @@ class TestPrimary(unittest.TestCase):
         self.assertTrue(all(event['limited_checks'].values()))
         self.assertAlmostEqual(summary['solar_capacity_pct'],50)
         sg=[r['unit_id'] for r in d['Generators'] if r['kind']=='sync']
-        for h,row in frames['outages'].iterrows():
-            surv=frames['reserve'].loc[h,sg].drop(row.trip).sum()
+        events=frames['outages']
+        dispatch=frames['dispatch']
+        self.assertEqual(len(events),int((dispatch>1e-3).sum().sum()))
+        for h,row in events.iterrows():
+            self.assertAlmostEqual(row.loss_mw,dispatch.at[h,row.trip])
+            survivors=frames['reserve'].loc[h].drop(row.trip)
+            self.assertAlmostEqual(row.ibr_reserve_mw,survivors.drop(sg,errors='ignore').sum(),places=5)
+            surv=frames['reserve'].loc[h,sg].drop(row.trip,errors='ignore').sum()
             self.assertAlmostEqual(surv,row.surviving_sg_mw,places=5)
             self.assertGreaterEqual(surv+row.ibr_reserve_mw+1e-5,row.loss_mw)
             self.assertLessEqual(row.rocof_bound_hz_s,.500001)
@@ -68,7 +74,7 @@ class TestPrimary(unittest.TestCase):
         d['Frequency'][0].update(rocof_limit_hz_s=.5,steady_limit_hz=.10)
         self.assertAlmostEqual(self.solve(d)[0]['new_generation_mw'],40)
         d['Frequency'][0]['ibr_inverse_droop']=0.
-        with self.assertRaisesRegex(ValueError,'No dispatched'):
+        with self.assertRaisesRegex(RuntimeError,'infeasible'):
             self.solve(d)
 
     def test_unit_limits_and_reallocation(self):
@@ -85,7 +91,7 @@ class TestPrimary(unittest.TestCase):
         sm,fr,audit,_=self.solve(d)
         self.assertEqual(sm['ibr_limits_incomplete'],0)
         self.assertEqual(fr['inverter_limits'].at['b','ibr_inverse_droop_max'],150)
-        self.assertAlmostEqual(fr['controller_check'].at[1,'minimum_ibr_mw'],10)
+        self.assertAlmostEqual(fr['controller_check'].at[1,'minimum_surviving_ibr_mw'],10)
         np.testing.assert_allclose(fr['minimum_ibr_reserve'].loc[1], [2,8],atol=1e-6)
         self.assertAlmostEqual(audit['controller_sensitivity']['max_m_s'],48,places=5)
         d['Generators'][1]['ibr_m_max_s']=0.
@@ -120,10 +126,10 @@ class TestPrimary(unittest.TestCase):
         d['Frequency'][0].update(sg_m_s=30,sg_inverse_droop=40,turbine_fraction=.2)
         d=validate(d)
         a,_,audit,_=self.solve(d)
-        self.assertAlmostEqual(audit['lowest_nadir_bound_hz'],59.5)
+        self.assertGreaterEqual(audit['lowest_nadir_bound_hz'],59.5-1e-6)
         d['Frequency'][0]['nadir_drop_limit_hz']=.35
         b,_,audit,_=self.solve(d)
-        self.assertAlmostEqual(audit['lowest_nadir_bound_hz'],59.65)
+        self.assertGreaterEqual(audit['lowest_nadir_bound_hz'],59.65-1e-6)
         self.assertGreater(b['new_generation_mw'],a['new_generation_mw'])
 
     def test_lossy_and_cyclic(self):

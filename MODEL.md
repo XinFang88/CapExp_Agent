@@ -1,5 +1,8 @@
 # The capacity expansion model in CapExp
 
+With primary response enabled, enforce all six frequency inequalities for every single generator and battery in each hour. Use dispatched MW for a generator and discharge minus charge for a battery. A negative injection creates no upward deficit. Omit the lost unit from all reserves, inertia and droop. The recovery envelope also applies to inactive candidates as a conservative restriction. Report positive injections above 0.001 MW in outages.csv. Treat each site as one unit, with colocated devices independent. Check scheduled gains against equipment capabilities. The intact-grid aggregate model does not certify AC stability or cover the overfrequency caused by losing a charging load.
+
+
 [Workflow](README.md#workflow) · [Planning PDF](docs/CapExp_Mathematical_Model.pdf) · [Virtual inertia, droop and frequency validation](FREQUENCY.md) · [Frequency PDF](docs/CapExp_Frequency_Model.pdf) · [Input fields and units](skills/capexp/references/custom.md)
 
 CapExp constructs a deterministic optimization problem for each scenario. The language model translates the user's objectives into data and explains results. The numerical code builds and solves the constraints. Different scenarios have independent investments. There is no shared first-stage plan or probability weighting across scenarios.
@@ -163,7 +166,7 @@ This bound applies only when computing the cost certificate. It also bounds sola
 
 ## 4. Hourly primary reserve and frequency constraints
 
-For the loss of each dispatched synchronous generator, the same pre-event reserve schedule must satisfy the following conditions in every hour. Suppress time indices. Let $L$ be lost dispatch and $U$ surviving synchronous reserve. Let $Q$ be the sum of upward inverter reserves, including batteries. Exclude the tripped unit from both governor response and synchronous inertia. Let $f_0$ be nominal frequency, $R$ the absolute RoCoF limit, $N$ the nadir drop limit and $S$ the steady drop limit, with $N>S>0$.
+For the loss of each injecting generator or discharging battery, the same pre-event reserve schedule must satisfy the following conditions in every hour. Suppress time indices. Let $L$ be lost dispatch and $U$ surviving synchronous reserve. Let $Q$ be the sum of upward inverter reserves, including batteries, excluding the lost unit. Exclude the tripped unit from both governor response and synchronous inertia. Let $f_0$ be nominal frequency, $R$ the absolute RoCoF limit, $N$ the nadir drop limit and $S$ the steady drop limit, with $N>S>0$.
 
 ### Deliverable upward reserve
 
@@ -237,7 +240,7 @@ At 50% PV capacity, total PV MW equals total synchronous MW. The [8,760-hour ben
 
 The [frequency model](FREQUENCY.md) continues from the optimized capacities and hourly dispatch. It explains the paper's Eqs. (3)–(6), derives the [per-inverter settings](FREQUENCY.md#4-virtual-inertia-and-droop-allocation) and defines the [bus and device checks in ANDES](FREQUENCY.md#5-andes-time-domain-validation).
 
-The optional [hourly primary-response extension](skills/capexp/references/primary.md) includes dispatch-dependent single SG losses, upward MW, inertia, droop, turbine dynamics and conservative aggregate RoCoF, nadir and steady limits in the capacity and dispatch decisions. Use `grid --primary-response` with Excel or JSON. The linked formulation gives the reserve inequalities, continuous-time bounds and solver checks.
+The optional [hourly primary-response extension](skills/capexp/references/primary.md) includes dispatch-dependent individual injection losses, upward MW, inertia, droop, turbine dynamics and conservative aggregate RoCoF, nadir and steady limits in the capacity and dispatch decisions. Use `grid --primary-response` with Excel or JSON. The linked formulation gives the reserve inequalities, continuous-time bounds and solver checks.
 
 The default economic model does not impose RoCoF, nadir or quasi-steady-state limits during expansion. A separate, optional benchmark constraint can require 60 seconds of battery reserve at peak load. That reserve condition alone cannot certify frequency performance.
 

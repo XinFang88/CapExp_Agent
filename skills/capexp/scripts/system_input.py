@@ -206,8 +206,8 @@ def validate(data):
     def check_trip(row,loc):
         row['trip']=ident(row.get('trip'),loc+' trip')
         require(row['trip'] in ('largest','largest_capacity') or any(
-            g['kind']=='sync' and g['unit_id']==row['trip'] for g in data['Generators']),
-            loc+' trip must be largest, largest_capacity or a synchronous unit ID')
+            g['unit_id']==row['trip'] for g in data['Generators']+data['Storage']),
+            loc+' trip must be largest, largest_capacity or a unit ID')
     names=set()
     reserved={'source.json','system.json','errors.json','comparison.csv','andes_parameters.json',
               'capexp_andes_validation.html','capexp_topology.html','capexp_topologies.pdf'}

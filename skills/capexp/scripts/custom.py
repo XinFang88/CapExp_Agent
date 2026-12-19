@@ -55,7 +55,7 @@ def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,and
                         inverter_limits=caps,incomplete_ibr_limits=missing,
                         equipment_review=('Missing inverter ceilings. Treat gains as design requirements.'
                             if missing else 'Specified limits applied. Hardware behavior requires separate validation.'),
-                        contingency_set='all hourly synchronous generator losses',
+                        contingency_set='all individual positive generator and battery injections',
                         simulation='aggregate only, no automatic ANDES companion')
     elif any(r.get(k) is not None for r in data['Generators']+data['Storage']
              for k in ('ibr_m_max_s','ibr_inverse_droop_max')):

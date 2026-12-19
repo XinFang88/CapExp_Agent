@@ -74,3 +74,19 @@ metrics=dict(demand_mwh=demand.sum(),solar_mwh=gen.sum(),solar_share_pct=gen.sum
  peak_solar_mw=gen.max(),peak_solar_hour=int(gen.idxmax()),solar_full_load_hours=prof.pv.sum(),peak_demand_hour=int(demand.idxmax()),max_surplus_mw=(gen-demand).max())
 (case/'energy_audit.json').write_text(json.dumps(metrics,indent=2)+'\n')
 print(json.dumps(metrics,indent=2))
+
+# Check every reported outage against the actual dispatch and surviving resources.
+events=pd.read_csv(case/'outages.csv').set_index(['hour','trip']).sort_index()
+losses=dispatch.rename_axis(columns='trip').stack()
+losses=losses[losses>0.001].sort_index()
+assert events.index.equals(losses.index)
+np.testing.assert_allclose(events.loss_mw,losses,atol=1e-6)
+for trip in dispatch:
+ group=events.xs(trip,level='trip') if trip in events.index.levels[1] else None
+ if group is None: continue
+ for col,table,units,factor in [('surviving_sg_mw',reserve,sg,1),
+         ('ibr_reserve_mw',reserve,pv.union(bess),1),('sg_mass_mw_s_hz',dispatch,sg,8/60)]:
+  expected=table.loc[group.index,units.drop(trip,errors='ignore')].sum(axis=1)*factor
+  np.testing.assert_allclose(group[col],expected,atol=1e-5)
+assert events.passed.all()
+print('Verified all individual losses and surviving support',len(events))

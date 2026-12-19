@@ -5,6 +5,9 @@ description: Run generation capacity expansion planning grounded in the Basnet a
 
 # CapExp
 
+With primary response enabled, enforce all six frequency inequalities for every single generator and battery in each hour. Use dispatched MW for a generator and discharge minus charge for a battery. A negative injection creates no upward deficit. Omit the lost unit from all reserves, inertia and droop. The recovery envelope also applies to inactive candidates as a conservative restriction. Report positive injections above 0.001 MW in outages.csv. Treat each site as one unit, with colocated devices independent. Check scheduled gains against equipment capabilities. The intact-grid aggregate model does not certify AC stability or cover the overfrequency caused by losing a charging load.
+
+
 Use ChatGPT as the conversational interface. Use the bundled numerical tools for every computed result. The scripts read supplied files and require Python 3.10+, NumPy, pandas and SciPy 1.9+ with openpyxl for Excel. They make no model calls. Locate this skill's installed root and use absolute paths in the commands. Set ROOT to that directory. Write runs to a new directory in the current working area, outside the installed skill.
 
 ## Use the desktop environment
@@ -40,7 +43,7 @@ Use the full path to a supplied .xlsx or .json for FILE. Apply chat changes thro
 
 When asked to enforce RoCoF, nadir and steady frequency in planning or procure hourly primary response, read [hourly primary response](references/primary.md). Use the selected system with `--primary-response` on **both** validation and solve. For the IEEE 39-bus example use assets/CapExp_IEEE39_Template.xlsx with --system. Keep any user edits and the same flag on follow-ups. The default screen and peak reserve benchmark remain separate.
 
-Report the aggregate guarantee for each dispatched synchronous loss, actual lost MW, surviving reserves, maximum gains, solver gap, worst bounds and the selected event trace. In this mode supplied IBR gains cap hourly settings. Blank gains request design requirements without equipment-specific limits. Explain conservative synchronous inertia, shared IBR headroom, 60-second energy and model scope. Automatic ANDES is disabled in this mode. Never attribute an independent economic dispatch simulation to a reserve-constrained plan.
+Report the aggregate guarantee for each individual injection loss, actual lost MW, surviving reserves, maximum gains, solver gap, worst bounds and the selected event trace. In this mode supplied IBR gains cap hourly settings. Blank gains request design requirements without equipment-specific limits. Explain conservative synchronous inertia, shared IBR headroom, 60-second energy and model scope. Automatic ANDES is disabled in this mode. Never attribute an independent economic dispatch simulation to a reserve-constrained plan.
 
 For solar generators, blank `max_new_mw` means no site limit. Respect a numeric value, including zero. Verify `uncapped_solar_buses` during input validation. Keep minimum builds, availability, transmission and reserve constraints in effect. For the stock SolarE50 case expect buses 30, 32, 34 and 37.
 

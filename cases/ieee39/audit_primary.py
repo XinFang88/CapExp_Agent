@@ -41,6 +41,12 @@ with tempfile.TemporaryDirectory() as tmp:
   ip=events[['loss_mw','sg_mass_mw_s_hz','surviving_sg_mw','ibr_reserve_mw']].copy()
   ip.insert(2,'damping',params['d']*m['screen']['base_mw'])
   stiff=((ip.damping+.6*ip.surviving_sg_mw)>50*ip.sg_mass_mw_s_hz).to_numpy()
+  # With L <= Q and R*A/S <= K the upper limiter cannot bind:
+  # its unsaturated input is (L-u+(R*A/S-K)*z)/(R*A+Q).
+  # Use the full virtual mass for this smooth regime only.
+  K=ip.damping+.6*ip.surviving_sg_mw
+  smooth=(ip.loss_mw<=ip.ibr_reserve_mw)&(2.5*ip.sg_mass_mw_s_hz<=K)
+  stiff &= ~(smooth & ((K+5*ip.ibr_reserve_mw)<30*(ip.sg_mass_mw_s_hz+2*ip.ibr_reserve_mw))).to_numpy()
   print('RK4',sum(~stiff),'Radau',sum(stiff),flush=True)
   arr=np.zeros((len(events),4))
   if (~stiff).any():

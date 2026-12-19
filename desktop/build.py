@@ -8,7 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 SRC = Path(__file__).resolve().parent
 ROOT = SRC.parent
 OUT = ROOT / 'downloads'
-VERSION = '0.2.6'
+VERSION = '0.2.7'
 PIN = json.loads((SRC/'uv.json').read_text())
 FILES = ['server.py','worker.py','probe.py','desktop-skill.md']
 

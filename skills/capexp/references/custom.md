@@ -6,7 +6,7 @@ The three-bus files `CapExp_System_Template.xlsx` and `CapExp_System_Example.jso
 
 ## IEEE 39-bus workbook
 
-The 2030 profiles start at hour 1 in Excel, equivalent to offset 0 in the research workflow. Each scenario targets an exact fraction of generator MW from solar, excluding storage. PV30 specifies gen_5. The other two events use the largest dispatched synchronous generator. The workbook applies the notebook's coal cost coefficients to gen_slack at bus 39. All resources are sized from zero with mandatory site minimums, and lines are sized up to 2,000 MW at fixed reactance. Compare the resulting cost with gross annual cost. The notebook's 900 MVA offset does not impose a rating floor.
+The 2030 profiles start at hour 1 in Excel, equivalent to offset 0 in the research workflow. Each scenario targets an exact fraction of generator MW from solar, excluding storage. PV30 specifies gen_5. The other two events use the largest injecting generator or discharging battery. The workbook applies the notebook's coal cost coefficients to gen_slack at bus 39. All resources are sized from zero with mandatory site minimums, and lines are sized up to 2,000 MW at fixed reactance. Compare the resulting cost with gross annual cost. The notebook's 900 MVA offset does not impose a rating floor.
 
 The four-hour batteries start at 400 MWh per site with a free terminal. If that initial energy is below 20% of the chosen energy capacity, the battery must charge to the floor during the first hour. For repeated short samples, consider a fractional starting SOC and restore. Changing either assumption changes the problem.
 
@@ -21,7 +21,7 @@ python3 "$ROOT/scripts/plan.py" --system "$ROOT/assets/IEEE39_SolarE50_Open.xlsx
 
 In the stock case, Generators!I8:I11 are blank. Each solar site at buses 30, 32, 34 and 37 retains a 100 MW minimum. To compare with the capped energy case set all four maxima to 2500 in a copy and leave Scenarios unchanged. Use the [hourly reserve model](primary.md) for both runs. The PV50 scenario in the other workbook has a different target.
 
-Report `solar_energy_pct` and `solar_capacity_pct` separately. Curtailment equals unused available solar MWh divided by the sum of dispatched and unused solar MWh. Check minimum gains and the number of hours without a reportable synchronous loss. The supplied profiles retain the benchmark ordering. Verify timestamps before interpreting evening production as local solar output.
+Report `solar_energy_pct` and `solar_capacity_pct` separately. Curtailment equals unused available solar MWh divided by the sum of dispatched and unused solar MWh. Check minimum gains and the number of hours without a reportable individual injection loss. The supplied profiles retain the benchmark ordering. Verify timestamps before interpreting evening production as local solar output.
 
 ## Preparing the data
 
@@ -77,7 +77,7 @@ Leave the **Storage** row's `max_new_mw` blank or null to omit a site addition c
 
 ## Hourly upward primary reserve
 
-Use [primary response](primary.md) and pass `--primary-response` during validation and planning to enforce aggregate RoCoF, nadir and steady frequency for every synchronous outage. Frequency is required. The optional IBR gains cap scheduled settings in this mode. For additional device limits append `ibr_m_max_s` and `ibr_inverse_droop_max` to the Generators and Storage headers. Only IBR rows and batteries accept values. The tighter of the common and device ceilings applies independently to each coefficient. Inspect inverter_limits.csv and controller_check.csv. It generates reserve, controller and outage tables and skips automatic ANDES. The following section describes the default workflow.
+Use [primary response](primary.md) and pass `--primary-response` during validation and planning to enforce aggregate RoCoF, nadir and steady frequency for every individual injection loss. Frequency is required. The optional IBR gains cap scheduled settings in this mode. For additional device limits append `ibr_m_max_s` and `ibr_inverse_droop_max` to the Generators and Storage headers. Only IBR rows and batteries accept values. The tighter of the common and device ceilings applies independently to each coefficient. Inspect inverter_limits.csv and controller_check.csv. It generates reserve, controller and outage tables and skips automatic ANDES. The following section describes the default workflow.
 
 ## Optional frequency screen and ANDES validation
 
