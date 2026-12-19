@@ -89,7 +89,8 @@ def pair(p, mode):
 def capexp_systems() -> dict:
     """List local workbooks and JSON grids in CapExp/Inputs, companion files and recent job IDs.
     QuickCheck is a 50 Hz smoke test. CapExp_System_Template is a synthetic 60 Hz three-bus example.
-    CapExp_IEEE39_Template is an editable 8,760-hour IEEE 39-bus planning case."""
+    CapExp_IEEE39_Template uses three annual nameplate targets. For 50% annual solar energy,
+    use IEEE39_SolarE50_Open.xlsx with primary_response=True and andes='off'."""
     systems = []
     for p in sorted(INPUTS.iterdir()):
         if p.name.startswith(('.', '~$')) or not p.is_file() or p.is_symlink():

@@ -10,6 +10,19 @@ The 2030 profiles start at hour 1 in Excel, equivalent to offset 0 in the resear
 
 The four-hour batteries start at 400 MWh per site with a free terminal. If that initial energy is below 20% of the chosen energy capacity, the battery must charge to the floor during the first hour. For repeated short samples, consider a fractional starting SOC and restore. Changing either assumption changes the problem.
 
+## SolarE50
+
+Use `assets/IEEE39_SolarE50_Open.xlsx` for 50% annual solar energy with unrestricted PV and battery expansion. The single scenario has `basis=energy`, `relation=exact` and `solar=0.5`. Its numerator counts hourly solar dispatch after curtailment, including output sent to storage. Battery discharge receives no additional solar credit. The denominator is total demand.
+
+```sh
+python3 "$ROOT/scripts/plan.py" --system "$ROOT/assets/IEEE39_SolarE50_Open.xlsx" --primary-response --validate
+python3 "$ROOT/scripts/plan.py" --system "$ROOT/assets/IEEE39_SolarE50_Open.xlsx" --primary-response --out solare50
+```
+
+In the stock case, Generators!I8:I11 are blank. Each solar site at buses 30, 32, 34 and 37 retains a 100 MW minimum. To compare with the capped energy case set all four maxima to 2500 in a copy and leave Scenarios unchanged. Use the [hourly reserve model](primary.md) for both runs. The PV50 scenario in the other workbook has a different target.
+
+Report `solar_energy_pct` and `solar_capacity_pct` separately. Curtailment equals unused available solar MWh divided by the sum of dispatched and unused solar MWh. Check minimum gains and the number of hours without a reportable synchronous loss. The supplied profiles retain the benchmark ordering. Verify timestamps before interpreting evening production as local solar output.
+
 ## Preparing the data
 
 Read START.HERE. Use the original Excel sheet names and row 7 headers beginning in B7. Edit values starting at B8. Append contiguous data rows as needed and remove unused sample rows. The Study sheet accepts only one input row at row 8. Other material there is a map. Paste calculated input values, as formulas and errors in input rows are rejected. Profiles can change its columns after hour. Empty optional tables may keep their headers. A JSON object uses the same table names, each with an array of records keyed by its headers. Use null for optional blanks. A diagnostic referring to Excel row 8 corresponds to the first JSON record.
@@ -60,7 +73,7 @@ For changes to assets or profiles, make a separate system JSON using the same sc
 
 ## Storage investment limits
 
-Leave the **Storage** row's `max_new_mw` blank or null to omit a site addition ceiling. A numeric zero prohibits new power at that site. Leave **Scenarios** `storage_max_mw` blank or null to omit the total installed MW ceiling. These limits are independent. For least-cost sizing without power ceilings, clear both for every relevant site and scenario. Existing capacity, minimum additions, duration, initial energy, end-of-hour floors and terminal conditions still apply. Generator and line maxima remain required. With unbounded battery investment and conflicting modes, the solver can branch directly on hourly charge or discharge.
+Leave the **Storage** row's `max_new_mw` blank or null to omit a site addition ceiling. A numeric zero prohibits new power at that site. Leave **Scenarios** `storage_max_mw` blank or null to omit the total installed MW ceiling. These limits are independent. For least-cost sizing without power ceilings, clear both for every relevant site and scenario. Existing capacity, minimum additions, duration, initial energy, end-of-hour floors and terminal conditions still apply. For solar generators, a blank or null `max_new_mw` also leaves site MW open. Other generators and lines require finite maxima. With unbounded battery investment and conflicting modes, the solver can branch directly on hourly charge or discharge.
 
 ## Hourly upward primary reserve
 

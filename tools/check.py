@@ -26,7 +26,14 @@ def main():
             check = json.loads(raw)
             if check["scenarios"] != ["PV50", "PV40", "PV30"] or check["rows"]["Profiles"] != 8760:
                 raise RuntimeError("Unexpected IEEE 39-bus workbook")
-        print("Both interfaces recognized both templates and all six scenarios.")
+            solar = ieee.with_name("IEEE39_SolarE50_Open.xlsx")
+            raw = subprocess.check_output([sys.executable, *command, solar, "--primary-response", "--validate"], cwd=cwd)
+            case = json.loads(raw)
+            if (case["scenarios"] != ["SolarE50"] or case["rows"]["Profiles"] != 8760
+                    or case["uncapped_solar_buses"] != ["30", "32", "34", "37"]
+                    or not case["primary_response"] or case["targets"][0]["basis"] != "energy"):
+                raise RuntimeError("Unexpected SolarE50 workbook")
+        print("Both interfaces recognized all three workbooks and seven scenarios.")
 
 
 if __name__ == "__main__":

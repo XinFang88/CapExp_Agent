@@ -1,5 +1,7 @@
 # Scenario fields
 
+For the uncapped 50% annual solar energy case, use [SolarE50](custom.md#solare50) and `assets/IEEE39_SolarE50_Open.xlsx` with primary response. The PV30, PV40 and PV50 scenarios below target installed generator capacity.
+
 For the editable annual inputs, use `assets/CapExp_IEEE39_Template.xlsx` with the [custom workflow](custom.md). Its scenario shares are fractions, displayed as percentages in Excel. The benchmark JSON below instead takes percentages from 0 to 100.
 
 Use a JSON list. Values below are examples of the defaults unless indicated. Each run is independent. The objective is minimum annualized investment plus dispatch cost. Portfolio targets are constraints. There is no emissions, reserve market, reliability or dynamic-security objective.

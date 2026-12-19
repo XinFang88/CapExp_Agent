@@ -2,6 +2,10 @@
 
 [Download CapExp_IEEE39_Template.xlsx](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx) for a complete planning case. The workbook is self-contained. Save a copy, edit the yellow cells, and keep the row 7 headers and contiguous records starting at B8. The [three-bus example](../../threebus/) uses the same nine sheets and column order. Optional fields include initial MWh, terminal policy, trip override and per-inverter limits on virtual inertia and inverse droop.
 
+**For 50% annual solar energy**, download [IEEE39_SolarE50_Open.xlsx](IEEE39_SolarE50_Open.xlsx). It shares the network, prices, profiles and operating assumptions of the template. Scenarios has one row named SolarE50 with `energy`, `exact` and a solar share of 0.50. The table below describes the original three-scenario template.
+
+Clear `Generators!I8:I11` to remove the solar ceilings at buses 30, 32, 34 and 37. The supplied SolarE50 workbook already has these blanks. Its four minimum additions remain 100 MW. Enter 2500 at each site in a copy for the [capped energy comparison](../#solare50). A zero maximum prohibits new MW and conflicts with a positive minimum. Line and non-solar generator maxima still apply.
+
 **Battery sizing.** Leave `Storage!F8:F10` (maximum new MW by site) and `Scenarios!J8:J10` (maximum installed battery MW by scenario) blank for unrestricted expansion. A zero is a binding limit. The optimizer pays $140,297.03 per MW-year, chooses at least 200 MW at each site, and assigns four MWh per MW. For comparison, [CapExp_IEEE39_Capped.xlsx](CapExp_IEEE39_Capped.xlsx) retains the original 1,000, 800 and 800 MW site limits and the 2,600 MW system limit.
 
 | Sheet | Editable case data |
@@ -17,6 +21,8 @@
 | START.HERE | Editing guide and operating assumptions |
 
 ## How to run
+
+[Run SolarE50 with hourly reserve](../#solare50) using its separate workbook. For the PV50, PV40 and PV30 capacity targets use the commands below.
 
 From the repository root, use a fresh output folder.
 

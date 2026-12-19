@@ -1,0 +1,21 @@
+{
+  "demand_mwh": 27434756.609268222,
+  "solar_mwh": 13717378.30463389,
+  "solar_share_pct": 49.99999999999919,
+  "solar_potential_mwh": 20595057.464924596,
+  "curtailed_mwh": 6877679.160290709,
+  "curtailment_pct": 33.394804418507064,
+  "synchronous_mwh": 13730890.64475888,
+  "net_storage_increase_mwh": 13512.34012511,
+  "charge_mwh": 3936787.124201154,
+  "discharge_mwh": 3923274.7840762152,
+  "max_nodal_mismatch_mw": 1.0000348993344232e-08,
+  "max_system_mismatch_mw": 1.74227352545131e-08,
+  "hours_solar_above_load": 2503,
+  "hours_no_sync_over_1kw": 2293,
+  "peak_solar_mw": 7390.756441539999,
+  "peak_solar_hour": 4621,
+  "solar_full_load_hours": 1677.7826646384954,
+  "peak_demand_hour": 4746,
+  "max_surplus_mw": 3499.630643536401
+}

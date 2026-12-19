@@ -147,6 +147,28 @@ class TestPrimary(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Frequency'):
             primary_controls(dict(self.grid,Frequency=[]))
 
+    def test_solar_energy_structured(self):
+        d=validate(read_file(ASSETS/'IEEE39_SolarE50_Open.xlsx')[0])
+        # A sunny 337-hour window exercises the reduced solver above its 336-hour cutoff.
+        d['Profiles']=[dict(r,hour=h) for h,r in enumerate(d['Profiles'][3394:3731],1)]
+        target=validate(d)['Scenarios'][0]
+        with np.errstate(invalid='raise'):
+            a,fr,checks,solver,_=optimize_system(d,target,primary=True)
+        b=optimize_system(d,target,primary=True,direct=True)[0]
+        self.assertIn('certificate',solver)
+        self.assertEqual(a['solar_sites_without_max'],4)
+        self.assertAlmostEqual(a['solar_energy_pct'],50)
+        self.assertLessEqual(solver['lower_bound_usd_year'],b['total_usd_year']+.1)
+        self.assertGreaterEqual(a['total_usd_year']+.1,b['total_usd_year'])
+        self.assertLessEqual(solver['relative_cost_gap'],solver['requested_gap'])
+        self.assertLess(max(checks.values()),1e-4)
+        self.assertEqual(check_primary(d,target,fr,a)[0]['failed_outages'],0)
+        solar=[r['unit_id'] for r in d['Generators'] if r['technology']=='solar']
+        night=[r['hour'] for r in d['Profiles'] if not r['pv']]
+        self.assertTrue(night)
+        for table in ('dispatch','reserve'):
+            np.testing.assert_allclose(fr[table].loc[night,solar],0,atol=1e-6)
+
     def test_structured(self):
         d=dict(self.grid,Profiles=validate(read_file(ASSETS/'CapExp_IEEE39_Template.xlsx')[0])['Profiles'][:337])
         target=d['Scenarios'][2]

@@ -1,0 +1,275 @@
+{
+  "system": {
+    "system_id": "IEEE39",
+    "base_mva": 100,
+    "annual_hours": 8760,
+    "nominal_hz": 60
+  },
+  "source_sha256": "f648d810764358dff9b00b213b84e1d8516533ea2d79b68225892f082737eeea",
+  "rows": {
+    "Study": 1,
+    "Buses": 39,
+    "Lines": 46,
+    "Generators": 9,
+    "Storage": 3,
+    "Profiles": 8760,
+    "Scenarios": 1,
+    "Frequency": 1
+  },
+  "scenarios": [
+    "SolarE50"
+  ],
+  "uncapped_solar_buses": [
+    "30",
+    "32",
+    "34",
+    "37"
+  ],
+  "overridden": [],
+  "primary_response": true,
+  "reserve_duration_s": 60,
+  "inverter_limits": {
+    "gen_0": {
+      "ibr_m_max_s": null,
+      "ibr_inverse_droop_max": null,
+      "max_fraction": 1.0,
+      "both_specified": false
+    },
+    "gen_2": {
+      "ibr_m_max_s": null,
+      "ibr_inverse_droop_max": null,
+      "max_fraction": 1.0,
+      "both_specified": false
+    },
+    "gen_4": {
+      "ibr_m_max_s": null,
+      "ibr_inverse_droop_max": null,
+      "max_fraction": 1.0,
+      "both_specified": false
+    },
+    "gen_7": {
+      "ibr_m_max_s": null,
+      "ibr_inverse_droop_max": null,
+      "max_fraction": 1.0,
+      "both_specified": false
+    },
+    "Storage_1": {
+      "ibr_m_max_s": null,
+      "ibr_inverse_droop_max": null,
+      "max_fraction": 1.0,
+      "both_specified": false
+    },
+    "Storage_2": {
+      "ibr_m_max_s": null,
+      "ibr_inverse_droop_max": null,
+      "max_fraction": 1.0,
+      "both_specified": false
+    },
+    "Storage_3": {
+      "ibr_m_max_s": null,
+      "ibr_inverse_droop_max": null,
+      "max_fraction": 1.0,
+      "both_specified": false
+    }
+  },
+  "incomplete_ibr_limits": [
+    "gen_0",
+    "gen_2",
+    "gen_4",
+    "gen_7",
+    "Storage_1",
+    "Storage_2",
+    "Storage_3"
+  ],
+  "equipment_review": "Missing inverter ceilings. Treat gains as design requirements.",
+  "contingency_set": "all hourly synchronous generator losses",
+  "simulation": "aggregate only, no automatic ANDES companion",
+  "scenario": {
+    "name": "SolarE50",
+    "load_factor": 1,
+    "basis": "energy",
+    "relation": "exact",
+    "renewable": null,
+    "solar": 0.5,
+    "wind": null,
+    "storage_min_mw": 600,
+    "storage_max_mw": null,
+    "trip": null
+  },
+  "solver": {
+    "engine": "banded primal-dual LP with bounded Lagrangian certificate",
+    "status": "feasible_bounded",
+    "seconds": 164.07919741799924,
+    "lower_bound_usd_year": 3865655899.2634687,
+    "relative_cost_gap": 9.804631823722215e-07,
+    "requested_gap": 0.0001,
+    "certificate": {
+      "engine": "banded primal-dual LP with bounded Lagrangian certificate",
+      "status": "feasible_bounded",
+      "objective_usd": 3865659689.400485,
+      "dual_estimate_usd": 3865655899.2634687,
+      "absolute_gap_usd": 3790.1370164945547,
+      "scaled_dual_max": 1.1537247246451443e-07,
+      "iterations": 101,
+      "scaled_primal_max": 1.687538997430238e-14
+    }
+  },
+  "checks": {
+    "balance_mw": 8.412825991399586e-12,
+    "eq_max": 4.842877388000488e-08,
+    "inequality_max": 0.0,
+    "bound_max": 0.0,
+    "soc_error_mwh": 0.0,
+    "simultaneous_mw": 0.0,
+    "dc_flow_error_mw": 3.839151219153791e-12,
+    "cost_error_usd": 1.52587890625e-05,
+    "solar_target_error_pct_points": 0.0
+  },
+  "summary": {
+    "name": "SolarE50",
+    "system_id": "IEEE39",
+    "hours": 8760,
+    "annual_hours": 8760,
+    "hour_weight": 1.0,
+    "peak_mw": 5856.4,
+    "peak_hour": 4746,
+    "demand_mwh_window": 27434756.609268226,
+    "generation_mw": 16841.621117033534,
+    "new_generation_mw": 16841.621117033534,
+    "storage_mw": 3678.0850344083256,
+    "new_storage_mw": 3678.0850344083256,
+    "storage_mwh": 14712.340137633302,
+    "line_additions_mw": 29026.270165199512,
+    "generator_investment_usd_year": 2669219443.2309155,
+    "storage_investment_usd_year": 516024406.41493595,
+    "line_investment_usd_year": 16486921.453833321,
+    "investment_usd_year": 3201730771.099685,
+    "operation_usd_year": 663928918.3007848,
+    "total_usd_year": 3865659689.40047,
+    "average_usd_per_mwh": 140.9037355226451,
+    "renewable_mw": 12275.164059672547,
+    "renewable_capacity_pct": 72.88588179470149,
+    "renewable_energy_pct": 50.0,
+    "solar_mw": 12275.164059672547,
+    "solar_capacity_pct": 72.88588179470149,
+    "solar_energy_pct": 50.0,
+    "wind_mw": 0.0,
+    "wind_capacity_pct": 0.0,
+    "wind_energy_pct": 0.0,
+    "solver_status": "feasible_bounded",
+    "relative_cost_gap": 9.804631823722215e-07,
+    "storage_max_mw": null,
+    "storage_sites_without_max": 3,
+    "solar_sites_without_max": 4,
+    "primary_response": true,
+    "outages_tested": 17576,
+    "failed_outages": 0,
+    "worst_rocof_bound_hz_s": 0.4999999090250621,
+    "lowest_nadir_bound_hz": 59.53511957225177,
+    "lowest_steady_hz": 59.8000002661897,
+    "ibr_limits_incomplete": 7,
+    "required_common_m_s": 119.98292175805233,
+    "required_common_inverse_droop": 299.9573043951308
+  },
+  "versions": {
+    "scipy": "1.17.0",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3"
+  },
+  "primary": {
+    "controller_sensitivity": {
+      "scope": "Fixed investment, dispatch and governor schedule. Reallocate inverter response only.",
+      "median_m_s": 37.01540509803074,
+      "p95_m_s": 39.121284316387104,
+      "max_m_s": 119.98292175805233,
+      "max_inverse_droop": 299.9573043951308,
+      "max_hour": 8419,
+      "max_trip": "gen_slack",
+      "hours_above_90pct": 2,
+      "selected_hour_minimum_ibr_mw": 1183.9193177309862
+    },
+    "incomplete_ibr_limits": [
+      "gen_0",
+      "gen_2",
+      "gen_4",
+      "gen_7",
+      "Storage_1",
+      "Storage_2",
+      "Storage_3"
+    ],
+    "scope": "Single dispatched synchronous outages. Aggregate, 60 s upward response. No AC network or ANDES certification.",
+    "hours": 8760,
+    "active_hours": 6467,
+    "outages_tested": 17576,
+    "failed_outages": 0,
+    "max_envelope_violation_mw": 0.0,
+    "minimum_all_constraints_mw": 6.396817298082169e-07,
+    "worst_rocof_bound_hz_s": 0.4999999090250621,
+    "lowest_nadir_bound_hz": 59.53511957225177,
+    "lowest_steady_hz": 59.8000002661897,
+    "max_ibr_m_s": 119.99089431852549,
+    "max_ibr_inverse_droop": 299.9772357963137,
+    "settings": {
+      "hz": 60,
+      "R": 0.5,
+      "N": 0.5,
+      "S": 0.2,
+      "phi": 0.3,
+      "tau": 5,
+      "d": 0.016666666666666666,
+      "inertia": 0.13333333333333333,
+      "governor": 0.16666666666666666,
+      "frac": 1.0
+    },
+    "limits_source": {
+      "trip": "largest",
+      "hour": null,
+      "rocof_limit_hz_s": 0.5,
+      "nadir_drop_limit_hz": 0.5,
+      "steady_limit_hz": 0.2,
+      "damping_pu": 1,
+      "governor_s": 5,
+      "turbine_fraction": 0.3,
+      "sg_m_s": 8,
+      "sg_inverse_droop": 20,
+      "ibr_m_s": null,
+      "ibr_inverse_droop": null
+    }
+  },
+  "screen": {
+    "hour": 4746,
+    "trip": "gen_5",
+    "lost_mw": 1199.9998362246643,
+    "base_mw": 20519.706151441856,
+    "limited_nadir_60s_hz": 59.90923751095,
+    "limited_steady_hz": 59.90931474569875,
+    "max_sampled_limited_rocof_hz_s": 0.22150438436935355,
+    "ibr_up_mw": 2571.6846703459823,
+    "surviving_sg_up_mw": 16.08051849367797,
+    "reserve_margin_mw": 1387.7653526149961,
+    "virtual_m_system_s": 15.03930700390821,
+    "virtual_inverse_droop_system": 37.59826750977052,
+    "limited_checks": {
+      "rocof": true,
+      "nadir": true,
+      "steady": true
+    },
+    "scope": "Single dispatched synchronous outages. Aggregate, 60 s upward response. No AC network or ANDES certification."
+  },
+  "topology": {
+    "status": "complete",
+    "files": [
+      "topology.json",
+      "topology.svg",
+      "topology.png",
+      "topology.pdf",
+      "topology_installed.svg",
+      "topology_installed.png",
+      "topology_installed.pdf"
+    ],
+    "power_unit": "MW",
+    "energy_unit": "MWh",
+    "generation_excludes_storage": true,
+    "scope": "Capacity planning schematic. Positions are not geographic; lines are not power-flow arrows."
+  }
+}

@@ -12,7 +12,7 @@ import tempfile
 import uuid
 import zipfile
 
-VERSION = '0.2.5'
+VERSION = '0.2.6'
 PLUGIN = 'capexp-desktop'
 
 
@@ -192,13 +192,15 @@ def unpack(archive, app):
 
 def copy_grids(app, folder):
     folder.mkdir(parents=True, exist_ok=True)
+    ieee = {'CapExp_IEEE39_Template.xlsx': 'CapExp_IEEE39',
+            'IEEE39_SolarE50_Open.xlsx': 'IEEE39_SolarE50_Open'}
     for src in (app / 'engine/assets').iterdir():
-        if src.name.startswith(('CapExp_System_', 'QuickCheck.')) or src.name == 'CapExp_IEEE39_Template.xlsx':
+        if src.name.startswith(('CapExp_System_', 'QuickCheck.')) or src.name in ieee:
             dest = folder / src.name
-            if (src.name == 'CapExp_IEEE39_Template.xlsx' and dest.exists()
+            if (src.name in ieee and dest.exists()
                     and (dest.is_symlink() or not dest.is_file() or dest.read_bytes() != src.read_bytes())):
                 # Preserve edits and make the revised planning defaults available on upgrade.
-                dest = folder / f'CapExp_IEEE39_{VERSION}.xlsx'
+                dest = folder / f'{ieee[src.name]}_{VERSION}.xlsx'
             if not dest.exists():
                 atomic(dest, src.read_bytes())
 

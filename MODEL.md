@@ -30,7 +30,7 @@ $$
 X_a=X_a^0+\Delta X_a,\qquad \Delta X_a^{\min}\leq\Delta X_a\leq\Delta X_a^{\max} .
 $$
 
-The upper inequality applies only when a maximum is specified. A blank Storage.max_new_mw omits a site ceiling. Zero permits no new MW there. The lower addition bound for lines is zero. Generation and storage may have mandatory additions. Retirements are excluded. If duration $\tau_s$ is fixed in hours, storage energy capacity is $E_s=\tau_s P_s$ MWh. Power and energy capacity cannot be sized independently.
+The upper inequality applies only when a maximum is specified. A blank or null `max_new_mw` omits the site ceiling for a battery or solar generator. Other generators and lines require finite maxima. Zero permits no new MW there. The lower addition bound for lines is zero. Generation and storage may have mandatory additions. Retirements are excluded. If duration $\tau_s$ is fixed in hours, storage energy capacity is $E_s=\tau_s P_s$ MWh. Power and energy capacity cannot be sized independently.
 
 ### Annual objective
 
@@ -132,9 +132,20 @@ $$
 
 For example, Clean68 requires at least 68% renewable energy, 20% solar energy, 15% wind energy and 15 MW of storage. The solar and wind shares count toward the renewable total.
 
+### Uncapped solar and exact energy shares
+
+In [SolarE50](cases/ieee39/#solare50) the four solar sites have zero existing MW and a minimum of 100 MW each. No upper investment row is added for a blank solar maximum. With PV availability $a_{gt}$ and scheduled upward reserve $q_{gt}$, require
+
+$$
+G_g \ge 100,\qquad 0\le p_{gt}+q_{gt}\le a_{gt}G_g,\qquad
+\sum_t\sum_{g\in\mathrm{PV}}p_{gt}=0.5\sum_t\sum_i D_{it}.
+$$
+
+Dispatch and reserve are individually nonnegative. Both vanish at zero availability. The equality counts PV energy sent to storage once and excludes curtailment and battery discharge. The reduced primary-response LP keeps the exact annual equality after eliminating hourly balances and lossless storage dynamics. It checks the recovered schedule against the original constraints.
+
 ### Battery sizing without power ceilings
 
-The editable IEEE 39-bus workbook leaves the site and fleet maxima blank. The optimizer chooses installed MW at buses 38, 32 and 34. Each site retains its minimum of 200 MW and duration of four hours.
+Both current IEEE 39-bus workbooks leave the site and fleet maxima blank. The optimizer chooses installed MW at buses 38, 32 and 34. Each site retains its minimum of 200 MW and duration of four hours.
 
 $$
 P_s\ge 200,\qquad E_s=4P_s,\qquad \sum_s P_s\ge 600.
@@ -142,13 +153,13 @@ $$
 
 Storage investment costs 140,297.03 USD/MW-year. Each battery starts at 400 MWh and must reach at least 20% of installed energy by the end of hour one. The last hour has a free terminal condition. Stored energy, network limits and operating costs influence sizing.
 
-For the annual primary-response LP, the lower-bound calculation uses a necessary condition for any cheaper plan. Given a candidate cost $C$, minimum capital cost $C_{\min}$ and positive annual site cost $k_s$, such a plan must satisfy
+For solar and battery sites in the annual primary-response LP, the lower-bound calculation uses a necessary condition for any cheaper plan. Given a candidate cost $C$, minimum capital cost $C_{\min}$ and positive annual site cost $k_a$ at site $a$, such a plan must satisfy
 
 $$
-P_s\le P_s^0+\Delta P_s^{\min}+(C-C_{\min})/k_s.
+X_a\le X_a^0+\Delta X_a^{\min}+(C-C_{\min})/k_a.
 $$
 
-This bound applies only when computing the cost certificate. The capacity decision has no imposed upper limit. Historical results retain a separate [capped workbook](cases/ieee39/input_data/CapExp_IEEE39_Capped.xlsx).
+This bound applies only when computing the cost certificate. It also bounds solar dispatch and reserve through availability, and storage energy through duration. Open sites with zero capital cost use the direct solver. The capacity decision has no imposed upper limit. Historical results retain a separate [capped workbook](cases/ieee39/input_data/CapExp_IEEE39_Capped.xlsx).
 
 ## 4. Hourly primary reserve and frequency constraints
 

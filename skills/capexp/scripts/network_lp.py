@@ -60,7 +60,7 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4,primary=False,direct=F
         return np.column_stack([profiles[r[key]].values if r[key] else np.ones(T) for r in rows])
     demand=series(buses,'load_profile')*col(buses,'load_mw')*scenario['load_factor']
     load=demand.sum(axis=1)
-    cf=series(gens,'availability')
+    cf=series(gens,'availability').astype(float,copy=False)
     w=study['annual_hours']/T
     old=col(records,'existing_mw')
     lower=old+np.array([r.get('min_new_mw',0) for r in records])
@@ -82,10 +82,12 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4,primary=False,direct=F
     susceptance=study['base_mva']/col(lines,'x_pu')
     groups={k:np.array([r['renewable']=='yes' if k=='renewable' else r['technology']==k for r in gens])
             for k in ('renewable','solar','wind')}
-    diff=load-cf@upper[:G]-upper[G:G+S].sum()
+    # An open PV site can supply no generation in a zero-resource hour.
+    maximum=np.multiply(cf,upper[:G],out=np.zeros_like(cf),where=cf>0).sum(axis=1)
+    diff=load-maximum-upper[G:G+S].sum()
     if diff.max()>1e-6:
         raise ValueError(f'Hour {1+diff.argmax()} is short by at least {diff.max():,.3f} MW at maximum build, even before network or SOC limits.')
-    if restore.all() and load.sum()>(cf@upper[:G]).sum()+1e-6:
+    if restore.all() and load.sum()>maximum.sum()+1e-6:
         raise ValueError('Maximum available generation cannot supply the total load with cyclic storage.')
     if (scenario['storage_min_mw'] or 0)>upper[G:G+S].sum()+1e-7:
         raise ValueError('Storage floor exceeds total available battery power.')
@@ -165,8 +167,8 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4,primary=False,direct=F
     bound=None
     status='optimal'
     if (primary and not direct and T>336 and G>=2 and S and L and 2*(G+S)+S<=40
-            and np.all(eta_in==1) and np.all(eta_out==1) and scenario['basis']=='capacity'
-            and np.all(np.isfinite(upper[b]) | (capital[b]>0))):
+            and np.all(eta_in==1) and np.all(eta_out==1) and (scenario['basis']=='capacity' or scenario['relation']=='exact')
+            and np.all(np.isfinite(upper[:G+S]) | (capital[:G+S]>0))):
         res,cert=primary_banded(cost,lo,hi,A,a,U,d,eliminated,k,p,ch,dis,energy,flow,theta,q,
                                u,v,gb,sb,susceptance,demand,initial,initial_mwh,duration,cf,old@capital,gap,timeout)
         engine=cert['engine']
@@ -332,5 +334,6 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4,primary=False,direct=F
                 lower_bound_usd_year=bound,relative_cost_gap=rel,requested_gap=gap)
     if cert: solver['certificate']=cert
     summary.update(solver_status=status,relative_cost_gap=rel,storage_max_mw=scenario['storage_max_mw'],
-                   storage_sites_without_max=sum(r['max_new_mw'] is None for r in stores))
+                   storage_sites_without_max=sum(r['max_new_mw'] is None for r in stores),
+                   solar_sites_without_max=sum(r['technology']=='solar' and r['max_new_mw'] is None for r in gens))
     return summary,frames,checks,solver,oper

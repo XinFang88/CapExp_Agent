@@ -89,6 +89,12 @@ class DesktopTest(unittest.TestCase):
         updated.write_bytes(b'more edits')
         install.copy_grids(self.app, self.study/'Inputs')
         self.assertEqual(updated.read_bytes(), b'more edits')
+        solar = path.parent / 'IEEE39_SolarE50_Open.xlsx'
+        original = solar.read_bytes()
+        solar.write_bytes(b'custom limits')
+        install.copy_grids(self.app, self.study/'Inputs')
+        self.assertEqual(solar.read_bytes(), b'custom limits')
+        self.assertEqual((path.parent/f'IEEE39_SolarE50_Open_{install.VERSION}.xlsx').read_bytes(), original)
 
     def test_update(self):
         old = self.app.parent / '0.2.0'
@@ -127,6 +133,14 @@ class DesktopTest(unittest.TestCase):
                 self.assertEqual(check['rows']['Buses'],39)
                 self.assertEqual(check['rows']['Profiles'],8760)
                 self.assertEqual(check['scenarios'],['PV50','PV40','PV30'])
+                solar = 'IEEE39_SolarE50_Open.xlsx'
+                self.assertIn({'file':solar, 'andes_file_present':False}, grids['systems'])
+                goal = await call(s, 'capexp_validate', system=solar, primary_response=True, andes='off')
+                self.assertEqual(goal['scenarios'],['SolarE50'])
+                self.assertEqual(goal['uncapped_solar_buses'],['30','32','34','37'])
+                self.assertEqual(goal['targets'][0]['solar'],.5)
+                self.assertEqual(goal['targets'][0]['basis'],'energy')
+                self.assertTrue(goal['primary_response'])
                 study = await call(s, 'capexp_run',system='CapExp_System_Template.xlsx',
                     andes='off',scenarios=[dict(name='Request',renewable=.68,wind=.15,solar=.20,
                     storage_min_mw=15,load_factor=1,basis='energy',relation='at_least')])

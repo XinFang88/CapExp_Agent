@@ -1,6 +1,6 @@
 # IEEE 39-bus case study
 
-[Editable Excel inputs](input_data/) · [Annual planning](#annual-planning) · [Virtual inertia and droop](#virtual-inertia-and-droop) · [Frequency comparison](#frequency-comparison) · [Run the study](#run-the-study) · [Data files](#data-files)
+[SolarE50](#solare50) · [Editable Excel inputs](input_data/) · [Annual planning](#annual-planning) · [Virtual inertia and droop](#virtual-inertia-and-droop) · [Frequency comparison](#frequency-comparison) · [Run the study](#run-the-study) · [Data files](#data-files)
 
 **What was reproduced.** Three new 8,760-hour optimizations recover the 36 installed capacities plotted in Figure 2 of [Basnet and Fang, IEEE PES T&D 2026](https://doi.org/10.1109/TD48022.2026.11562562) to within 0.02 MW of the vector readings. The gross annual costs agree with the printed totals at 30% and 40% PV. At 50%, the cost agrees with the component sum.
 
@@ -12,6 +12,41 @@
 
 Download [CapExp_IEEE39_Template.xlsx](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx) to edit the network, generation, batteries, 8,760 hourly profiles, solar targets and frequency screen together. The [input folder](input_data/) includes the benchmark source tables, conventions and validation commands. The Excel workflow generates topology figures for every solved scenario. The research workflow below uses the original benchmark files and separate ANDES decks.
 
+## SolarE50
+
+[Editable workbook](input_data/IEEE39_SolarE50_Open.xlsx) · [Study and topology](results/SolarE50/IEEE39_SolarE50_Open_Study.pdf) · [Annual comparison](results/SolarE50/annual_comparison.csv) · [Capacity by bus](results/SolarE50/capacity_by_bus.csv) · [Monthly energy](results/SolarE50/monthly_energy.csv)
+
+SolarE50 requires exactly 50% of annual load from solar dispatch after curtailment. Charging from PV counts once. Discharge adds no solar credit. The solver selects solar additions at buses 30, 32, 34 and 37 without a site maximum and co-optimizes four-hour batteries, line ratings, generation and hourly upward reserve. The reference comparison keeps both energy targets at 50% and changes only the four solar maxima. The separate PV50 scenario targets generator nameplate share.
+
+| Annual outcome | 2,500 MW per PV site | Uncapped PV |
+|---|---:|---:|
+| Dispatched solar / load | 50.00% | 50.00% |
+| Solar MW | 10,000.00 | 12,275.16 |
+| Synchronous MW | 5,480.17 | 4,566.46 |
+| Battery MW | 4,820.22 | 3,678.09 |
+| Battery MWh | 19,280.89 | 14,712.34 |
+| Solar curtailment | 18.24% | 33.39% |
+| Annual cost, million USD | 4,106.53 | 3,865.66 |
+
+At buses 30, 32, 34 and 37 the selected solar capacities are 2,348.39, 2,894.75, 4,786.72 and 2,245.31 MW. Annualized investment falls by $270.90 million while operating cost rises by $30.03 million. The [solver record](results/SolarE50/result.json) reports a relative cost gap of 0.000098%. The benchmark profiles retain their original row order. Verify timestamp alignment before interpreting evening solar output as local time.
+
+![Uncapped SolarE50 generation and battery MW by bus](results/SolarE50/topology.png)
+
+### Reproduce the annual energy plan
+
+Run from the repository root with the project dependencies. The final command also requires a C compiler named `cc`.
+
+```sh
+python CapExp.py grid cases/ieee39/input_data/IEEE39_SolarE50_Open.xlsx --primary-response --validate
+python CapExp.py grid cases/ieee39/input_data/IEEE39_SolarE50_Open.xlsx --primary-response --out runs/solare50
+python cases/ieee39/audit_solare50.py runs/solare50
+python cases/ieee39/audit_primary.py runs/solare50 SolarE50
+```
+
+The agent uses `python skills/capexp/scripts/plan.py --system skills/capexp/assets/IEEE39_SolarE50_Open.xlsx` with the same switches. Open `runs/solare50/CapExp_Topology.html` to explore the allocation. The [energy audit](results/SolarE50/energy_audit.json) checks hourly nodal balances, flows, solar headroom, battery accounting and the target. For the capped comparison set Generators!I8:I11 to 2500 in a copy and run the first two commands with that file and a fresh output folder. The energy audit expects the supplied uncapped inputs.
+
+All 17,576 synchronous trips above 0.001 MW passed the aggregate replay across 6,467 hours. Maximum absolute RoCoF was 0.4999999 Hz/s, minimum nadir 59.7456 Hz and minimum steady frequency 59.8000003 Hz. Of those trips, 243 used adaptive Radau integration for low surviving inertia. The remaining 17,333 used 20 ms RK4 steps. This leaves 2,293 hours without a reportable synchronous loss. These hours require separate inverter contingency and stability analysis. Device gain limits are unspecified. The scheduled maximum virtual inertia coefficient reaches 119.99 s and inverse droop reaches 299.98. The results depend on these capabilities and the aggregate model. The ANDES reconstructions below concern the original capacity cases.
+
 ## Expansion with hourly upward primary reserve
 
 Use [the hourly frequency formulation](../../skills/capexp/references/primary.md) to plan primary response alongside investment and energy dispatch. From the repository root run
@@ -22,7 +57,7 @@ python CapExp.py grid cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx --prim
 python cases/ieee39/audit_primary.py secured
 ```
 
-The optional last command uses a C compiler named cc to replay every active synchronous outage for 60 seconds at a 0.02 s step. It uses the original workbook limits and turbine model and writes replay.csv. The planning command already checks the continuous bounds, reserve envelopes and selected event.
+The optional last command uses a C compiler named cc to replay every active synchronous outage for 60 seconds, using a 0.02 s step or adaptive Radau integration when surviving inertia is low. It uses the original workbook limits and turbine model and writes replay.csv. The planning command already checks the continuous bounds, reserve envelopes and selected event.
 
 ### Optimized four-hour battery capacity
 

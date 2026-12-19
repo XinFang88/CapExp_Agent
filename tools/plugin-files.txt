@@ -3,6 +3,7 @@ LICENSE
 skills/capexp/SKILL.md
 skills/capexp/agents/openai.yaml
 skills/capexp/assets/CapExp_IEEE39_Template.xlsx
+skills/capexp/assets/IEEE39_SolarE50_Open.xlsx
 skills/capexp/assets/CapExp_System_Example.json
 skills/capexp/assets/CapExp_System_Template.andes.json
 skills/capexp/assets/CapExp_System_Template.xlsx

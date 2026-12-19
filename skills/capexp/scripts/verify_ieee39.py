@@ -68,6 +68,19 @@ class Workbook(unittest.TestCase):
             else:
                 self.assertEqual(self.grid[name], expected[name], name)
 
+    def test_solar_energy_workbook(self):
+        actual=validate(read_file(BOOK.with_name('IEEE39_SolarE50_Open.xlsx'))[0])
+        expected=deepcopy(self.grid)
+        target=expected['Scenarios'][0]
+        target.update(name='SolarE50',basis='energy',relation='exact',solar=.5)
+        expected['Scenarios']=[target]
+        for row in expected['Generators']:
+            if row['technology']=='solar':
+                self.assertEqual(row['max_new_mw'],2500)
+                row['max_new_mw']=None
+        for table in expected:
+            self.assertTrue(expected[table]==actual[table],table)
+
     def test_sample_costs(self):
         case = read_case()
         grid = dict(self.grid, Profiles=self.grid['Profiles'][:24])

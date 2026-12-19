@@ -1355,7 +1355,7 @@ def validate_grid(data):
             new_id(row,'unit_id',loc,units)
             bus(row,'bus_id',loc)
             for key in ('existing_mw','min_new_mw','annual_usd_mw'): number(row,key,loc)
-            if table=='Storage' and row.get('max_new_mw') is None:
+            if (table=='Storage' or str(row.get('technology','')).strip().lower()=='solar') and row.get('max_new_mw') is None:
                 row['max_new_mw']=None
             else:
                 number(row,'max_new_mw',loc)
@@ -1585,17 +1585,16 @@ def primary_banded(cost,lo,hi,A,a,U,d,eliminated,k,p,ch,dis,energy,flow,theta,q,
     C=tr.T@cost/1e3
     E=(A[eliminated:]@tr).toarray()
     f=(a[eliminated:]-A[eliminated:]@x0)/1e3
-    # This path is selected for nameplate targets only.
+    # An exact annual energy target remains a global equality after elimination.
     if len(f):
         norm=np.maximum(np.linalg.norm(E,axis=1),1.)
         E/=norm[:,None]
         f/=norm
         if np.linalg.matrix_rank(E)<len(f):
             raise ValueError('Remove redundant equality targets or select the direct LP solver.')
-    # No upper row for an unlimited battery. For certification alone, any
-    # plan cheaper than the current objective has finite battery MW because
-    # the investment price is positive and other costs are nonnegative.
-    avail=cf*hi[:ng]
+    # Zero resource hours have neither solar dispatch nor solar reserve,
+    # even when installed capacity is uncapped. Avoid the 0 * infinity case.
+    avail=np.multiply(cf,hi[:ng],out=np.zeros_like(cf),where=cf>0)
     power=hi[ng:ng+nb]
     store=np.broadcast_to(power,energy.shape)
     reserve=np.minimum(np.column_stack([avail,store]),hi[q])
@@ -1615,19 +1614,27 @@ def primary_banded(cost,lo,hi,A,a,U,d,eliminated,k,p,ch,dis,energy,flow,theta,q,
         G,h=G[rows],h[rows]
         C,E=C[keep],E[:,keep]
     box_upper=upper[keep]
-    if np.isinf(power).any():
-        idx=np.flatnonzero(np.isinf(power))
-        prices=cost[ng+idx]/1e3  # million USD per GW
+    # A cheaper plan has finite MW at every positively priced site. Use
+    # that fact only in the dual certificate. Do not cap investment in the LP.
+    idx=np.flatnonzero(np.isinf(hi[:ng+nb]))
+    if len(idx):
+        prices=cost[idx]/1e3  # million USD per GW
         committed=cost[:k]@lower[:k]/1e3
         def box_upper(objective):
             limits=upper.copy()
-            # The capacity and all its hourly variables share this valid bound.
-            bound=lower[ng+idx]+max(objective-committed,0.)/prices
-            limits[ng+idx]=bound
-            hours_view=limits[k:].reshape(hours,stride)
-            hours_view[:,ng-1+idx]=duration[idx]*bound
-            cols=stride-nb+idx
-            hours_view[:,cols]=np.minimum(hours_view[:,cols],bound)
+            limits[idx]=lower[idx]+max(objective-committed,0.)/prices
+            hv=limits[k:].reshape(hours,stride)
+            for j in idx:
+                # Dispatch of the balancing generator was eliminated.
+                # Battery state is MWh. All reserve variables are MW.
+                if j<ng:
+                    available=cf[:,j]*limits[j]
+                    if j<ng-1: hv[:,j]=available
+                else:
+                    available=limits[j]
+                    hv[:,j-1]=duration[j-ng]*available
+                reserve_col=ng-1+nb+j
+                hv[:,reserve_col]=np.minimum(hv[:,reserve_col],available)
             return limits[keep]
     box=(lower[keep],box_upper,offset/1e6,gap)
     y=np.zeros(width)
@@ -1908,7 +1915,7 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4,primary=False,direct=F
         return np.column_stack([profiles[r[key]].values if r[key] else np.ones(T) for r in rows])
     demand=series(buses,'load_profile')*col(buses,'load_mw')*scenario['load_factor']
     load=demand.sum(axis=1)
-    cf=series(gens,'availability')
+    cf=series(gens,'availability').astype(float,copy=False)
     w=study['annual_hours']/T
     old=col(records,'existing_mw')
     lower=old+np.array([r.get('min_new_mw',0) for r in records])
@@ -1930,10 +1937,12 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4,primary=False,direct=F
     susceptance=study['base_mva']/col(lines,'x_pu')
     groups={k:np.array([r['renewable']=='yes' if k=='renewable' else r['technology']==k for r in gens])
             for k in ('renewable','solar','wind')}
-    diff=load-cf@upper[:G]-upper[G:G+S].sum()
+    # An open PV site can supply no generation in a zero-resource hour.
+    maximum=np.multiply(cf,upper[:G],out=np.zeros_like(cf),where=cf>0).sum(axis=1)
+    diff=load-maximum-upper[G:G+S].sum()
     if diff.max()>1e-6:
         raise ValueError(f'Hour {1+diff.argmax()} is short by at least {diff.max():,.3f} MW at maximum build, even before network or SOC limits.')
-    if restore.all() and load.sum()>(cf@upper[:G]).sum()+1e-6:
+    if restore.all() and load.sum()>maximum.sum()+1e-6:
         raise ValueError('Maximum available generation cannot supply the total load with cyclic storage.')
     if (scenario['storage_min_mw'] or 0)>upper[G:G+S].sum()+1e-7:
         raise ValueError('Storage floor exceeds total available battery power.')
@@ -2013,8 +2022,8 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4,primary=False,direct=F
     bound=None
     status='optimal'
     if (primary and not direct and T>336 and G>=2 and S and L and 2*(G+S)+S<=40
-            and np.all(eta_in==1) and np.all(eta_out==1) and scenario['basis']=='capacity'
-            and np.all(np.isfinite(upper[b]) | (capital[b]>0))):
+            and np.all(eta_in==1) and np.all(eta_out==1) and (scenario['basis']=='capacity' or scenario['relation']=='exact')
+            and np.all(np.isfinite(upper[:G+S]) | (capital[:G+S]>0))):
         res,cert=primary_banded(cost,lo,hi,A,a,U,d,eliminated,k,p,ch,dis,energy,flow,theta,q,
                                u,v,gb,sb,susceptance,demand,initial,initial_mwh,duration,cf,old@capital,gap,timeout)
         engine=cert['engine']
@@ -2180,7 +2189,8 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4,primary=False,direct=F
                 lower_bound_usd_year=bound,relative_cost_gap=rel,requested_gap=gap)
     if cert: solver['certificate']=cert
     summary.update(solver_status=status,relative_cost_gap=rel,storage_max_mw=scenario['storage_max_mw'],
-                   storage_sites_without_max=sum(r['max_new_mw'] is None for r in stores))
+                   storage_sites_without_max=sum(r['max_new_mw'] is None for r in stores),
+                   solar_sites_without_max=sum(r['technology']=='solar' and r['max_new_mw'] is None for r in gens))
     return summary,frames,checks,solver,oper
 
 
@@ -3071,6 +3081,8 @@ def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,and
         d,digest=dynamics_config(data,andes_path)
     identity=dict(system=data['Study'][0],source_sha256=sha,
         rows={k:len(v) for k,v in data.items()},scenarios=[r['name'] for r in data['Scenarios']],
+        uncapped_solar_buses=sorted({r['bus_id'] for r in data['Generators']
+                                     if r['technology']=='solar' and r['max_new_mw'] is None}),
         overridden=list(patch) if override else [])
     if primary:
         missing=[u for u,v in caps.items() if not v['both_specified']]

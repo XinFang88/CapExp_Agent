@@ -40,14 +40,15 @@ def main():
     cli = {name: ROOT / name for name in ("CapExp.py", "README.md", "TOPOLOGY.md", "LICENSE", "requirements.txt", "pyproject.toml")}
     cases = {
         "threebus": ("CapExp_System_Example.json", "CapExp_System_Template.xlsx", "CapExp_System_Template.andes.json"),
-        "ieee39": ("CapExp_IEEE39_Template.xlsx", "case.json", "profiles.csv", "annual.json", "LICENSE.txt"),
+        "ieee39": ("CapExp_IEEE39_Template.xlsx", "IEEE39_SolarE50_Open.xlsx",
+                   "case.json", "profiles.csv", "annual.json", "LICENSE.txt"),
     }
     for case, names in cases.items():
         for name in names:
             src = SKILL / ("references" if name == "annual.json" else "assets") / name
             if (ROOT / "cases" / case / "input_data" / name).read_bytes() != src.read_bytes():
                 raise RuntimeError(f"Case and agent inputs differ for {case}/{name}")
-            if name.startswith("CapExp_"):
+            if name.startswith("CapExp_") or name == "IEEE39_SolarE50_Open.xlsx":
                 cli[name] = src
     cli["skills/capexp/references/primary.md"] = SKILL / "references" / "primary.md"
     cli["IEEE39-LICENSE.txt"] = SKILL / "assets" / "LICENSE.txt"

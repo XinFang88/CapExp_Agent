@@ -46,6 +46,8 @@ def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,and
         d,digest=dynamics_config(data,andes_path)
     identity=dict(system=data['Study'][0],source_sha256=sha,
         rows={k:len(v) for k,v in data.items()},scenarios=[r['name'] for r in data['Scenarios']],
+        uncapped_solar_buses=sorted({r['bus_id'] for r in data['Generators']
+                                     if r['technology']=='solar' and r['max_new_mw'] is None}),
         overridden=list(patch) if override else [])
     if primary:
         missing=[u for u,v in caps.items() if not v['both_specified']]

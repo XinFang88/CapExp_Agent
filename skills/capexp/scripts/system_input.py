@@ -164,7 +164,7 @@ def validate(data):
             new_id(row,'unit_id',loc,units)
             bus(row,'bus_id',loc)
             for key in ('existing_mw','min_new_mw','annual_usd_mw'): number(row,key,loc)
-            if table=='Storage' and row.get('max_new_mw') is None:
+            if (table=='Storage' or str(row.get('technology','')).strip().lower()=='solar') and row.get('max_new_mw') is None:
                 row['max_new_mw']=None
             else:
                 number(row,'max_new_mw',loc)

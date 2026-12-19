@@ -11,15 +11,31 @@ Every custom-system solve automatically generates topology figures for each scen
 | System | Excel template | Other inputs |
 | --- | --- | --- |
 | [IEEE 39-bus](cases/ieee39/) | [CapExp_IEEE39_Template.xlsx](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx) · 8,760 hours, PV50, PV40 and PV30 | [Network, hourly data and benchmark targets](cases/ieee39/input_data/) |
+| [IEEE 39-bus SolarE50](cases/ieee39/#solare50) | [IEEE39_SolarE50_Open.xlsx](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/cases/ieee39/input_data/IEEE39_SolarE50_Open.xlsx) · 50% annual solar energy, 8,760 hours | [Uncapped PV and battery results](cases/ieee39/results/SolarE50/) |
 | [Three-bus example](cases/threebus/) | [CapExp_System_Template.xlsx](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/cases/threebus/input_data/CapExp_System_Template.xlsx) · 24 hours, Reference, Clean68 and Growth | [JSON example and illustrative ANDES parameters](cases/threebus/input_data/) |
 
 **Battery sizing is open in the current IEEE template.** Blank `Storage.max_new_mw` and `Scenarios.storage_max_mw` leave site and fleet MW to the optimizer. The three 200 MW site minimums and four-hour duration remain. Set explicit limits to study constrained sites. Use the [capped reference workbook](cases/ieee39/input_data/CapExp_IEEE39_Capped.xlsx) to reproduce the original limits. The [updated hourly reserve study](cases/ieee39/#expansion-with-hourly-upward-primary-reserve) reports costs, battery MW at each bus and frequency checks for all three annual scenarios.
 
-Both workbooks use the same nine sheets and standard headers. Edit the yellow inputs starting at B8 and see START.HERE. The IEEE workbook adds optional battery starting energy, terminal conditions, scenario trip overrides and inverter gain limits. Desktop installs both examples in `~/CapExp/Inputs`. The [ChatGPT kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-ChatGPT-0.1.4.zip) and Python kit include both workbooks.
+All three workbooks use the same nine sheets and standard headers. Edit the yellow inputs starting at B8 and see START.HERE. The IEEE workbook adds optional battery starting energy, terminal conditions, scenario trip overrides and inverter gain limits. Desktop installs these workbooks in `~/CapExp/Inputs`. The [ChatGPT kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-ChatGPT-0.1.5.zip) and Python kit include all three workbooks.
 
 > Validate CapExp_IEEE39_Template.xlsx. Run PV50, PV40 and PV30 with my edits. Compare annual costs and show the capacity additions on each bus.
 
-## Install CapExp Desktop 0.2.5
+### SolarE50
+
+> Run the uncapped IEEE 39-bus SolarE50 case with hourly primary response. Show solar and battery MW by bus, curtailment, annual cost and the network topology.
+
+The [SolarE50 case study](cases/ieee39/#solare50) supplies exactly half of annual demand from dispatched solar. PV50 sets a 50% share of generator nameplate MW. Each solar site in SolarE50 retains its 100 MW minimum. Blank `Generators.max_new_mw` entries let the solver choose solar additions without a site ceiling. The annual run selected 12,275.16 MW of solar and 3,678.09 MW of four-hour storage. Removing the four 2,500 MW ceilings reduced annual cost by $240.87 million and raised curtailment from 18.24% to 33.39%.
+
+From a source checkout, run
+
+```sh
+python CapExp.py grid cases/ieee39/input_data/IEEE39_SolarE50_Open.xlsx --primary-response --validate
+python CapExp.py grid cases/ieee39/input_data/IEEE39_SolarE50_Open.xlsx --primary-response --out runs/solare50
+```
+
+In the standalone Python kit use `IEEE39_SolarE50_Open.xlsx` directly in the kit folder. On desktop select this workbook and set `primary_response=True` and `andes='off'`. The [annual report](cases/ieee39/results/SolarE50/IEEE39_SolarE50_Open_Study.pdf) includes frequency limits, inverter assumptions and the network diagram.
+
+## Install CapExp Desktop 0.2.6
 
 **[Download for macOS](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-macOS.zip)** · **[Download for Windows](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Windows.zip)** · [Checksums](downloads/SHA256SUMS.txt)
 
@@ -254,7 +270,7 @@ To remove the desktop integration, uninstall CapExp Desktop in the ChatGPT plugi
 
 ## Optional command-line workflow
 
-Skip this section if you use the desktop installers. The [standalone Python kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Python-0.1.4.zip) contains the numerical program, templates and requirements, including automatic topology figures. Extract it, open a terminal there and use an activated Python 3.12 environment.
+Skip this section if you use the desktop installers. The [standalone Python kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Python-0.1.5.zip) contains the numerical program, templates and requirements, including automatic topology figures. Extract it, open a terminal there and use an activated Python 3.12 environment.
 
 ```sh
 python -m pip install -r requirements.txt

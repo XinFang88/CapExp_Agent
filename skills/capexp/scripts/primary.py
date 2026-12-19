@@ -157,17 +157,16 @@ def primary_banded(cost,lo,hi,A,a,U,d,eliminated,k,p,ch,dis,energy,flow,theta,q,
     C=tr.T@cost/1e3
     E=(A[eliminated:]@tr).toarray()
     f=(a[eliminated:]-A[eliminated:]@x0)/1e3
-    # This path is selected for nameplate targets only.
+    # An exact annual energy target remains a global equality after elimination.
     if len(f):
         norm=np.maximum(np.linalg.norm(E,axis=1),1.)
         E/=norm[:,None]
         f/=norm
         if np.linalg.matrix_rank(E)<len(f):
             raise ValueError('Remove redundant equality targets or select the direct LP solver.')
-    # No upper row for an unlimited battery. For certification alone, any
-    # plan cheaper than the current objective has finite battery MW because
-    # the investment price is positive and other costs are nonnegative.
-    avail=cf*hi[:ng]
+    # Zero resource hours have neither solar dispatch nor solar reserve,
+    # even when installed capacity is uncapped. Avoid the 0 * infinity case.
+    avail=np.multiply(cf,hi[:ng],out=np.zeros_like(cf),where=cf>0)
     power=hi[ng:ng+nb]
     store=np.broadcast_to(power,energy.shape)
     reserve=np.minimum(np.column_stack([avail,store]),hi[q])
@@ -187,19 +186,27 @@ def primary_banded(cost,lo,hi,A,a,U,d,eliminated,k,p,ch,dis,energy,flow,theta,q,
         G,h=G[rows],h[rows]
         C,E=C[keep],E[:,keep]
     box_upper=upper[keep]
-    if np.isinf(power).any():
-        idx=np.flatnonzero(np.isinf(power))
-        prices=cost[ng+idx]/1e3  # million USD per GW
+    # A cheaper plan has finite MW at every positively priced site. Use
+    # that fact only in the dual certificate. Do not cap investment in the LP.
+    idx=np.flatnonzero(np.isinf(hi[:ng+nb]))
+    if len(idx):
+        prices=cost[idx]/1e3  # million USD per GW
         committed=cost[:k]@lower[:k]/1e3
         def box_upper(objective):
             limits=upper.copy()
-            # The capacity and all its hourly variables share this valid bound.
-            bound=lower[ng+idx]+max(objective-committed,0.)/prices
-            limits[ng+idx]=bound
-            hours_view=limits[k:].reshape(hours,stride)
-            hours_view[:,ng-1+idx]=duration[idx]*bound
-            cols=stride-nb+idx
-            hours_view[:,cols]=np.minimum(hours_view[:,cols],bound)
+            limits[idx]=lower[idx]+max(objective-committed,0.)/prices
+            hv=limits[k:].reshape(hours,stride)
+            for j in idx:
+                # Dispatch of the balancing generator was eliminated.
+                # Battery state is MWh. All reserve variables are MW.
+                if j<ng:
+                    available=cf[:,j]*limits[j]
+                    if j<ng-1: hv[:,j]=available
+                else:
+                    available=limits[j]
+                    hv[:,j-1]=duration[j-ng]*available
+                reserve_col=ng-1+nb+j
+                hv[:,reserve_col]=np.minimum(hv[:,reserve_col],available)
             return limits[keep]
     box=(lower[keep],box_upper,offset/1e6,gap)
     y=np.zeros(width)

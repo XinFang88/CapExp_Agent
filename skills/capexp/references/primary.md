@@ -61,9 +61,13 @@ $$
 
 While the trajectory stays in the rectangle, $|\dot u|\le HB/T$. Thus $|v|$ cannot exceed the larger of its initial value and $HB/(TK)$, both at most $R$. Continuity extends the bound through switches. If no SG survives with positive dispatch, $A=H=0$ and $Q\ge L$ gives a first-order virtual response. At equilibrium the steady constraint keeps the inverter term within its cap. The nadir bound is sufficient and can increase cost relative to a less conservative nonlinear policy.
 
+## Annual energy targets
+
+In SolarE50 the reduced solver retains the exact annual solar energy balance as a global equality. A blank solar site maximum removes the upper bound on investment. The hourly condition $p_i+q_i\le a_iP_i$ still applies. Zero availability forces zero dispatch and reserve. Positive investment prices allow the cost check to bound each open site's capacity, available MW and reserve. Cases with zero-priced open sites or minimum energy shares use the direct solver.
+
 ## Outputs and scope
 
-Read comparison.csv and each result.json for solver status, gap and limits. For long lossless nameplate cases the reduced solver eliminates DC flows, angles, balance and storage recursion, then checks the lifted solution against the original equations. Its lower bound minimizes the Lagrangian over variable bounds, including residual stationarity errors. When batteries have no ceiling, a positive annual price bounds the MW of any solution cheaper than the candidate. This objective-based bound is used only to verify cost and never added to the optimization. Report feasible_bounded with its gap. No failed run is certified.
+Read comparison.csv and each result.json for solver status, gap and limits. For eligible long lossless cases with capacity targets or exact energy shares the reduced solver eliminates DC flows, angles, balance and storage recursion, then checks the lifted solution against the original equations. Its lower bound minimizes the Lagrangian over variable bounds, including residual stationarity errors. For each solar or battery site without a ceiling, a positive annual price bounds the MW of any solution cheaper than the candidate. This objective-based bound is used only to verify cost and never added to the optimization. Report feasible_bounded with its gap. No failed run is certified.
 
 * reserve.csv and hourly.csv report each unit's upward MW and system totals. Surviving reserve depends on the trip.
 * virtual_m_s.csv, virtual_inverse_droop.csv and governor_inverse_droop.csv give hourly machine settings.

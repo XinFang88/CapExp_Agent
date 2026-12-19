@@ -41,6 +41,31 @@ class Checks(unittest.TestCase):
         self.assertEqual(f['loads'].columns.tolist(),['77'])
         self.assertLess(max(checks.values()),1e-5)
 
+    def test_optional_solar_ceiling(self):
+        grid=single(2)
+        grid['Buses'][0]['load_mw']=3000
+        grid['Generators'][0].update(existing_mw=3000,max_new_mw=0)
+        grid['Generators'].append(dict(grid['Generators'][0],unit_id='pv',technology='solar',
+            kind='ibr',renewable='yes',availability='sun',existing_mw=0,max_new_mw=None,variable_usd_mwh=0))
+        grid['Profiles'][0]['sun']=0
+        grid['Profiles'][1]['sun']=1
+        grid['Scenarios'][0].update(basis='energy',relation='exact',solar=.5)
+        with np.errstate(invalid='raise'):
+            result,frames,*_=solve(grid)
+        self.assertAlmostEqual(result['solar_mw'],3000)
+        self.assertEqual(result['solar_sites_without_max'],1)
+        self.assertEqual(frames['dispatch'].loc[1,'pv'],0)
+        grid['Generators'][1]['max_new_mw']=2500
+        grid['Scenarios'][0]['solar']=.4
+        self.assertAlmostEqual(solve(grid)[0]['solar_mw'],2400)
+        grid['Scenarios'][0].update(solar=0,relation='at_least')
+        self.assertAlmostEqual(solve(grid)[0]['solar_mw'],2500)
+        grid['Generators'][1]['max_new_mw']=0
+        self.assertEqual(solve(grid)[0]['solar_mw'],0)
+        grid['Generators'][0]['max_new_mw']=None
+        with self.assertRaisesRegex(ValueError,'max_new_mw'):
+            validate(grid)
+
     def test_line(self):
         obj=single(2)
         obj['Buses'].append(dict(bus_id=200,load_mw=0))
