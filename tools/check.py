@@ -11,7 +11,7 @@ SKILL = ROOT / "skills" / "capexp"
 
 def main():
     with tempfile.TemporaryDirectory() as cwd:
-        for script in ("verify", "verify_reserve", "verify_system", "verify_ieee39", "verify_dynamics", "verify_topology"):
+        for script in ("verify", "verify_reserve", "verify_system", "verify_primary", "verify_ieee39", "verify_dynamics", "verify_topology"):
             print("Running", script, flush=True)
             subprocess.run([sys.executable, str(SKILL / "scripts" / (script + ".py"))],
                            cwd=cwd, check=True)

@@ -12,6 +12,28 @@
 
 Download [CapExp_IEEE39_Template.xlsx](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx) to edit the network, generation, batteries, 8,760 hourly profiles, solar targets and frequency screen together. The [input folder](input_data/) includes the benchmark source tables, conventions and validation commands. The Excel workflow generates topology figures for every solved scenario. The research workflow below uses the original benchmark files and separate ANDES decks.
 
+## Expansion with hourly upward primary reserve
+
+Use [the hourly frequency formulation](../../skills/capexp/references/primary.md) to plan primary response alongside investment and energy dispatch. From the repository root run
+
+```bash
+python CapExp.py grid cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx --primary-response --validate
+python CapExp.py grid cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx --primary-response --out secured
+python cases/ieee39/audit_primary.py secured
+```
+
+The optional last command uses a C compiler named cc to replay every active synchronous outage for 60 seconds at a 0.02 s step. It uses the original workbook limits and turbine model and writes replay.csv. The planning command already checks the continuous bounds, reserve envelopes and selected event.
+
+| PV | Baseline $M/yr | With reserve $M/yr | Change | Events | Min replay Hz | Min steady Hz |
+|---|---:|---:|---:|---:|---:|---:|
+| 30% | 2,863.07 | 2,970.23 | +3.74% | 29,882 | 59.6445 | 59.8000 |
+| 40% | 2,877.98 | 2,976.89 | +3.44% | 28,797 | 59.6516 | 59.8000 |
+| 50% | 2,920.42 | 3,003.59 | +2.85% | 27,307 | 59.7057 | 59.8000 |
+
+[Annual comparison and worst events](results/primary_response.csv) use the same workbook and gross cost basis in both plans. All three reserve plans reach the battery ceiling of 2,600 MW and 10,400 MWh. The largest cost gap to the lower bound is $5,326 per year. Maximum aggregate absolute RoCoF reaches 0.5000 Hz/s in all three cases. At 50% PV there are 91 hours without a dispatched synchronous unit above 0.001 MW. No synchronous loss is replayed in those hours. The selected peak trip falls from 1,200 to 1,199 MW in PV50 after redispatch.
+
+All 85,986 events pass the aggregate limits under scheduled controls. The maximum machine settings approach M = 120 s and inverse droop = 300. The workbook leaves these limits blank. Supply equipment limits before interpreting the settings as feasible. Reserve has no explicit bid cost, so allocations, tiny dispatches and event counts may vary between equivalent solutions. This test excludes inverter outages and local network dynamics. The ANDES results below use the original economic plans.
+
 ## Annual planning
 
 The scenarios in [notebook.json](notebook.json) impose an exact share of installed generator MW, excluding storage. Solar energy share uses demand as the denominator. The [planning model](../../MODEL.md) minimizes annualized capital costs and variable operating costs with hourly dispatch, DC transfers and four-hour batteries. It uses CapExp's structured LP solver with a separate HiGHS dual check. Peak demand is 5,856.4 MW at model time July 17, 2030, 17:00 in each run.

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "capexp-agent"
-version = "0.1.2"
+version = "0.1.3"
 description = "Generation capacity expansion planning and ANDES frequency simulations"
 readme = "README.md"
 requires-python = ">=3.11"

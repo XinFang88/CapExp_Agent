@@ -161,7 +161,9 @@ At 50% PV capacity, total PV MW equals total synchronous MW. The [8,760-hour ben
 
 The [frequency model](FREQUENCY.md) continues from the optimized capacities and hourly dispatch. It explains the paper's Eqs. (3)–(6), derives the [per-inverter settings](FREQUENCY.md#4-virtual-inertia-and-droop-allocation) and defines the [bus and device checks in ANDES](FREQUENCY.md#5-andes-time-domain-validation).
 
-The economic model does not impose RoCoF, nadir or quasi-steady-state limits during expansion. A separate, optional benchmark constraint can require 60 seconds of battery reserve at peak load. That reserve condition alone cannot certify frequency performance.
+The optional [hourly primary-response extension](skills/capexp/references/primary.md) includes dispatch-dependent single SG losses, upward MW, inertia, droop, turbine dynamics and conservative aggregate RoCoF, nadir and steady limits in the capacity and dispatch decisions. Use `grid --primary-response` with Excel or JSON. The linked formulation gives the reserve inequalities, continuous-time bounds and solver checks.
+
+The default economic model does not impose RoCoF, nadir or quasi-steady-state limits during expansion. A separate, optional benchmark constraint can require 60 seconds of battery reserve at peak load. That reserve condition alone cannot certify frequency performance.
 
 After planning, CapExp selects a contingency and estimates inertia and droop requirements. The built-in benchmark uses an aggregate frequency screen. A custom grid with matching parameters can run [ANDES](skills/capexp/references/andes.md) for AC initialization, a generator trip and time-domain checks. If no online synchronous unit survives under the current sizing method, the validation is inconclusive. A failed or incomplete dynamic check does not automatically change the investments.
 

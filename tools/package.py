@@ -49,6 +49,7 @@ def main():
                 raise RuntimeError(f"Case and agent inputs differ for {case}/{name}")
             if name.startswith("CapExp_"):
                 cli[name] = src
+    cli["skills/capexp/references/primary.md"] = SKILL / "references" / "primary.md"
     cli["IEEE39-LICENSE.txt"] = SKILL / "assets" / "LICENSE.txt"
     cli["docs/CapExp_Topology_Example.png"] = ROOT / "docs/CapExp_Topology_Example.png"
     pack("ChatGPT", plugin)

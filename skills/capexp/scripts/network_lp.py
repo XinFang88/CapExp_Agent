@@ -4,6 +4,7 @@ import time
 import numpy as np
 import pandas as pd
 from scipy import sparse as sp
+from primary import add_primary, primary_banded
 from scipy.optimize import linprog, milp, Bounds, LinearConstraint
 
 class Constraints:
@@ -39,7 +40,7 @@ class Constraints:
         A.eliminate_zeros()
         return A,np.concatenate(self.bounds)
 
-def optimize_system(system,scenario,timeout=1800,gap=1e-4):
+def optimize_system(system,scenario,timeout=1800,gap=1e-4,primary=False,direct=False):
     start=time.monotonic()
     study=system['Study'][0]
     buses,lines,gens,stores=[system[k] for k in ('Buses','Lines','Generators','Storage')]
@@ -89,10 +90,10 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4):
     # Installed capacity variables come first. Bus 0 is only an angle reference.
     k=G+S+L
     g,b,l=np.split(np.arange(k),[G,G+S])
-    stride=G+3*S+L+B
+    stride=G+3*S+L+B+(G+S if primary else 0)
     size=k+T*stride
     h=np.arange(k,size).reshape(T,stride)
-    p,ch,dis,energy,flow,theta=np.split(h,np.cumsum([G,S,S,S,L]),axis=1)
+    p,ch,dis,energy,flow,theta,q=np.split(h,np.cumsum([G,S,S,S,L,B]),axis=1)
     lo=np.zeros(size)
     hi=np.full(size,np.inf)
     lo[:k],hi[:k]=lower,upper
@@ -116,6 +117,7 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4):
         eq.rows.append(idx[:,loc].ravel())
         eq.cols.append(x.ravel())
         eq.values.append(np.full(x.size,sign))
+    eliminated=eq.n+T*S
     if S:
         ub.add(0,(ch,1),(dis,1),(b,-1))
         ub.add(0,(energy,1),(b,-duration))
@@ -149,15 +151,26 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4):
             rows.total(0,(g,share-mask.astype(float)))
         else:
             rows.total(-share*load.sum(),(p[:,mask],-1.))
+    if primary:
+        add_primary(system,ub,p,ch,dis,energy,q,g,b,cf,floor,initial,initial_mwh,fixed_start,eta_out,upper,hi)
     A,a=eq.finish(size)
     U,d=ub.finish(size)
     del eq,ub
     # A continuous relaxation is exact when storage modes are already exclusive.
-    res=linprog(cost/1000,U,d,A,a,np.c_[lo,hi],method='highs-ipm' if size>=20000 else 'highs',
-                options={'time_limit':float(timeout)})
-    engine='HiGHS LP'
-    status='optimal'
+    cert=None
     bound=None
+    status='optimal'
+    if (primary and not direct and T>336 and G>=2 and S and L and 2*(G+S)+S<=40
+            and np.all(eta_in==1) and np.all(eta_out==1) and scenario['basis']=='capacity'):
+        res,cert=primary_banded(cost,lo,hi,A,a,U,d,eliminated,k,p,ch,dis,energy,flow,theta,q,
+                               u,v,gb,sb,susceptance,demand,initial,initial_mwh,duration,cf,old@capital,gap,timeout)
+        engine=cert['engine']
+        status=cert['status']
+        bound=cert['dual_estimate_usd']-old@capital
+    else:
+        res=linprog(cost/1000,U,d,A,a,np.c_[lo,hi],method='highs-ipm' if size>=20000 else 'highs',
+                    options={'time_limit':float(timeout)})
+        engine='HiGHS LP'
     # At unit efficiency, cancelling equal charge/discharge leaves the nodal
     # injection, energy, objective and all capacity bounds unchanged.
     lossless=(eta_in==1)&(eta_out==1)
@@ -271,11 +284,15 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4):
     headroom=np.column_stack((ava,np.minimum(cap[b],np.maximum(0.,prev-floor*cap[b])*eta_out*60)))
     oper=SimpleNamespace(units=df,hourly=agg,load=load,generation=generation,upward_ceiling=headroom,
                          settings=SimpleNamespace(hours=T,start=1))
+    if primary:
+        oper.procured=x[q]
+        frames['reserve']=pd.DataFrame(x[q],index=time_index,columns=unit_ids)
     if bound is None: bound=total
     rel=max(0.,total-bound)/max(1e-12,abs(total))
     if total+max(.05,abs(total)*1e-8)<bound or (total-bound)>gap*abs(total)+.05:
         raise RuntimeError('The solver did not certify the requested cost gap.')
     solver=dict(engine=engine,status=status,seconds=time.monotonic()-start,
                 lower_bound_usd_year=bound,relative_cost_gap=rel,requested_gap=gap)
+    if cert: solver['certificate']=cert
     summary.update(solver_status=status,relative_cost_gap=rel)
     return summary,frames,checks,solver,oper

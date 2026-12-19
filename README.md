@@ -13,11 +13,11 @@ Every custom-system solve automatically generates topology figures for each scen
 | [IEEE 39-bus](cases/ieee39/) | [CapExp_IEEE39_Template.xlsx](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx) · 8,760 hours, PV50, PV40 and PV30 | [Network, hourly data and benchmark targets](cases/ieee39/input_data/) |
 | [Three-bus example](cases/threebus/) | [CapExp_System_Template.xlsx](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/cases/threebus/input_data/CapExp_System_Template.xlsx) · 24 hours, Reference, Clean68 and Growth | [JSON example and illustrative ANDES parameters](cases/threebus/input_data/) |
 
-Both workbooks use the same nine sheets and standard headers. Edit the yellow inputs starting at B8 and see START.HERE. The IEEE workbook adds optional battery starting energy, terminal conditions and scenario trip overrides. Desktop installs both examples in `~/CapExp/Inputs`. The [ChatGPT kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-ChatGPT-0.1.2.zip) and Python kit include both workbooks.
+Both workbooks use the same nine sheets and standard headers. Edit the yellow inputs starting at B8 and see START.HERE. The IEEE workbook adds optional battery starting energy, terminal conditions and scenario trip overrides. Desktop installs both examples in `~/CapExp/Inputs`. The [ChatGPT kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-ChatGPT-0.1.3.zip) and Python kit include both workbooks.
 
 > Validate CapExp_IEEE39_Template.xlsx. Run PV50, PV40 and PV30 with my edits. Compare annual costs and show the capacity additions on each bus.
 
-## Install CapExp Desktop 0.2.3
+## Install CapExp Desktop 0.2.4
 
 **[Download for macOS](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-macOS.zip)** · **[Download for Windows](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Windows.zip)** · [Checksums](downloads/SHA256SUMS.txt)
 
@@ -44,7 +44,16 @@ ChatGPT or Claude translates your planning objectives into scenario inputs. CapE
 
 [Open the full-size workflow figure](docs/CapExp_Workflow.webp) · [Prepare your grid](#use-your-own-system) · [Configure ANDES](skills/capexp/references/andes.md)
 
-**Frequency validation follows planning.** CapExp checks the rate of change of frequency (RoCoF), frequency nadir, quasi-steady-state frequency and device limits. A failed check leaves the investment plan unchanged. The built-in IEEE 39-bus command offers an [aggregate frequency model](skills/capexp/references/study.md#frequency-screen). The [IEEE 39-bus case study](cases/ieee39/) adds a separate ANDES simulation using the full network workbook.
+**For hourly primary reserve**, use [frequency-constrained expansion](skills/capexp/references/primary.md). CapExp schedules synchronous and inverter-based upward reserve with capacity and dispatch. It enforces sufficient aggregate RoCoF, nadir and steady frequency limits for the loss of each dispatched synchronous generator in every hour. Virtual inertia and droop share inverter headroom. Storage must sustain response for 60 seconds.
+
+```bash
+python CapExp.py grid cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx --primary-response --validate
+python CapExp.py grid cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx --primary-response --out annual_primary
+```
+
+In the Python download, use the workbook filename directly. Desktop users can request hourly primary response with `primary_response=True`. The Frequency sheet sets the limits. In this mode entered IBR gains are ceilings. Blank gains request design values that require equipment review. Inspect `reserve.csv`, `outages.csv`, the hourly gain files and `frequency.csv`. This mode skips automatic ANDES. Check the resulting operating point with matching dynamic controls separately.
+
+**By default, frequency validation follows planning.** CapExp checks the rate of change of frequency (RoCoF), frequency nadir, quasi-steady-state frequency and device limits. A failed check leaves the investment plan unchanged. The built-in IEEE 39-bus command offers an [aggregate frequency model](skills/capexp/references/study.md#frequency-screen). The [IEEE 39-bus case study](cases/ieee39/) adds a separate ANDES simulation using the full network workbook.
 
 ## Mathematical model
 
@@ -239,7 +248,7 @@ To remove the desktop integration, uninstall CapExp Desktop in the ChatGPT plugi
 
 ## Optional command-line workflow
 
-Skip this section if you use the desktop installers. The [standalone Python kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Python-0.1.2.zip) contains the numerical program, templates and requirements, including automatic topology figures. Extract it, open a terminal there and use an activated Python 3.12 environment.
+Skip this section if you use the desktop installers. The [standalone Python kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Python-0.1.3.zip) contains the numerical program, templates and requirements, including automatic topology figures. Extract it, open a terminal there and use an activated Python 3.12 environment.
 
 ```sh
 python -m pip install -r requirements.txt

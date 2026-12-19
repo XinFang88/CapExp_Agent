@@ -2,6 +2,10 @@
 
 The [user guide](../README.md) links to the two launchers. The macOS archive contains a Bash executable with its executable bit set. The Windows archive contains one batch file that uses built-in Windows PowerShell. Both fetch the versioned desktop payload and the appropriate uv release from GitHub. These are online installers.
 
+## Frequency-constrained planning
+
+Pass `primary_response=True` to both `capexp_validate` and `capexp_run`. Use a workbook or JSON grid with a Frequency row. Check the `primary` summary in `capexp_results` and use `capexp_table` for hourly settings, contingency results and the event trace. The [formulation and assumptions](../skills/capexp/references/primary.md) describe the aggregate bounds and interpretation of inverter gains. ANDES validation requires a separate study.
+
 ## Startup sequence
 
 1. The launcher verifies both archives with SHA-256 before running them. Version and download digests for [uv 0.10.12](https://github.com/astral-sh/uv/releases/tag/0.10.12) are in [uv.json](uv.json).
@@ -24,4 +28,4 @@ Build with Python 3.12 using `python desktop/build.py` from the project root. Th
 
 For development tests, install the requirements in the desktop payload, then run `python desktop/check.py`. It checks the launchers, config merge and backup behavior, workbook validation, custom targets, rejected paths, the two client command formats, and the full QuickCheck simulation. Use `python tools/check.py` for the core model tests.
 
-The standalone Python and ChatGPT kits are version 0.1.2 and include automatic topology figures. Desktop 0.2.3 also returns the topology viewer, PDF and scenario figure paths. Older downloads remain historical artifacts. Please cite the [published paper](../CITATION.cff).
+The standalone Python and ChatGPT kits are version 0.1.3 and include automatic topology figures. Desktop 0.2.4 also returns the topology viewer, PDF and scenario figure paths. Older downloads remain historical artifacts. Please cite the [published paper](../CITATION.cff).

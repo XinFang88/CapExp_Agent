@@ -106,12 +106,15 @@ def capexp_systems() -> dict:
 
 
 @TOOLS.tool(annotations=READ)
-def capexp_validate(system: str, andes: Literal['auto', 'required', 'off'] = 'auto') -> dict:
+def capexp_validate(system: str, andes: Literal['auto', 'required', 'off'] = 'auto',
+                    primary_response: bool = False) -> dict:
     """Validate the named input, existing planning targets and matching dynamic parameters.
     Reports schema and assumptions only. All shares are fractions."""
     p = source(system)
-    d = pair(p, andes)
-    return json.loads(invoke('--system', p, '--andes', d or 'off', '--validate'))
+    check(not (primary_response and andes=='required'),'Use separate reserve and ANDES studies.')
+    d = None if primary_response else pair(p, andes)
+    return json.loads(invoke('--system', p, '--andes', d or 'off', '--validate',
+                             *(['--primary-response'] if primary_response else [])))
 
 
 @TOOLS.tool(annotations=CREATE)
@@ -143,15 +146,18 @@ def new_job():
 @TOOLS.tool(annotations=CREATE)
 def capexp_run(system: str, andes: Literal['auto', 'required', 'off'] = 'auto',
                scenarios: list[Goal] | None = None, trip: str | None = None,
-               hour: int | None = None) -> dict:
+               hour: int | None = None, primary_response: bool = False) -> dict:
     """Schedule expansion planning for an Inputs grid and return a job ID.
+    Use primary_response=True for hourly co-optimization of SG and IBR reserve, virtual inertia and droop.
+    This mode uses aggregate frequency constraints for all synchronous outages and skips automatic ANDES.
     Default retains the workbook objectives. Optional scenarios REPLACE the entire table.
     Specify 0.75 for 75%, wind/solar as fractions, storage in MW and load_factor=1 for unchanged load.
     Include any original constraints to keep. Optional trip is largest, largest_capacity or an online
     synchronous generator ID. A top-level trip replaces all scenario trips. Hour is one-based. Use required for ANDES, off for planning alone.
     The automatic mode runs ANDES if a companion exists. Inspect parameter_source before interpretation."""
     p = source(system)
-    d = pair(p, andes)
+    check(not (primary_response and andes=='required'),'Use separate reserve and ANDES studies.')
+    d = None if primary_response else pair(p, andes)
     job = new_job()
     snap = job / 'input'
     snap.mkdir()
@@ -162,6 +168,8 @@ def capexp_run(system: str, andes: Literal['auto', 'required', 'off'] = 'auto',
         params = snap / 'grid.andes.json'
         shutil.copyfile(d, params)
         opts[-1] = params
+    if primary_response:
+        opts.append('--primary-response')
     patch = {}
     if scenarios is not None:
         check(len(scenarios) > 0, 'Specify one or more scenarios.')
@@ -185,7 +193,7 @@ def capexp_run(system: str, andes: Literal['auto', 'required', 'off'] = 'auto',
     data = json.loads(invoke(*opts, '--validate'))
     for goal in data['targets']:
         local(job, goal['name'])
-    return {**start(opts, job), 'grid': system, 'objectives': data['targets'],
+    return {**start(opts, job), 'grid': system, 'objectives': data['targets'], 'primary_response':primary_response,
             'parameter_source': data.get('parameter_source'), 'simulation_requested': bool(d)}
 
 
@@ -235,6 +243,8 @@ def capexp_results(job_id: str) -> dict:
             metadata = local(folder, 'result.json')
             if metadata.is_file():
                 planning = json.loads(metadata.read_text(encoding='utf-8'))
+                if 'primary' in planning:
+                    row['primary'] = planning['primary']
                 if planning.get('topology', {}).get('status') == 'complete':
                     row['topology'] = {name: str(local(folder, name)) for name in planning['topology']['files']}
                 if 'topology_error' in planning:
@@ -262,7 +272,9 @@ def capexp_results(job_id: str) -> dict:
 @TOOLS.tool(annotations=READ)
 def capexp_table(job_id: str, scenario: str,
                  table: Literal['assets','lines','hourly','flows','dispatch','soc','andes_metrics',
-                                'andes_response','andes_frequency','andes_limits','andes_machines','loads'],
+                                'andes_response','andes_frequency','andes_limits','andes_machines','loads','reserve',
+                                'virtual_m_s','virtual_inverse_droop','governor_inverse_droop',
+                                'outages','frequency','response'],
                  offset: int = 0, limit: int = 20) -> dict:
     """Read up to 100 rows of one saved planning or ANDES table. Offsets start at zero."""
     from itertools import islice

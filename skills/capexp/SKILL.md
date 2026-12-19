@@ -1,6 +1,6 @@
 ---
 name: capexp
-description: Run generation capacity expansion planning grounded in the Basnet and Fang IEEE PES T&D study. Plan electric power generation, battery storage and transmission upgrades for a user's own grid from a CapExp Excel or JSON template, or use the IEEE 39-bus benchmark. Use for custom test systems, template requests, input validation, renewable penetration, solar and wind siting, storage targets, operating schedules, least-cost portfolios, hourly contingency and reserve screening, frequency response, virtual inertia and droop allocation, automated ANDES time-domain validation of user grids and assessing supplied frequency traces.
+description: Run generation capacity expansion planning grounded in the Basnet and Fang IEEE PES T&D study. Plan electric power generation, battery storage and transmission upgrades for a user's own grid from a CapExp Excel or JSON template, or use the IEEE 39-bus benchmark. Use for custom test systems, template requests, input validation, renewable penetration, solar and wind siting, storage targets, operating schedules, least-cost portfolios, hourly contingency screening, upward primary reserve and frequency-constrained expansion, frequency response, virtual inertia and droop allocation, automated ANDES time-domain validation of user grids and assessing supplied frequency traces.
 ---
 
 # CapExp
@@ -19,7 +19,7 @@ and explain that the simulation remains unrun. Keep confidential data in approve
 ## Select the system
 
 - Give precedence to the uploaded system or the one selected in the conversation. Preserve earlier inputs and explicit targets on follow-ups. Never silently substitute a built-in case or sample data. A project can compare several systems by running each separately.
-- For the IEEE 39-bus Excel template or consolidated input data, deliver a fresh copy of `assets/CapExp_IEEE39_Template.xlsx`. It contains the 8,760-hour 2030 profiles and PV50, PV40 and PV30 planning inputs. For a run with this workbook or an edited copy, use the supplied-system workflow with `--system`. Keep all workbook edits, including battery initial energy, terminal conditions and scenario trip choices. The workbook uses a separate aggregate screen. Detailed research ANDES decks belong to the paper study.
+- For the IEEE 39-bus Excel template or consolidated input data, deliver a fresh copy of `assets/CapExp_IEEE39_Template.xlsx`. It contains the 8,760-hour 2030 profiles and PV50, PV40 and PV30 planning inputs. For a run with this workbook or an edited copy, use the supplied-system workflow with `--system`. Keep all workbook edits, including battery initial energy, terminal conditions and scenario trip choices. By default the workbook uses a separate aggregate screen. Select --primary-response for frequency-constrained planning. Detailed research ANDES decks belong to the paper study.
 - For the general template or three-bus example, deliver a fresh copy of `assets/CapExp_System_Template.xlsx` via the normal file delivery route. Offer `assets/CapExp_System_Example.json` for programmatic input. Both hold the same synthetic three-bus, 24-hour example. Users can replace all rows, add buses, units and hours, and change the profile columns. Direct them to START.HERE and the Study row. If the user requests a personal system but supplies no data, supply the template and identify what is needed.
 - Use the custom workflow below for a supplied system. Only use the benchmark workflow when the user chooses the paper, the IEEE 39-bus benchmark or an example based on it. If the choice is unclear and consequential, clarify it before solving.
 - Establish the intended target metric, minimum versus equality, horizon and reference case. Use the actual profile count. Never silently truncate the data or weaken targets. Distinguish weighted samples from a chronological full year. Report input issues, skipped screens and solver failures explicitly.
@@ -34,6 +34,12 @@ python3 "$ROOT/scripts/plan.py" --system "$FILE" --out custom_run
 ```
 
 Use the full path to a supplied .xlsx or .json for FILE. Apply chat changes through a JSON file with complete replacement Scenarios and/or Frequency tables using `--config "$PATCH"` on **both** commands. Keep a copy of the effective inputs. Custom shares are fractions. The custom model sizes new capacity in addition to existing assets. It uses bus angles and endogenous dispatch. Storage defaults to cyclic operation. A free terminal allows ending energy to differ from starting energy. No IEEE network constants, costs, operating data or fixed site counts apply. When changing a trip, check Scenarios.trip first. A nonblank scenario trip overrides Frequency.trip. Change or clear it in the replacement Scenarios table if a new trip should apply to all scenarios.
+
+## Co-optimize primary response
+
+When asked to enforce RoCoF, nadir and steady frequency in planning or procure hourly primary response, read [hourly primary response](references/primary.md). Use the selected system with `--primary-response` on **both** validation and solve. For the IEEE 39-bus example use assets/CapExp_IEEE39_Template.xlsx with --system. Keep any user edits and the same flag on follow-ups. The default screen and peak reserve benchmark remain separate.
+
+Report the aggregate guarantee for each dispatched synchronous loss, actual lost MW, surviving reserves, maximum gains, solver gap, worst bounds and the selected event trace. In this mode supplied IBR gains cap hourly settings. Blank gains request design requirements without equipment-specific limits. Explain conservative synchronous inertia, shared IBR headroom, 60-second energy and model scope. Automatic ANDES is disabled in this mode. Never attribute an independent economic dispatch simulation to a reserve-constrained plan.
 
 ## Show custom-system topology
 

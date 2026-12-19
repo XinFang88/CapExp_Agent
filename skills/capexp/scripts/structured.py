@@ -134,16 +134,23 @@ def certificate(C,G,h,E,f,x,base,seconds=120):
 def solve(s,arrays,timeout=1800):
     start=time.monotonic()
     C,G,h,E,f,k,T,x0=reduce_schedule(s,arrays)
+    y,cert=solve_reduced(C,G,h,E,f,k,arrays[0]@x0/1e6,timeout-(time.monotonic()-start))
+    return T@(y*1000)+x0,cert
+
+
+def solve_reduced(C,G,h,E,f,k,base,timeout,box=None):
+    start=time.monotonic()
     GT=G.T.tocsr()
     x=np.full(len(C),.5)
     z=np.full(len(h),.1)
     y=np.zeros(len(f))
     sl=np.maximum(h-G@x,.25)
-    base=arrays[0]@x0/1e6
     def step(values,direction,margin=1.):
         return min(1.,margin/max(1e-14,(-direction/values).max()))
+    incumbent=None
     for it in range(200):
         if time.monotonic()-start>timeout:
+            if incumbent is not None: return incumbent
             raise RuntimeError('Structured LP time limit exceeded. No solution certified.')
         rp=G@x+sl-h
         rd=C+GT@z+E.T@y
@@ -153,17 +160,38 @@ def solve(s,arrays,timeout=1800):
         dual=base-h@z-f@y
         err=max(abs(rp).max(),abs(re).max(initial=0.))
         gap=abs(obj-dual)
+        # For the expanded hourly reserve LP, use the known finite variable box.
+        # Minimize the Lagrangian over that box, including the full dual residual.
+        # This gives a lower bound even when stationarity is not exact.
+        if box is not None and err<1e-9 and z.min()>=0:
+            lower,upper,reference,tolerance=box
+            bound=dual+np.minimum(rd*lower,rd*upper).sum()
+            usd_gap=(obj-bound)*1e6
+            if -.01<=usd_gap<=max(.03,tolerance*abs(obj-reference)*1e6):
+                # Keep the best certified feasible point while refining the gap.
+                info=dict(engine='banded primal-dual LP with bounded Lagrangian certificate',
+                    status='feasible_bounded',objective_usd=obj*1e6,dual_estimate_usd=bound*1e6,
+                    absolute_gap_usd=abs(usd_gap),scaled_dual_max=abs(rd).max(),
+                    iterations=it,scaled_primal_max=err)
+                if incumbent is None or abs(usd_gap)<incumbent[1]['absolute_gap_usd']:
+                    incumbent=x.copy(),info
+                if usd_gap<=max(.03,min(tolerance,1e-6)*abs(obj-reference)*1e6):
+                    return incumbent
         # Use a separate HiGHS dual solve. Fixing omitted multipliers to zero
         # gives a valid full LP dual whenever stationarity is satisfied.
-        if err<1e-9 and (mu<2e-10 or gap<.0001):
+        if box is None and err<1e-9 and (mu<2e-10 or gap<.0001):
             cert=certificate(C,G,h,E,f,x,base,timeout-(time.monotonic()-start))
             if cert is not None:
                 cert.update(iterations=it,scaled_primal_max=err)
-                return T@(x*1000)+x0,cert
+                return x,cert
         if not np.isfinite(mu) or mu>1e12 or abs(y).max(initial=0.)>1e15:
             break
         D=z/sl
-        newton=newton_solver(G,GT,D,E,k)
+        try:
+            newton=newton_solver(G,GT,D,E,k)
+        except (RuntimeError,np.linalg.LinAlgError):
+            if incumbent is not None: return incumbent
+            raise
         def direction(v):
             dx,dy=newton(-C-E.T@y-GT@(v/sl+D*rp),re)
             ds=-rp-G@dx
@@ -179,4 +207,5 @@ def solve(s,arrays,timeout=1800):
         y+=ad*dy
         z+=ad*dz
         del newton
+    if incumbent is not None: return incumbent
     raise RuntimeError('Structured LP did not converge. Check bounds or use HiGHS for an infeasibility determination.')

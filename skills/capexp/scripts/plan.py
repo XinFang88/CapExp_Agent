@@ -92,16 +92,20 @@ def main():
     parser.add_argument('--config',help='Path to JSON list, or provide the list via stdin')
     parser.add_argument('--out',help='New output directory')
     parser.add_argument('--system',help='Custom .xlsx or .json system. Omitting this uses the IEEE 39-bus benchmark.')
+    parser.add_argument('--primary-response',action='store_true',
+                        help='Co-optimize upward reserve and aggregate frequency limits in every hour of a --system study')
     parser.add_argument('--validate',action='store_true',help='Check a user system without solving')
     parser.add_argument('--wind',help='CSV with one wind_cf value per hour, 8760 rows')
     parser.add_argument('--engine',choices=['auto','highs','structured'],default='auto')
     parser.add_argument('--timeout',type=int,default=1800)
-    parser.add_argument('--gap',type=float,help='Maximum relative cost gap for exclusive-mode storage in a custom study. Default 0.0001.')
+    parser.add_argument('--gap',type=float,help='Maximum relative cost gap for exclusive storage modes or the structured primary-response LP. Default 0.0001.')
     parser.add_argument('--andes',help='ANDES parameters JSON. Auto-detects <system stem>.andes.json. Use off to skip.')
     parser.add_argument('--andes-template',help='Write a new editable ANDES parameter JSON for --system, then exit.')
     args=parser.parse_args()
     try:
         if args.timeout<=0: raise ValueError('Timeout must be positive')
+        if args.primary_response and not args.system:
+            raise ValueError('Use --primary-response with --system and an Excel or JSON grid.')
         if (args.andes or args.andes_template) and not args.system:
             raise ValueError('ANDES requires a custom --system')
         if not args.out and not args.validate and not args.andes_template: raise ValueError('Supply --out with a new folder')
@@ -111,7 +115,7 @@ def main():
             from custom import execute
             gap=1e-4 if args.gap is None else args.gap
             if not 0<=gap<1: raise ValueError('Cost gap must be a fraction from 0 to below 1')
-            return execute(args.system,args.out,args.validate,args.config,args.timeout,gap,args.andes,args.andes_template)
+            return execute(args.system,args.out,args.validate,args.config,args.timeout,gap,args.andes,args.andes_template,args.primary_response)
         if args.gap is not None: raise ValueError('Use --gap with --system')
         if args.validate: raise ValueError('Use --validate with --system')
         cfg=json.loads(Path(args.config).read_text() if args.config else sys.stdin.read())

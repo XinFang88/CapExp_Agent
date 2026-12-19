@@ -8,8 +8,17 @@ SCRIPTS = ROOT/'skills/capexp/scripts'
 def main():
     path = ROOT/'CapExp.py'
     text = path.read_text(encoding='utf-8')
+    start = text.index('def reduce_schedule(')
+    end = text.index('# STUDY\n',start)
+    structured = (SCRIPTS/'structured.py').read_text(encoding='utf-8')
+    structured = structured[structured.index('def reduce_schedule('):]
+    text = text[:start]+structured.rstrip().replace('def solve(s,arrays,','def structured_solve(s,arrays,')+'\n\n\n'+text[end:]
+    start = text.index('# PRIMARY RESPONSE\n') if '# PRIMARY RESPONSE\n' in text else text.index('# NETWORK LP\n')
+    end = text.index('# NETWORK LP\n')
+    primary = (SCRIPTS/'primary.py').read_text(encoding='utf-8')
+    text = text[:start]+'# PRIMARY RESPONSE\n'+primary[primary.index('def primary_controls('):].rstrip()+'\n\n\n'+text[end:]
     for filename, label, marker, following in [
-        ('system_input', 'SYSTEM INPUT', 'FIELDS={', 'NETWORK LP'),
+        ('system_input', 'SYSTEM INPUT', 'FIELDS={', 'PRIMARY RESPONSE'),
         ('network_lp', 'NETWORK LP', 'class Constraints:', 'DYNAMICS'),
         ('dynamics', 'DYNAMICS', 'ANDES_VERSION = ', 'TDS REPORT'),
     ]:

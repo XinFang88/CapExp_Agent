@@ -14,6 +14,7 @@ skills/capexp/references/andes.md
 skills/capexp/references/annual.json
 skills/capexp/references/custom.md
 skills/capexp/references/inputs.md
+skills/capexp/references/primary.md
 skills/capexp/references/reserve.md
 skills/capexp/references/study.md
 skills/capexp/requirements.txt
@@ -25,6 +26,7 @@ skills/capexp/scripts/investigate.py
 skills/capexp/scripts/model.py
 skills/capexp/scripts/network_lp.py
 skills/capexp/scripts/plan.py
+skills/capexp/scripts/primary.py
 skills/capexp/scripts/rescreen.py
 skills/capexp/scripts/response_limits.py
 skills/capexp/scripts/structured.py
@@ -35,6 +37,7 @@ skills/capexp/scripts/topology.py
 skills/capexp/scripts/verify.py
 skills/capexp/scripts/verify_dynamics.py
 skills/capexp/scripts/verify_ieee39.py
+skills/capexp/scripts/verify_primary.py
 skills/capexp/scripts/verify_reserve.py
 skills/capexp/scripts/verify_system.py
 skills/capexp/scripts/verify_topology.py

@@ -8,6 +8,7 @@ import scipy
 from frequency import Controls,evaluate
 from system_input import read_file,validate,require
 from network_lp import optimize_system
+from primary import primary_controls,check_primary
 from tds_report import write_dynamic_report
 from topology import layout,write_topology_scenario,write_topology_report
 from dynamics import dynamics_template,dynamics_config,event_controls,run_dynamics
@@ -17,7 +18,7 @@ def encode(o):
     return json.dumps(o,default=lambda v:v.item(),allow_nan=False,indent=2)
 
 
-def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,andes_path=None,template=None):
+def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,andes_path=None,template=None,primary=False):
     raw,sha=read_file(path)
     require(isinstance(raw,dict),'Supply a system object with named tables')
     if override:
@@ -27,13 +28,17 @@ def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,and
                 'Custom --config must hold Scenarios and/or Frequency replacements')
         raw.update(patch)
     data=validate(raw)
+    if primary:
+        primary_controls(data)
+        require(not template and (andes_path is None or str(andes_path)=='off'),
+                'Hourly primary response uses scheduled gains. Separate ANDES parameters need a separate study.')
     if template:
         require(andes_path is None,'Request a new parameter template or run ANDES separately.')
         with Path(template).open('x',encoding='utf-8') as dest:
             dest.write(encode(dynamics_template(data))+'\n')
         print('Illustrative ANDES parameters written to',template)
         return 0
-    if andes_path is None:
+    if andes_path is None and not primary:
         paired=Path(path).with_suffix('.andes.json')
         if paired!=Path(path) and paired.is_file(): andes_path=paired
     if str(andes_path)=='off': andes_path=None
@@ -42,6 +47,10 @@ def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,and
     identity=dict(system=data['Study'][0],source_sha256=sha,
         rows={k:len(v) for k,v in data.items()},scenarios=[r['name'] for r in data['Scenarios']],
         overridden=list(patch) if override else [])
+    if primary:
+        identity.update(primary_response=True,reserve_duration_s=60,
+                        contingency_set='all hourly synchronous generator losses',
+                        simulation='aggregate only, no automatic ANDES companion')
     if andes_path:
         identity.update(andes_parameters_sha256=digest,parameter_source=d['parameters'],
                         andes_timing=d['timing'])
@@ -64,7 +73,9 @@ def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,and
         name=s['name']
         print(f'Solving {name}',file=sys.stderr,flush=True)
         try:
-            summary,frames,checks,solver,oper=optimize_system(data,s,timeout,gap)
+            summary,frames,checks,solver,oper=optimize_system(data,s,timeout,gap,primary=primary)
+            if primary:
+                audit,event=check_primary(data,s,frames,summary)
         except (ValueError,RuntimeError,ArithmeticError,np.linalg.LinAlgError) as exc:
             errors[name]=str(exc)
             continue
@@ -73,7 +84,18 @@ def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,and
         target=out/name
         target.mkdir()
         row=summary.copy()
-        if data['Frequency']:
+        if primary:
+            output['primary']=audit
+            if event is None:
+                row['screen_error']=output['screen_error']=audit['event_error']
+                errors[name]=audit['event_error']
+            else:
+                output['screen']=event
+                row.update(trip=event['trip'],trip_hour=event['hour'],lost_mw=event['lost_mw'],
+                    limited_nadir_hz=event['limited_nadir_60s_hz'],limited_steady_hz=event['limited_steady_hz'],
+                    limited_rocof_hz_s=event['max_sampled_limited_rocof_hz_s'],
+                    limited_pass=all(event['limited_checks'].values()))
+        elif data['Frequency']:
             try:
                 controls=data['Frequency'][0].copy()
                 if s.get('trip') is not None: controls['trip']=s['trip']
