@@ -1,6 +1,8 @@
 # IEEE 39-bus planning inputs
 
-[Download CapExp_IEEE39_Template.xlsx](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx) for a complete planning case. The workbook is self-contained. Save a copy, edit the yellow cells, and keep the row 7 headers and contiguous records starting at B8. The [three-bus example](../../threebus/) uses the same nine sheets and column order. Three optional columns follow the standard columns.
+[Download CapExp_IEEE39_Template.xlsx](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx) for a complete planning case. The workbook is self-contained. Save a copy, edit the yellow cells, and keep the row 7 headers and contiguous records starting at B8. The [three-bus example](../../threebus/) uses the same nine sheets and column order. Optional fields include initial MWh, terminal policy, trip override and per-inverter limits on virtual inertia and inverse droop.
+
+**Battery sizing.** Leave `Storage!F8:F10` (maximum new MW by site) and `Scenarios!J8:J10` (maximum installed battery MW by scenario) blank for unrestricted expansion. A zero is a binding limit. The optimizer pays $140,297.03 per MW-year, chooses at least 200 MW at each site, and assigns four MWh per MW. For comparison, [CapExp_IEEE39_Capped.xlsx](CapExp_IEEE39_Capped.xlsx) retains the original 1,000, 800 and 800 MW site limits and the 2,600 MW system limit.
 
 | Sheet | Editable case data |
 | --- | --- |
@@ -20,10 +22,10 @@ From the repository root, use a fresh output folder.
 
 ```sh
 python CapExp.py grid cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx --validate
-python CapExp.py grid cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx --out runs/ieee39_excel
+python CapExp.py grid cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx --primary-response --out runs/ieee39_excel
 ```
 
-Validation reads all sheets without solving. The second command solves the three full-year scenarios. Each portfolio has its own topology, dispatch, line ratings and costs. Compare scenarios in `CapExp_Topology.html`, `CapExp_Topologies.pdf` and `comparison.csv`. The Excel route uses the general DC network solver. A full year can require substantial memory and time. To run a short test, copy the workbook and keep the desired consecutive rows starting at hour 1. Label the result as a weighted sample.
+Validation reads all sheets without solving. The second command solves the three full-year scenarios with hourly upward reserve. Omit `--primary-response` for energy-only planning with the selected event screened afterwards. In primary mode, the `trip` field picks the reported trajectory. Constraints cover all synchronous losses. Leave gain limits blank only for an exploratory study. Each portfolio has its own topology, dispatch, line ratings and costs. Compare scenarios in `CapExp_Topology.html`, `CapExp_Topologies.pdf` and `comparison.csv`. The Excel route uses the general DC network solver. A full year can require substantial memory and time. To run a short test, copy the workbook and keep the desired consecutive rows starting at hour 1. Label the result as a weighted sample.
 
 ## How to interpret the case
 
@@ -35,7 +37,7 @@ Validation reads all sheets without solving. The second command solves the three
 
 ## Sources and checks
 
-[case.json](case.json) contains the bus and branch arrays. [profiles.csv](profiles.csv) contains the matched hourly series. [annual.json](annual.json) contains the three benchmark targets in percent. These files are reference copies for the benchmark runner. The Excel route reads the workbook directly. The [resource definitions](../../../skills/capexp/scripts/model.py) and [screen settings](../../../skills/capexp/scripts/frequency.py) supply the other defaults.
+[case.json](case.json) contains the bus and branch arrays. [profiles.csv](profiles.csv) contains the matched hourly series. [annual.json](annual.json) contains the three benchmark targets in percent. These files reproduce the original benchmark with battery ceilings. The Excel route reads the workbook directly. The [resource definitions](../../../skills/capexp/scripts/model.py) and [screen settings](../../../skills/capexp/scripts/frequency.py) supply the other defaults.
 
 Run `python skills/capexp/scripts/verify_ieee39.py` to check each workbook input and compare a 24-hour solve of each scenario against the benchmark. Packaging checks for differences between case inputs and bundled copies.
 

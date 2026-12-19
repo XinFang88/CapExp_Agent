@@ -15,7 +15,8 @@ Use a JSON list. Values below are examples of the defaults unless indicated. Eac
 | solar_pct, wind_pct | Optional component targets. Avoid redundant equalities. Use target_pct null to specify just the components |
 | load_multiplier | 1. Multiplicative, so 1.1 gives a 10% demand increase |
 | solar_min_mw, solar_max_mw | 400 and 10000 across four sites, each capped at 2500 |
-| storage_min_mw, storage_max_mw | 600 and 2600 across three sites. Set equal for a fixed fleet |
+| storage_min_mw, storage_max_mw | 600 MW minimum by default. A blank or null maximum leaves the fleet open. Set equal for a fixed fleet. |
+| storage_site_limits | open by default. Use notebook with storage_max_mw=2600 for the 1,000 / 800 / 800 MW benchmark ceilings |
 | minimums | notebook retains original site floors. flexible removes PV and battery site floors. Also reduce the fleet minimum explicitly. For zero batteries set both storage bounds to zero and use flexible |
 | storage_hours, min_soc_pct | 4 and 20. Supply an all-in annualized battery power cost for any other duration. Unity efficiencies |
 | terminal | free for original noncyclic end or restore for ending at initial SOC |

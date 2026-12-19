@@ -13,11 +13,13 @@ Every custom-system solve automatically generates topology figures for each scen
 | [IEEE 39-bus](cases/ieee39/) | [CapExp_IEEE39_Template.xlsx](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/cases/ieee39/input_data/CapExp_IEEE39_Template.xlsx) · 8,760 hours, PV50, PV40 and PV30 | [Network, hourly data and benchmark targets](cases/ieee39/input_data/) |
 | [Three-bus example](cases/threebus/) | [CapExp_System_Template.xlsx](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/cases/threebus/input_data/CapExp_System_Template.xlsx) · 24 hours, Reference, Clean68 and Growth | [JSON example and illustrative ANDES parameters](cases/threebus/input_data/) |
 
-Both workbooks use the same nine sheets and standard headers. Edit the yellow inputs starting at B8 and see START.HERE. The IEEE workbook adds optional battery starting energy, terminal conditions and scenario trip overrides. Desktop installs both examples in `~/CapExp/Inputs`. The [ChatGPT kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-ChatGPT-0.1.3.zip) and Python kit include both workbooks.
+**Battery sizing is open in the current IEEE template.** Blank `Storage.max_new_mw` and `Scenarios.storage_max_mw` leave site and fleet MW to the optimizer. The three 200 MW site minimums and four-hour duration remain. Set explicit limits to study constrained sites. Use the [capped reference workbook](cases/ieee39/input_data/CapExp_IEEE39_Capped.xlsx) to reproduce the original limits. The [updated hourly reserve study](cases/ieee39/#expansion-with-hourly-upward-primary-reserve) reports costs, battery MW at each bus and frequency checks for all three annual scenarios.
+
+Both workbooks use the same nine sheets and standard headers. Edit the yellow inputs starting at B8 and see START.HERE. The IEEE workbook adds optional battery starting energy, terminal conditions, scenario trip overrides and inverter gain limits. Desktop installs both examples in `~/CapExp/Inputs`. The [ChatGPT kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-ChatGPT-0.1.4.zip) and Python kit include both workbooks.
 
 > Validate CapExp_IEEE39_Template.xlsx. Run PV50, PV40 and PV30 with my edits. Compare annual costs and show the capacity additions on each bus.
 
-## Install CapExp Desktop 0.2.4
+## Install CapExp Desktop 0.2.5
 
 **[Download for macOS](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-macOS.zip)** · **[Download for Windows](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Windows.zip)** · [Checksums](downloads/SHA256SUMS.txt)
 
@@ -120,11 +122,15 @@ $$
 
 Use equality for an exact target. For example, the [annual IEEE 39-bus study](skills/capexp/references/study.md#verified-8760-hour-notebook-cases) with **50% solar capacity** supplied **26.19% of demand** from solar generation.
 
-[Full equations, variable definitions and benchmark differences](MODEL.md) · [Four-page PDF](docs/CapExp_Mathematical_Model.pdf) · [Template fields and units](skills/capexp/references/custom.md)
+[Full equations, variable definitions and benchmark differences](MODEL.md) · [Planning model PDF](docs/CapExp_Mathematical_Model.pdf) · [Template fields and units](skills/capexp/references/custom.md)
+
+### Hourly primary reserve
+
+In primary mode the optimizer chooses one hourly reserve schedule covering each dispatched synchronous generator loss. It excludes the tripped unit, limits renewable response to available power and checks battery energy for 60 seconds. See [the six planning inequalities](MODEL.md#4-hourly-primary-reserve-and-frequency-constraints). Common and per-device ceilings jointly limit virtual inertia and droop. Inspect `inverter_limits.csv` and `controller_check.csv` for the applied limits and minimum common controller requirements at fixed dispatch.
 
 ## Virtual inertia and droop allocation
 
-Following [Sections III–IV of the paper](https://doi.org/10.1109/TD48022.2026.11562562), CapExp selects a generator outage after solving the expansion plan. At peak load or a specified hour, the lost dispatch divided by total installed generation and battery MW gives the per-unit deficit $\Delta p$. The tripped generator remains in the capacity base and contributes no post-trip response.
+In the default post-planning screen, following [Sections III–IV of the paper](https://doi.org/10.1109/TD48022.2026.11562562), CapExp selects a generator outage after solving the expansion plan. At peak load or a specified hour, the lost dispatch divided by total installed generation and battery MW gives the per-unit deficit $\Delta p$. The tripped generator remains in the capacity base and contributes no post-trip response.
 
 ### System requirements
 
@@ -248,7 +254,7 @@ To remove the desktop integration, uninstall CapExp Desktop in the ChatGPT plugi
 
 ## Optional command-line workflow
 
-Skip this section if you use the desktop installers. The [standalone Python kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Python-0.1.3.zip) contains the numerical program, templates and requirements, including automatic topology figures. Extract it, open a terminal there and use an activated Python 3.12 environment.
+Skip this section if you use the desktop installers. The [standalone Python kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Python-0.1.4.zip) contains the numerical program, templates and requirements, including automatic topology figures. Extract it, open a terminal there and use an activated Python 3.12 environment.
 
 ```sh
 python -m pip install -r requirements.txt

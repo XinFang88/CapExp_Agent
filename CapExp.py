@@ -102,7 +102,8 @@ class Scenario:
     storage_hours: float = 4.
     min_soc_pct: float = 20.
     storage_min_mw: float = 600.
-    storage_max_mw: float = 2600.
+    storage_max_mw: float | None = None
+    storage_site_limits: str = 'open'
     solar_min_mw: float = 400.
     solar_max_mw: float = 10000.
     wind_min_mw: float = 0.
@@ -160,7 +161,7 @@ def read_case(folder=None, wind=None):
     return Case(profiles[:,0],profiles[:,1],demand,lines,a,ptdf,hashes,wind)
 
 def validate(s,case):
-    enums=dict(peak_reserve=('off','battery'),resource=('solar','wind','renewable'), relation=('at_least','exact'),
+    enums=dict(storage_site_limits=('open','notebook'),peak_reserve=('off','battery'),resource=('solar','wind','renewable'), relation=('at_least','exact'),
                basis=('capacity','energy'),terminal=('free','restore'),
                layout=('notebook','table1'),slack_cost=('coal','nuclear'),
                minimums=('notebook','flexible'))
@@ -171,7 +172,7 @@ def validate(s,case):
             raise ValueError(f'{field} must be one of {values}')
     for key,val in asdict(s).items():
         if key in enums or key=='name': continue
-        if val is None and key in ('target_pct','solar_pct','wind_pct','wind_annual_cost',
+        if val is None and key in ('storage_max_mw','target_pct','solar_pct','wind_pct','wind_annual_cost',
                                     'storage_annual_cost','solar_annual_cost'): continue
         if type(val) not in (int,float) or not np.isfinite(val) or val<0:
             raise ValueError(f'{key} must be finite and nonnegative')
@@ -181,12 +182,14 @@ def validate(s,case):
         raise ValueError('Use whole hours within 0..8759 and a bus ID from 1 through 39')
     if not 0<s.load_multiplier or not 0<s.storage_hours or s.line_floor_mva>2000:
         raise ValueError('Positive demand and duration required. Line floor must be at most 2000 MVA.')
-    if s.storage_hours!=4 and s.storage_annual_cost is None and s.storage_max_mw>0:
+    if s.storage_hours!=4 and s.storage_annual_cost is None and s.storage_max_mw!=0:
         raise ValueError('Specify storage_annual_cost in $/MW-year for this duration. The original cost is for four hours.')
-    for item,minimum,maximum in [('storage',600,2600),('solar',400,10000)]:
-        lo,hi=getattr(s,item+'_min_mw'),getattr(s,item+'_max_mw')
-        if lo>hi or hi>maximum or (s.minimums=='notebook' and hi<minimum):
-            raise ValueError(f'Inconsistent {item} bounds. Fleet maximum {maximum} MW, notebook floor {minimum} MW. Flexible mode removes site floors for PV and batteries.')
+    ceiling=np.inf if s.storage_max_mw is None else s.storage_max_mw
+    if s.storage_site_limits=='notebook': ceiling=min(ceiling,2600.)
+    if ceiling<max(s.storage_min_mw,600 if s.minimums=='notebook' else 0):
+        raise ValueError('Battery limits cannot accommodate the requested minimum')
+    if s.solar_min_mw>s.solar_max_mw or s.solar_max_mw>10000 or (s.minimums=='notebook' and s.solar_max_mw<400):
+        raise ValueError('Inconsistent solar bounds. Fleet maximum 10000 MW, notebook floor 400 MW.')
     if s.wind_min_mw>s.wind_max_mw:
         raise ValueError('Wind minimum exceeds maximum.')
     if not s.wind_max_mw and (s.wind_pct or (s.resource=='wind' and s.target_pct)):
@@ -206,7 +209,7 @@ def validate(s,case):
             raise ValueError('Exact renewable share must equal solar plus wind.')
     # Necessary peak adequacy check, intentionally optimistic about storage energy.
     sl=slice(s.start,s.start+s.hours)
-    supply=5999+s.storage_max_mw+s.solar_max_mw*case.pv[sl]
+    supply=5999+ceiling+s.solar_max_mw*case.pv[sl]
     if s.wind_max_mw: supply=supply+s.wind_max_mw*case.wind[sl]
     gap=s.load_multiplier*case.demand.sum()*case.load[sl]-supply
     if gap.max()>1e-6:
@@ -224,7 +227,8 @@ def assets(s):
     if s.wind_max_mw>0:
         g.append(('wind_1',s.wind_bus,'wind',s.wind_min_mw,s.wind_max_mw,s.wind_annual_cost,0))
     buses=[38,32,34] if s.layout=='notebook' else [38,30,32]
-    bat=[('Storage_'+str(i+1),b,'battery',200,1000 if i==0 else 800,140297.03*s.storage_cost_factor,0)
+    site_max=(1000.,800.,800.) if s.storage_site_limits=='notebook' else (np.inf,)*3
+    bat=[('Storage_'+str(i+1),b,'battery',200,site_max[i],140297.03*s.storage_cost_factor,0)
          for i,b in enumerate(buses)]
     table=pd.DataFrame(g+bat,columns=['name','bus','carrier','lower','upper','annual','variable']).set_index('name')
 
@@ -309,7 +313,7 @@ def matrices(case,s):
         else:
             limit(-r,-z)
     for idx,lo,hi in [(np.arange(4),s.solar_min_mw,s.solar_max_mw),(np.arange(g,n),s.storage_min_mw,s.storage_max_mw)]:
-        limit(row(idx,1),hi)
+        if hi is not None: limit(row(idx,1),hi)
         limit(row(idx,-1),-lo)
     cap=np.broadcast_to(np.arange(n),(t,n))
     limit(stack(np.c_[p[:,:g].ravel(),cap[:,:g].ravel()],np.c_[np.ones(t*g),-avail.ravel()]))
@@ -463,9 +467,9 @@ def newton_solver(G,GT,D,E,k):
     return solve
 
 
-def certificate(C,G,h,E,f,x,base,seconds=120):
+def certificate(C,G,h,E,f,x,base,seconds=120,window=1e-5):
     if seconds<=0: return None
-    active=(h-G@x)<1e-5
+    active=(h-G@x)<window
     dual_matrix=sp.hstack([G[active].T,E.T],format='csc')
     cost=np.r_[h[active],f]
     bounds=np.zeros((len(cost),2))
@@ -488,7 +492,21 @@ def certificate(C,G,h,E,f,x,base,seconds=120):
 def structured_solve(s,arrays,timeout=1800):
     start=time.monotonic()
     C,G,h,E,f,k,T,x0=reduce_schedule(s,arrays)
-    y,cert=solve_reduced(C,G,h,E,f,k,arrays[0]@x0/1e6,timeout-(time.monotonic()-start))
+    base=arrays[0]@x0/1e6
+    try:
+        y,cert=solve_reduced(C,G,h,E,f,k,base,timeout-(time.monotonic()-start))
+    except (RuntimeError,ArithmeticError,np.linalg.LinAlgError) as exc:
+        # Near degeneracy can prevent the final normal equation factorization
+        # or dual fit. Solve the same reduced program directly within budget.
+        left=timeout-(time.monotonic()-start)
+        if left<=0: raise
+        r=linprog(C,G,h,E if len(f) else None,f if len(f) else None,bounds=(None,None),
+                  method='highs-ipm',options={'time_limit':left,'primal_feasibility_tolerance':1e-9,
+                    'dual_feasibility_tolerance':1e-9,'ipm_optimality_tolerance':1e-10})
+        if not r.success: raise RuntimeError('Reduced HiGHS LP failed. '+r.message) from exc
+        y=r.x
+        cert=dict(engine='HiGHS IPM on reduced LP',status='optimal',iterations=r.nit,
+                  objective_usd=(r.fun+base)*1e6,fallback_reason=str(exc))
     return T@(y*1000)+x0,cert
 
 
@@ -519,6 +537,7 @@ def solve_reduced(C,G,h,E,f,k,base,timeout,box=None):
         # This gives a lower bound even when stationarity is not exact.
         if box is not None and err<1e-9 and z.min()>=0:
             lower,upper,reference,tolerance=box
+            if callable(upper): upper=upper(obj)
             bound=dual+np.minimum(rd*lower,rd*upper).sum()
             usd_gap=(obj-bound)*1e6
             if -.01<=usd_gap<=max(.03,tolerance*abs(obj-reference)*1e6):
@@ -534,7 +553,11 @@ def solve_reduced(C,G,h,E,f,k,base,timeout,box=None):
         # Use a separate HiGHS dual solve. Fixing omitted multipliers to zero
         # gives a valid full LP dual whenever stationarity is satisfied.
         if box is None and err<1e-9 and (mu<2e-10 or gap<.0001):
-            cert=certificate(C,G,h,E,f,x,base,timeout-(time.monotonic()-start))
+            # Near a degenerate solution, a very narrow active set can miss
+            # multipliers on nearly tight constraints. Widen only the dual
+            # search. Primal feasibility and the cost-gap test stay unchanged.
+            cert=certificate(C,G,h,E,f,x,base,timeout-(time.monotonic()-start),
+                             window=1e-3 if mu<1e-11 else 1e-5)
             if cert is not None:
                 cert.update(iterations=it,scaled_primal_max=err)
                 return x,cert
@@ -1183,7 +1206,8 @@ FIELDS={
 }
 FIELDS={k:v.split() for k,v in FIELDS.items()}
 OPTIONAL={'Lines','Storage','Frequency'}
-EXTRA_FIELDS={'Storage':{'start_mwh','terminal'},'Scenarios':{'trip'}}
+IBR_CAPS={'ibr_m_max_s','ibr_inverse_droop_max'}
+EXTRA_FIELDS={'Generators':IBR_CAPS,'Storage':{'start_mwh','terminal'}|IBR_CAPS,'Scenarios':{'trip'}}
 def require(ok,msg):
     if not ok: raise ValueError(msg)
 
@@ -1330,8 +1354,16 @@ def validate_grid(data):
             loc=f'{table} row {i+8}'
             new_id(row,'unit_id',loc,units)
             bus(row,'bus_id',loc)
-            for key in ('existing_mw','min_new_mw','max_new_mw','annual_usd_mw'): number(row,key,loc)
-            require(row['min_new_mw']<=row['max_new_mw'],loc+' min_new_mw exceeds max_new_mw')
+            for key in ('existing_mw','min_new_mw','annual_usd_mw'): number(row,key,loc)
+            if table=='Storage' and row.get('max_new_mw') is None:
+                row['max_new_mw']=None
+            else:
+                number(row,'max_new_mw',loc)
+                require(row['min_new_mw']<=row['max_new_mw'],loc+' min_new_mw exceeds max_new_mw')
+            for key in sorted(IBR_CAPS):
+                if row.get(key) is not None:
+                    require(table=='Storage' or row.get('kind')=='ibr',loc+f' {key} requires an inverter')
+                    number(row,key,loc)
             if table=='Generators':
                 row['technology']=ident(row.get('technology'),loc+' technology').lower()
                 require(row['technology']!='battery',loc+' use the Storage table for batteries')
@@ -1352,7 +1384,7 @@ def validate_grid(data):
                 else:
                     require(row.get('start_soc') is None,loc+' specify start_mwh or start_soc, not both')
                     initial=number(row,'start_mwh',loc)
-                    require(initial<=row['duration_h']*(row['existing_mw']+row['max_new_mw']),
+                    require(row['max_new_mw'] is None or initial<=row['duration_h']*(row['existing_mw']+row['max_new_mw']),
                             loc+' start_mwh exceeds maximum storage energy')
     require(columns==used,f'Unused profile columns {sorted(columns-used)}. Check the profile links or remove unused columns.')
     for i,row in enumerate(data['Profiles']):
@@ -1422,10 +1454,28 @@ def primary_controls(data):
         governor=f['sg_inverse_droop']*N/hz, frac=frac)
 
 
+def inverter_limits(data,c):
+    """Machine-base ceilings. Site and system limits apply simultaneously."""
+    common=data['Frequency'][0]
+    limits={}
+    def tighter(a,b):
+        return min((v for v in (a,b) if v is not None),default=None)
+    for row in [r for r in data['Generators'] if r['kind']=='ibr']+data['Storage']:
+        m=tighter(common.get('ibr_m_s'),row.get('ibr_m_max_s'))
+        gain=tighter(common.get('ibr_inverse_droop'),row.get('ibr_inverse_droop_max'))
+        share=1.
+        if m is not None: share=min(share,m*c.R/c.hz)
+        if gain is not None: share=min(share,gain*c.S/c.hz)
+        limits[row['unit_id']]=dict(ibr_m_max_s=m,ibr_inverse_droop_max=gain,
+            max_fraction=share,both_specified=m is not None and gain is not None)
+    return limits
+
+
 def add_primary(data, ub, p, ch, dis, energy, q, g, b, cf, floor, initial,
                 initial_mwh, fixed_start, eta_out, upper, hi):
     c = primary_controls(data)
     gens = data['Generators']
+    limits = inverter_limits(data,c)
     sg = [i for i,r in enumerate(gens) if r['kind']=='sync']
     inv = [i for i,r in enumerate(gens) if r['kind']=='ibr'] + list(range(len(g),q.shape[1]))
     for i,r in enumerate(gens):
@@ -1435,12 +1485,16 @@ def add_primary(data, ub, p, ch, dis, energy, q, g, b, cf, floor, initial,
         ub.add(0,(q[:,i],1),(p[:,i],1),(g[i],-cf[:,i]))
         if i in sg:
             ub.add(0,(q[:,i],1),(p[:,i],-c.governor))
-        elif c.frac<1:
-            ub.add(0,(q[:,i],1),(g[i],-c.frac))
+        else:
+            frac=limits[r['unit_id']]['max_fraction']
+            if frac==0: hi[q[:,i]]=0.
+            elif frac<1: ub.add(0,(q[:,i],1),(g[i],-frac))
     if len(b):
         r = q[:,len(g):]
         ub.add(0,(r,1),(dis,1),(ch,-1),(b,-1))
-        ub.add(0,(r,1),(b,-c.frac))
+        fractions=np.array([limits[x['unit_id']]['max_fraction'] for x in data['Storage']])
+        hi[r[:,fractions==0]]=0.
+        ub.add(0,(r,1),(b,-fractions))
         # Bound start-of-event power and end-of-hour energy. Sustaining
         # an incremental MW for a minute costs at most 1/(60*eta_out) MWh.
         a=1/(60*eta_out)
@@ -1449,7 +1503,8 @@ def add_primary(data, ub, p, ch, dis, energy, q, g, b, cf, floor, initial,
         # For a fixed initial state which might be below the chosen floor,
         # allow only interruption of charging during hour 1. The end bound
         # still requires replenishment. No energy below the floor is sold.
-        uncertain=fixed_start & (initial_mwh < floor*upper[b])
+        required=np.multiply(floor,upper[b],out=np.zeros_like(floor),where=floor>0)
+        uncertain=fixed_start & (initial_mwh < required)
         for j in range(len(b)):
             if uncertain[j]:
                 ub.add(0,(r[0,j],1),(dis[0,j],1),(ch[0,j],-1))
@@ -1521,7 +1576,7 @@ def primary_banded(cost,lo,hi,A,a,U,d,eliminated,k,p,ch,dis,energy,flow,theta,q,
     # Signed injection in the discharge column. The separate charge-power
     # inequality below replaces the original mode-specific sign constraints.
     lower=np.r_[np.arange(k),p.ravel(),q.ravel()]
-    upper=np.r_[np.arange(k),q[hi[q]==0]]
+    upper=np.r_[np.flatnonzero(np.isfinite(hi[:k])),q[hi[q]==0]]
     G=sp.vstack([U@tr,-tr[lower],tr[upper],-tr[dis.ravel()]-sp.kron(
         np.ones((hours,1)),tr[ng:ng+nb],format='csr')],format='csr')
     h=np.r_[d-U@x0,x0[lower]-lo[lower],hi[upper]-x0[upper],x0[dis.ravel()]]/1e3
@@ -1537,11 +1592,14 @@ def primary_banded(cost,lo,hi,A,a,U,d,eliminated,k,p,ch,dis,energy,flow,theta,q,
         f/=norm
         if np.linalg.matrix_rank(E)<len(f):
             raise ValueError('Remove redundant equality targets or select the direct LP solver.')
-    # Every reduced variable has a finite engineering bound, in GW or GWh.
+    # No upper row for an unlimited battery. For certification alone, any
+    # plan cheaper than the current objective has finite battery MW because
+    # the investment price is positive and other costs are nonnegative.
     avail=cf*hi[:ng]
     power=hi[ng:ng+nb]
     store=np.broadcast_to(power,energy.shape)
-    hourly=np.column_stack([avail[:,:-1],store*duration,avail,store])
+    reserve=np.minimum(np.column_stack([avail,store]),hi[q])
+    hourly=np.column_stack([avail[:,:-1],store*duration,reserve])
     lower=np.r_[lo[:k],np.zeros(width-k)]/1e3
     upper=np.r_[hi[:k],hourly.ravel()]/1e3
     # Zero availability pins both generation and upward power at zero.
@@ -1556,7 +1614,22 @@ def primary_banded(cost,lo,hi,A,a,U,d,eliminated,k,p,ch,dis,energy,flow,theta,q,
             raise ValueError('Fixed zero output contradicts a planning constraint')
         G,h=G[rows],h[rows]
         C,E=C[keep],E[:,keep]
-    box=(lower[keep],upper[keep],offset/1e6,gap)
+    box_upper=upper[keep]
+    if np.isinf(power).any():
+        idx=np.flatnonzero(np.isinf(power))
+        prices=cost[ng+idx]/1e3  # million USD per GW
+        committed=cost[:k]@lower[:k]/1e3
+        def box_upper(objective):
+            limits=upper.copy()
+            # The capacity and all its hourly variables share this valid bound.
+            bound=lower[ng+idx]+max(objective-committed,0.)/prices
+            limits[ng+idx]=bound
+            hours_view=limits[k:].reshape(hours,stride)
+            hours_view[:,ng-1+idx]=duration[idx]*bound
+            cols=stride-nb+idx
+            hours_view[:,cols]=np.minimum(hours_view[:,cols],bound)
+            return limits[keep]
+    box=(lower[keep],box_upper,offset/1e6,gap)
     y=np.zeros(width)
     y[keep],cert=solve_reduced(C,G,h,E,f,k,cost@x0/1e6,timeout,box)
     x=tr@(1000*y)+x0
@@ -1600,6 +1673,48 @@ def primary_trace(c, loss, mass, damp, gov, fast):
     return trace,c.hz-peak
 
 
+def controller_sensitivity(c,frames,cap,ids,sg,inv,ceiling,L,U,A,K,H,Q):
+    """Minimize the common per-unit IBR ceiling for a fixed plan and governor schedule.
+
+    A single allocation must cover every trip in each hour. The condition
+    N*H <= R*T*K has no IBR term and was already checked in check_primary.
+    Keep the procured allocation and its frequency trace unchanged.
+    """
+    names=np.asarray(['upward_mw','rocof','nadir','steady','governor_envelope'])
+    terms=np.stack([L-U,L-c.R*A,L-c.N*K,L-c.S*(K+H),c.N*(H-K)],axis=-1)
+    row=np.arange(len(L))
+    trip,rule=np.unravel_index(terms.reshape(len(L),-1).argmax(axis=1),terms.shape[1:])
+    demand=np.maximum(terms[row,trip,rule],0.)
+    available=np.maximum(ceiling[:,inv],0.)
+    if np.any(available.sum(axis=1)<demand-1e-5):
+        raise RuntimeError('Inverter limits cannot cover the fixed-dispatch reserve requirement')
+    # The deliverable sum is monotone in the common ceiling alpha.
+    lower=np.zeros_like(demand)
+    upper=(demand>0).astype(float)
+    for _ in range(48):
+        mid=(lower+upper)/2
+        enough=np.minimum(available,mid[:,None]*cap[inv]).sum(axis=1)>=demand-1e-8
+        upper=np.where(enough,mid,upper)
+        lower=np.where(enough,lower,mid)
+    allocation=np.minimum(available,upper[:,None]*cap[inv])
+    if np.any(allocation.sum(axis=1)[:,None,None]<terms-1e-5):
+        raise RuntimeError('Reallocated IBR response violates a contingency constraint')
+    time=frames['dispatch'].index
+    m=upper*c.hz/c.R
+    gain=upper*c.hz/c.S
+    frames['controller_check']=pd.DataFrame(dict(scheduled_ibr_mw=Q,minimum_ibr_mw=demand,
+        excess_ibr_mw=np.maximum(Q-demand,0.),critical_trip=np.where(demand>0,ids[sg[trip]],''),
+        criterion=np.where(demand>0,names[rule],''),paired_fraction=upper,
+        virtual_m_s=m,virtual_inverse_droop=gain),index=time)
+    if len(inv):
+        frames['minimum_ibr_reserve']=pd.DataFrame(allocation,index=time,columns=ids[inv])
+    j=int(np.argmax(upper))
+    return dict(scope='Fixed investment, dispatch and governor schedule. Reallocate inverter response only.',
+        median_m_s=float(np.median(m)),p95_m_s=float(np.percentile(m,95)),max_m_s=float(m[j]),
+        max_inverse_droop=float(gain[j]),max_hour=int(time[j]) if upper[j]>0 else None,
+        max_trip=ids[sg[trip[j]]] if upper[j]>0 else None,hours_above_90pct=int((upper>.9).sum()))
+
+
 def check_primary(data,scenario,frames,summary):
     """Rebuild reserve envelopes and continuum bounds from the exported schedules."""
     c=primary_controls(data)
@@ -1616,6 +1731,7 @@ def check_primary(data,scenario,frames,summary):
     q=frames['reserve'].to_numpy()
     if not (np.isfinite(q).all() and np.isfinite(x).all()):
         raise RuntimeError('Nonfinite primary response schedule')
+    limits=inverter_limits(data,c)
     ceiling=np.zeros_like(q)
     prof=pd.DataFrame(data['Profiles'])
     for i,r in enumerate(data['Generators']):
@@ -1623,7 +1739,7 @@ def check_primary(data,scenario,frames,summary):
         if kinds[i]=='sync':
             ceiling[:,i]=np.minimum(ava-x[:,i],c.governor*x[:,i])
         if kinds[i]=='ibr':
-            ceiling[:,i]=np.minimum(ava-x[:,i],c.frac*cap[i])
+            ceiling[:,i]=np.minimum(ava-x[:,i],limits[ids[i]]['max_fraction']*cap[i])
     for j,r in enumerate(data['Storage']):
         i=G+j
         floor=cap[i]*r['duration_h']*r['soc_floor']
@@ -1633,7 +1749,7 @@ def check_primary(data,scenario,frames,summary):
         start=np.r_[initial,energy[:-1]]
         start_mw=60*(start-floor)*r['discharge_eff']-x[:,i]
         if initial<floor: start_mw[0]=-x[0,i]
-        ceiling[:,i]=np.minimum.reduce([cap[i]-x[:,i], np.full(T,cap[i]*c.frac),start_mw,
+        ceiling[:,i]=np.minimum.reduce([cap[i]-x[:,i], np.full(T,cap[i]*limits[ids[i]]['max_fraction']),start_mw,
                                         60*(energy-floor)*r['discharge_eff']])
     violation=max(0.,float((q-ceiling).max()),float(-q.min()))
     if violation>1e-5:
@@ -1677,7 +1793,20 @@ def check_primary(data,scenario,frames,summary):
     frames['hourly']['ibr_reserve_mw']=Q
     frames['hourly']['sg_reserve_mw']=q[:,sg].sum(axis=1)
     frames['hourly']['largest_sg_loss_mw']=x.max(axis=1)
-    result=dict(scope='Single dispatched synchronous outages. Aggregate, 60 s upward response. No AC network or ANDES certification.',
+    sensitivity=controller_sensitivity(c,frames,cap,ids,sg,inv,ceiling,x,U,A,K,H,Q)
+    unspecified=[u for u in ids[inv] if not limits[u]['both_specified']]
+    if len(inv):
+        devices=pd.DataFrame.from_dict(limits,orient='index').rename_axis('unit_id')
+        devices['max_scheduled_m_s']=frames['virtual_m_s'].max()
+        devices['max_scheduled_inverse_droop']=frames['virtual_inverse_droop'].max()
+        for value,limit in [('max_scheduled_m_s','ibr_m_max_s'),
+                            ('max_scheduled_inverse_droop','ibr_inverse_droop_max')]:
+            supplied=devices[limit].notna() & (devices.index.map(fleet.capacity_mw)>1e-6)
+            if (devices.loc[supplied,value]>devices.loc[supplied,limit]+1e-4).any():
+                raise RuntimeError('Scheduled machine gain exceeds '+limit)
+        frames['inverter_limits']=devices
+    result=dict(controller_sensitivity=sensitivity,incomplete_ibr_limits=unspecified,
+        scope='Single dispatched synchronous outages. Aggregate, 60 s upward response. No AC network or ANDES certification.',
         hours=T,active_hours=int(active.any(axis=1).sum()),outages_tested=len(events),failed_outages=0,
         max_envelope_violation_mw=violation,minimum_all_constraints_mw=float(margins.min()),
         worst_rocof_bound_hz_s=events.rocof_bound_hz_s.max(),lowest_nadir_bound_hz=events.nadir_lower_hz.min(),
@@ -1689,6 +1818,9 @@ def check_primary(data,scenario,frames,summary):
                    lowest_nadir_bound_hz=result['lowest_nadir_bound_hz'],lowest_steady_hz=result['lowest_steady_hz'])
     f=data['Frequency'][0]
     at=(f.get('hour') or summary['peak_hour'])-1
+    sensitivity['selected_hour_minimum_ibr_mw']=float(frames['controller_check'].minimum_ibr_mw.iloc[at])
+    summary.update(ibr_limits_incomplete=len(unspecified),
+        required_common_m_s=sensitivity['max_m_s'],required_common_inverse_droop=sensitivity['max_inverse_droop'])
     trip=scenario.get('trip') or f['trip']
     if trip in ('largest','largest_capacity'):
         candidates=np.where(active[at])[0]
@@ -1780,7 +1912,11 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4,primary=False,direct=F
     w=study['annual_hours']/T
     old=col(records,'existing_mw')
     lower=old+np.array([r.get('min_new_mw',0) for r in records])
-    upper=old+col(records,'max_new_mw')
+    upper=old+np.array([np.inf if r['max_new_mw'] is None else r['max_new_mw'] for r in records])
+    # A finite fleet limit also bounds every site with a blank site maximum.
+    if scenario['storage_max_mw'] is not None:
+        for j,r in enumerate(stores):
+            if r['max_new_mw'] is None: upper[G+j]=scenario['storage_max_mw']
     capital=col(records,'annual_usd_mw')
     mc=col(gens,'variable_usd_mwh')
     duration=col(stores,'duration_h')
@@ -1877,7 +2013,8 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4,primary=False,direct=F
     bound=None
     status='optimal'
     if (primary and not direct and T>336 and G>=2 and S and L and 2*(G+S)+S<=40
-            and np.all(eta_in==1) and np.all(eta_out==1) and scenario['basis']=='capacity'):
+            and np.all(eta_in==1) and np.all(eta_out==1) and scenario['basis']=='capacity'
+            and np.all(np.isfinite(upper[b]) | (capital[b]>0))):
         res,cert=primary_banded(cost,lo,hi,A,a,U,d,eliminated,k,p,ch,dis,energy,flow,theta,q,
                                u,v,gb,sb,susceptance,demand,initial,initial_mwh,duration,cf,old@capital,gap,timeout)
         engine=cert['engine']
@@ -1913,6 +2050,38 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4,primary=False,direct=F
                 engine='HiGHS LP bounds with exclusive battery modes'
                 status='feasible_bounded'
                 conflict=False
+    if conflict and not np.isfinite(upper[b]).all():
+        # Without a site upper bound a big-M mode constraint is invalid.
+        # Branch directly on simultaneous flows. Each LP fixes a charging
+        # or discharging variable to zero and preserves unlimited investment.
+        engine='HiGHS LP branches with exclusive battery modes'
+        pending=[((),res)]
+        best=None
+        while pending:
+            fixed_zero,node=pending.pop()
+            if node is None:
+                remaining=timeout-(time.monotonic()-start)
+                if remaining<=0: raise RuntimeError(engine+' time limit exceeded')
+                node_hi=hi.copy()
+                node_hi[list(fixed_zero)]=0.
+                node=linprog(cost/1000,U,d,A,a,np.c_[lo,node_hi],method='highs',
+                             options={'time_limit':remaining})
+                if node.status==2: continue
+                if not node.success: raise RuntimeError(engine+' failed. '+node.message)
+                if lossless.any():
+                    cancel=np.minimum(node.x[ch[:,lossless]],node.x[dis[:,lossless]])
+                    node.x[ch[:,lossless]]-=cancel
+                    node.x[dis[:,lossless]]-=cancel
+            if best is not None and node.fun>=best.fun: continue
+            overlap=np.minimum(node.x[ch],node.x[dis])
+            if overlap.max()<=1e-7:
+                best=node
+                continue
+            t,j=np.unravel_index(overlap.argmax(),overlap.shape)
+            for col in (ch[t,j],dis[t,j]):
+                pending.append((fixed_zero+(int(col),),None))
+        if best is None: raise RuntimeError(engine+' is infeasible')
+        res,bound,conflict=best,None,False
     if conflict:
         # A binding energy target or free curtailment can otherwise reward losses.
         z=np.arange(size,size+T*S).reshape(T,S)
@@ -2010,7 +2179,8 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4,primary=False,direct=F
     solver=dict(engine=engine,status=status,seconds=time.monotonic()-start,
                 lower_bound_usd_year=bound,relative_cost_gap=rel,requested_gap=gap)
     if cert: solver['certificate']=cert
-    summary.update(solver_status=status,relative_cost_gap=rel)
+    summary.update(solver_status=status,relative_cost_gap=rel,storage_max_mw=scenario['storage_max_mw'],
+                   storage_sites_without_max=sum(r['max_new_mw'] is None for r in stores))
     return summary,frames,checks,solver,oper
 
 
@@ -2884,7 +3054,7 @@ def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,and
         raw.update(patch)
     data=validate_grid(raw)
     if primary:
-        primary_controls(data)
+        caps=inverter_limits(data,primary_controls(data))
         require(not template and (andes_path is None or str(andes_path)=='off'),
                 'Hourly primary response uses scheduled gains. Separate ANDES parameters need a separate study.')
     if template:
@@ -2903,9 +3073,16 @@ def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,and
         rows={k:len(v) for k,v in data.items()},scenarios=[r['name'] for r in data['Scenarios']],
         overridden=list(patch) if override else [])
     if primary:
+        missing=[u for u,v in caps.items() if not v['both_specified']]
         identity.update(primary_response=True,reserve_duration_s=60,
+                        inverter_limits=caps,incomplete_ibr_limits=missing,
+                        equipment_review=('Missing inverter ceilings. Treat gains as design requirements.'
+                            if missing else 'Specified limits applied. Hardware behavior requires separate validation.'),
                         contingency_set='all hourly synchronous generator losses',
                         simulation='aggregate only, no automatic ANDES companion')
+    elif any(r.get(k) is not None for r in data['Generators']+data['Storage']
+             for k in ('ibr_m_max_s','ibr_inverse_droop_max')):
+        identity['warning']='Unit inverter ceilings apply only with --primary-response.'
     if andes_path:
         identity.update(andes_parameters_sha256=digest,parameter_source=d['parameters'],
                         andes_timing=d['timing'])
@@ -3082,7 +3259,7 @@ def main():
         if cmd=='demo':
             cfg=[dict(name='PV50',hours=48,target_pct=50,screen={})]
         elif cmd=='paper':
-            cfg=[dict(name=f'PV{i}',hours=8760,target_pct=i,screen={'trip':'gen_5'} if i==30 else {}) for i in (30,40,50)]
+            cfg=[dict(name=f'PV{i}',hours=8760,target_pct=i,storage_max_mw=2600,storage_site_limits='notebook',screen={'trip':'gen_5'} if i==30 else {}) for i in (30,40,50)]
         elif args.config:
             if any(x is not None for x in (args.pv,args.hours,args.start,args.load_factor)):
                 raise ValueError('Use a complete --config or specify direct study options separately.')

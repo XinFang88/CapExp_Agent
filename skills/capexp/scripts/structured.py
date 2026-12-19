@@ -109,9 +109,9 @@ def newton_solver(G,GT,D,E,k):
     return solve
 
 
-def certificate(C,G,h,E,f,x,base,seconds=120):
+def certificate(C,G,h,E,f,x,base,seconds=120,window=1e-5):
     if seconds<=0: return None
-    active=(h-G@x)<1e-5
+    active=(h-G@x)<window
     dual_matrix=sp.hstack([G[active].T,E.T],format='csc')
     cost=np.r_[h[active],f]
     bounds=np.zeros((len(cost),2))
@@ -134,7 +134,21 @@ def certificate(C,G,h,E,f,x,base,seconds=120):
 def solve(s,arrays,timeout=1800):
     start=time.monotonic()
     C,G,h,E,f,k,T,x0=reduce_schedule(s,arrays)
-    y,cert=solve_reduced(C,G,h,E,f,k,arrays[0]@x0/1e6,timeout-(time.monotonic()-start))
+    base=arrays[0]@x0/1e6
+    try:
+        y,cert=solve_reduced(C,G,h,E,f,k,base,timeout-(time.monotonic()-start))
+    except (RuntimeError,ArithmeticError,np.linalg.LinAlgError) as exc:
+        # Near degeneracy can prevent the final normal equation factorization
+        # or dual fit. Solve the same reduced program directly within budget.
+        left=timeout-(time.monotonic()-start)
+        if left<=0: raise
+        r=linprog(C,G,h,E if len(f) else None,f if len(f) else None,bounds=(None,None),
+                  method='highs-ipm',options={'time_limit':left,'primal_feasibility_tolerance':1e-9,
+                    'dual_feasibility_tolerance':1e-9,'ipm_optimality_tolerance':1e-10})
+        if not r.success: raise RuntimeError('Reduced HiGHS LP failed. '+r.message) from exc
+        y=r.x
+        cert=dict(engine='HiGHS IPM on reduced LP',status='optimal',iterations=r.nit,
+                  objective_usd=(r.fun+base)*1e6,fallback_reason=str(exc))
     return T@(y*1000)+x0,cert
 
 
@@ -165,6 +179,7 @@ def solve_reduced(C,G,h,E,f,k,base,timeout,box=None):
         # This gives a lower bound even when stationarity is not exact.
         if box is not None and err<1e-9 and z.min()>=0:
             lower,upper,reference,tolerance=box
+            if callable(upper): upper=upper(obj)
             bound=dual+np.minimum(rd*lower,rd*upper).sum()
             usd_gap=(obj-bound)*1e6
             if -.01<=usd_gap<=max(.03,tolerance*abs(obj-reference)*1e6):
@@ -180,7 +195,11 @@ def solve_reduced(C,G,h,E,f,k,base,timeout,box=None):
         # Use a separate HiGHS dual solve. Fixing omitted multipliers to zero
         # gives a valid full LP dual whenever stationarity is satisfied.
         if box is None and err<1e-9 and (mu<2e-10 or gap<.0001):
-            cert=certificate(C,G,h,E,f,x,base,timeout-(time.monotonic()-start))
+            # Near a degenerate solution, a very narrow active set can miss
+            # multipliers on nearly tight constraints. Widen only the dual
+            # search. Primal feasibility and the cost-gap test stay unchanged.
+            cert=certificate(C,G,h,E,f,x,base,timeout-(time.monotonic()-start),
+                             window=1e-3 if mu<1e-11 else 1e-5)
             if cert is not None:
                 cert.update(iterations=it,scaled_primal_max=err)
                 return x,cert

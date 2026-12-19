@@ -8,7 +8,7 @@ import scipy
 from frequency import Controls,evaluate
 from system_input import read_file,validate,require
 from network_lp import optimize_system
-from primary import primary_controls,check_primary
+from primary import primary_controls,check_primary,inverter_limits
 from tds_report import write_dynamic_report
 from topology import layout,write_topology_scenario,write_topology_report
 from dynamics import dynamics_template,dynamics_config,event_controls,run_dynamics
@@ -29,7 +29,7 @@ def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,and
         raw.update(patch)
     data=validate(raw)
     if primary:
-        primary_controls(data)
+        caps=inverter_limits(data,primary_controls(data))
         require(not template and (andes_path is None or str(andes_path)=='off'),
                 'Hourly primary response uses scheduled gains. Separate ANDES parameters need a separate study.')
     if template:
@@ -48,9 +48,16 @@ def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,and
         rows={k:len(v) for k,v in data.items()},scenarios=[r['name'] for r in data['Scenarios']],
         overridden=list(patch) if override else [])
     if primary:
+        missing=[u for u,v in caps.items() if not v['both_specified']]
         identity.update(primary_response=True,reserve_duration_s=60,
+                        inverter_limits=caps,incomplete_ibr_limits=missing,
+                        equipment_review=('Missing inverter ceilings. Treat gains as design requirements.'
+                            if missing else 'Specified limits applied. Hardware behavior requires separate validation.'),
                         contingency_set='all hourly synchronous generator losses',
                         simulation='aggregate only, no automatic ANDES companion')
+    elif any(r.get(k) is not None for r in data['Generators']+data['Storage']
+             for k in ('ibr_m_max_s','ibr_inverse_droop_max')):
+        identity['warning']='Unit inverter ceilings apply only with --primary-response.'
     if andes_path:
         identity.update(andes_parameters_sha256=digest,parameter_source=d['parameters'],
                         andes_timing=d['timing'])

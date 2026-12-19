@@ -134,6 +134,12 @@ class Checks(unittest.TestCase):
         self.assertAlmostEqual(solver['lower_bound_usd_year'],summary['total_usd_year'])
         self.assertLess(checks['simultaneous_mw'],1e-7)
 
+        obj['Storage'][0]['max_new_mw']=None
+        free,_,checks,solver,_=optimize_system(validate(obj),obj['Scenarios'][0],gap=0)
+        self.assertAlmostEqual(free['storage_mw'],summary['storage_mw'])
+        self.assertLess(checks['simultaneous_mw'],1e-7)
+        self.assertIn('branches',solver['engine'])
+
     def test_no_dissipation_loophole(self):
         obj=single()
         obj['Profiles'][0].update(sun=1)

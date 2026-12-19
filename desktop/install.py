@@ -12,7 +12,7 @@ import tempfile
 import uuid
 import zipfile
 
-VERSION = '0.2.4'
+VERSION = '0.2.5'
 PLUGIN = 'capexp-desktop'
 
 
@@ -195,6 +195,10 @@ def copy_grids(app, folder):
     for src in (app / 'engine/assets').iterdir():
         if src.name.startswith(('CapExp_System_', 'QuickCheck.')) or src.name == 'CapExp_IEEE39_Template.xlsx':
             dest = folder / src.name
+            if (src.name == 'CapExp_IEEE39_Template.xlsx' and dest.exists()
+                    and (dest.is_symlink() or not dest.is_file() or dest.read_bytes() != src.read_bytes())):
+                # Preserve edits and make the revised planning defaults available on upgrade.
+                dest = folder / f'CapExp_IEEE39_{VERSION}.xlsx'
             if not dest.exists():
                 atomic(dest, src.read_bytes())
 

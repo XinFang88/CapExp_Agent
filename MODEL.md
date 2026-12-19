@@ -4,7 +4,7 @@
 
 CapExp constructs a deterministic optimization problem for each scenario. The language model translates the user's objectives into data and explains results. The numerical code builds and solves the constraints. Different scenarios have independent investments. There is no shared first-stage plan or probability weighting across scenarios.
 
-The [original notebook](https://github.com/XinFang88/Capacity_Expansion/blob/3d5898ad38aee178875012140325bded0cf0abe1/Capacity39_final.ipynb) uses PyPSA and Gurobi. The agent separately implements the planning problem. [User grids](skills/capexp/scripts/network_lp.py) use SciPy with HiGHS. The [IEEE benchmark](skills/capexp/scripts/model.py) uses a separate linear program. The [frequency step](skills/capexp/scripts/custom.py) runs after the investment and dispatch decisions.
+The [original notebook](https://github.com/XinFang88/Capacity_Expansion/blob/3d5898ad38aee178875012140325bded0cf0abe1/Capacity39_final.ipynb) uses PyPSA and Gurobi. The agent separately implements the planning problem. [User grids](skills/capexp/scripts/network_lp.py) use a sparse expansion program and a structured solver or HiGHS. The [IEEE benchmark](skills/capexp/scripts/model.py) uses a separate linear program. With `--primary-response`, the grid program schedules upward reserve and enforces aggregate frequency limits while choosing investments and dispatch. The default workflow evaluates the selected trip after planning.
 
 ## 1. Investment and operating cost
 
@@ -17,6 +17,7 @@ The following model applies to an Excel or JSON grid. Let $i,g,s,\ell,t$ index b
 | $\Delta G_g$, $\Delta P_s$, $\Delta F_\ell$ | Added generator capacity, battery power and line rating | MW |
 | $G_g$, $P_s$, $F_\ell$ | Installed generator capacity, battery power and line rating | MW |
 | $p_{gt}$ | Generator dispatch | MW |
+| $q_{it}$ | Upward primary reserve per participating resource in hourly primary mode | MW |
 | $u_{st}$, $v_{st}$ | Battery charging and discharging power | MW |
 | $e_{st}$ | Stored energy at the end of the hour | MWh |
 | $f_{\ell t}$ | Signed line flow | MW |
@@ -29,7 +30,7 @@ $$
 X_a=X_a^0+\Delta X_a,\qquad \Delta X_a^{\min}\leq\Delta X_a\leq\Delta X_a^{\max} .
 $$
 
-The lower addition bound for lines is zero. Generation and storage may have mandatory additions. Retirements are excluded. If duration $\tau_s$ is fixed in hours, storage energy capacity is $E_s=\tau_s P_s$ MWh. Power and energy capacity cannot be sized independently.
+The upper inequality applies only when a maximum is specified. A blank Storage.max_new_mw omits a site ceiling. Zero permits no new MW there. The lower addition bound for lines is zero. Generation and storage may have mandatory additions. Retirements are excluded. If duration $\tau_s$ is fixed in hours, storage energy capacity is $E_s=\tau_s P_s$ MWh. Power and energy capacity cannot be sized independently.
 
 ### Annual objective
 
@@ -99,11 +100,13 @@ $$
 \eta_s^c u_{st}\Delta t\leq E_s-e_{s,t-1},\qquad v_{st}\Delta t/\eta_s^d\leq e_{s,t-1}-\rho_s E_s.
 $$
 
-Charge and discharge are mutually exclusive. With $\overline{P}_s$ the fixed maximum feasible installed power, the exact binary formulation is
+Charge and discharge are mutually exclusive. For a finite installed power ceiling $\overline{P}_s$, the binary formulation is
 
 $$
 0\leq u_{st}\leq\overline{P}_s z_{st},\qquad 0\leq v_{st}\leq\overline{P}_s(1-z_{st}),\qquad z_{st}\in\{0,1\}.
 $$
+
+When a battery has no upper bound, conflicting charge and discharge can be resolved by branching directly on one or the other being zero. Lossless sites can cancel simultaneous flows without changing energy or net injection.
 
 ### Renewable, solar, wind and storage targets
 
@@ -129,7 +132,69 @@ $$
 
 For example, Clean68 requires at least 68% renewable energy, 20% solar energy, 15% wind energy and 15 MW of storage. The solar and wind shares count toward the renewable total.
 
-## 4. IEEE 39-bus benchmark and frequency validation
+### Battery sizing without power ceilings
+
+The editable IEEE 39-bus workbook leaves the site and fleet maxima blank. The optimizer chooses installed MW at buses 38, 32 and 34. Each site retains its minimum of 200 MW and duration of four hours.
+
+$$
+P_s\ge 200,\qquad E_s=4P_s,\qquad \sum_s P_s\ge 600.
+$$
+
+Storage investment costs 140,297.03 USD/MW-year. Each battery starts at 400 MWh and must reach at least 20% of installed energy by the end of hour one. The last hour has a free terminal condition. Stored energy, network limits and operating costs influence sizing.
+
+For the annual primary-response LP, the lower-bound calculation uses a necessary condition for any cheaper plan. Given a candidate cost $C$, minimum capital cost $C_{\min}$ and positive annual site cost $k_s$, such a plan must satisfy
+
+$$
+P_s\le P_s^0+\Delta P_s^{\min}+(C-C_{\min})/k_s.
+$$
+
+This bound applies only when computing the cost certificate. The capacity decision has no imposed upper limit. Historical results retain a separate [capped workbook](cases/ieee39/input_data/CapExp_IEEE39_Capped.xlsx).
+
+## 4. Hourly primary reserve and frequency constraints
+
+For the loss of each dispatched synchronous generator, the same pre-event reserve schedule must satisfy the following conditions in every hour. Suppress time indices. Let $L$ be lost dispatch and $U$ surviving synchronous reserve. Let $Q$ be the sum of upward inverter reserves, including batteries. Exclude the tripped unit from both governor response and synchronous inertia. Let $f_0$ be nominal frequency, $R$ the absolute RoCoF limit, $N$ the nadir drop limit and $S$ the steady drop limit, with $N>S>0$.
+
+### Deliverable upward reserve
+
+Synchronous reserve satisfies $0\le q_g\le\min(a_gG_g-p_g,b_gNp_g/f_0)$ with governor gain $b_g$. Inverter generation requires $q_i+p_i\le a_iG_i$. For battery net injection $p_s=v_s-u_s$, one minute of activation requires
+
+$$
+q_s+p_s\le P_s,\qquad q_s\le60\eta_s^d(e_{st}-\rho_s E_s),\qquad
+q_s+p_s\le60\eta_s^d(e_{s,t-1}-\rho_s E_s).
+$$
+
+When the fixed initial MWh may be below the floor, replace the last constraint in the first hour by $q_s+p_s\le0$. This allows charging interruption while preventing discharge from energy below the floor.
+
+For inverter rating $X_i$, use the tighter of any common and device-specific machine limits. Omit a term when its corresponding limit is blank.
+
+$$
+0\le q_i\le X_i\min(1,M_i^{\max} R/f_0,b_i^{\max} S/f_0),\qquad
+M_i=\frac{f_0q_i}{X_iR},\quad b_i=\frac{f_0q_i}{X_i S}.
+$$
+
+Virtual inertia and droop share one power limiter. Set both coefficients to zero at zero capacity. The objective captures the investment and dispatch cost of providing reserve. There is no reserve bid or controller price.
+
+### Aggregate model and linear inequalities
+
+Use $A=M_g\sum_{\mathrm{surv}}p_g/f_0$ for dispatch-based synchronous inertia and $D=d\sum_i X_i/f_0$ for damping on pre-trip generating and storage MW. Define $K=D+\phi U/N$ and $H_g=(1-\phi)U/N$ using the fast turbine fraction $\phi$. With $z=f_0-f$, delayed governor power $u$ and time constant $T_g$, the controller model is
+
+$$
+A\dot z=L-Kz-u-Q\,\mathrm{clip}(\dot z/R+z/S,0,1),\qquad T_g\dot u=H_gz-u .
+$$
+
+The six sufficient inequalities imposed in the investment LP are
+
+$$
+\begin{aligned}
+L&\le Q+U & L&\le Q+RA \\
+L&\le Q+NK & L&\le Q+S(K+H_g)\\
+NH_g&\le NK+Q & NH_g&\le RT_gK .
+\end{aligned}
+$$
+
+The first four rows cover surviving MW, initial RoCoF, nadir and steady frequency. The final two bound delayed recovery. The [derivation and outputs](skills/capexp/references/primary.md) explain the conservative continuous-time certificate and the separate fixed-dispatch sensitivity. Only the pre-event grid uses DC network equations. Local AC dynamics and inverter current limits require separate verification.
+
+## 5. IEEE 39-bus benchmark and frequency validation
 
 [Compare the three annual plans with the paper](cases/ieee39/) and inspect the reconstructed ANDES results for the same peak-hour schedules.
 
@@ -165,6 +230,6 @@ The optional [hourly primary-response extension](skills/capexp/references/primar
 
 The default economic model does not impose RoCoF, nadir or quasi-steady-state limits during expansion. A separate, optional benchmark constraint can require 60 seconds of battery reserve at peak load. That reserve condition alone cannot certify frequency performance.
 
-After planning, CapExp selects a contingency and estimates inertia and droop requirements. The built-in benchmark uses an aggregate frequency screen. A custom grid with matching parameters can run [ANDES](skills/capexp/references/andes.md) for AC initialization, a generator trip and time-domain checks. If no online synchronous unit survives under the current sizing method, the validation is inconclusive. A failed or incomplete dynamic check does not automatically change the investments.
+In default screening mode, CapExp selects a contingency and estimates inertia and droop requirements. The built-in benchmark uses an aggregate frequency screen. A custom grid with matching parameters can run [ANDES](skills/capexp/references/andes.md) for AC initialization, a generator trip and time-domain checks. If no online synchronous unit survives under the current sizing method, the validation is inconclusive. A failed or incomplete dynamic check does not automatically change the investments.
 
 **Source.** P. Basnet and X. Fang, [Frequency Stability Constrained Capacity Expansion Planning through Virtual Inertia and Droop Capacities Allocation of IBRs](https://ieeexplore.ieee.org/abstract/document/11562562), IEEE/PES T&D, 2026. [DOI 10.1109/TD48022.2026.11562562](https://doi.org/10.1109/TD48022.2026.11562562).

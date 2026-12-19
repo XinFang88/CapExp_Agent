@@ -16,8 +16,29 @@ class Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.grid=read_case()
-        cls.s=Scenario(hours=48)
+        cls.s=Scenario(hours=48,storage_max_mw=2600,storage_site_limits='notebook')
         cls.base=optimize(cls.grid,cls.s)
+
+    def test_dual_search_window(self):
+        from scipy import sparse
+        from structured import certificate
+        # A nearly tight lower bound is essential to certify this solution.
+        args=(-sparse.eye(2,format='csr'),np.zeros(2),np.empty((0,2)),
+              np.empty(0),np.array([.0005,0.]),0.)
+        cost=np.array([.0001,1.])
+        self.assertIsNone(certificate(cost,*args))
+        result=certificate(cost,*args,window=1e-3)
+        self.assertAlmostEqual(result['absolute_gap_usd'],.05)
+        self.assertIsNone(certificate(np.ones(2),*args,window=1e-3))
+
+    def test_storage_optimization(self):
+        s=Scenario(hours=24,storage_min_mw=2800)
+        tech=assets(s)
+        self.assertTrue(np.isposinf(tech.upper.to_numpy()[-3:]).all())
+        self.assertGreaterEqual(optimize(self.grid,s).summary['battery_mw'],2799.9999)
+        with self.assertRaisesRegex(ValueError,'Battery limits'):
+            validate(replace(s,storage_site_limits='notebook'),self.grid)
+        validate(replace(s,storage_max_mw=4000),self.grid)
 
     def test_source(self):
         self.assertEqual(self.grid.incidence.shape,(46,39))

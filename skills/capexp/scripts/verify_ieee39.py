@@ -38,7 +38,7 @@ def benchmark_tables():
         site = [r.Index, str(r.bus)]
         bounds = [0, r.lower, r.upper]
         if r.carrier == 'battery':
-            rows['Storage'].append(site + bounds + [defaults.storage_hours, r.annual, 1, 1,
+            rows['Storage'].append(site + bounds[:2] + [None] + [defaults.storage_hours, r.annual, 1, 1,
                                                     defaults.min_soc_pct/100, None, 400, defaults.terminal])
         else:
             solar = r.carrier == 'solar'
@@ -47,7 +47,10 @@ def benchmark_tables():
     headers = dict(FIELDS, Profiles=['hour', 'load', 'pv'],
                    Storage=FIELDS['Storage'] + ['start_mwh', 'terminal'],
                    Scenarios=FIELDS['Scenarios'] + ['trip'])
-    return {k: [dict(zip(headers[k], row, strict=True)) for row in table] for k, table in rows.items()}
+    grid={k: [dict(zip(headers[k], row, strict=True)) for row in table] for k, table in rows.items()}
+    for row in grid['Generators']+grid['Storage']:
+        row.update(ibr_m_max_s=None,ibr_inverse_droop_max=None)
+    return grid
 
 
 class Workbook(unittest.TestCase):
@@ -102,7 +105,7 @@ class Workbook(unittest.TestCase):
 
     def test_reject_conflicts(self):
         for table, changes in [('Storage', dict(start_soc=.3)), ('Storage', dict(terminal='frre')),
-                               ('Storage', dict(start_mwh=5000)), ('Scenarios', dict(trip='missing')),
+                               ('Storage', dict(start_mwh=5000,max_new_mw=1000)), ('Scenarios', dict(trip='missing')),
                                ('Lines', dict(max_new_mw=0))]:
             with self.subTest(changes=changes):
                 grid = deepcopy(self.grid)

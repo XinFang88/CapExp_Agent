@@ -200,13 +200,14 @@ def capexp_run(system: str, andes: Literal['auto', 'required', 'off'] = 'auto',
 @TOOLS.tool(annotations=CREATE)
 def capexp_benchmark(pv_percent: list[float], hours: int = 168) -> dict:
     """Run the built-in IEEE 39-bus study only when explicitly requested. Give exact solar
-    capacity percentages such as [30,40,50]. The separate benchmark uses an aggregate
+    capacity percentages such as [30,40,50]. The separate benchmark retains the original battery limits and uses an aggregate
     frequency screen. Use capexp_run for actual ANDES simulations on custom systems."""
     check(pv_percent and all(0 <= x <= 100 for x in pv_percent) and 1 <= hours <= 8760,
           'Give percentages from 0 to 100 and 1 to 8760 hours.')
     job = new_job()
     config = job / 'benchmark.json'
-    config.write_text(json.dumps([{'name':f'PV{i+1}', 'hours':hours, 'target_pct':x, 'screen':{}}
+    config.write_text(json.dumps([{'name':f'PV{i+1}', 'hours':hours, 'target_pct':x, 'screen':{},
+                                  'storage_site_limits':'notebook', 'storage_max_mw':2600}
                                   for i,x in enumerate(pv_percent)]), encoding='utf-8')
     return start(['--config', config], job)
 
@@ -274,7 +275,8 @@ def capexp_table(job_id: str, scenario: str,
                  table: Literal['assets','lines','hourly','flows','dispatch','soc','andes_metrics',
                                 'andes_response','andes_frequency','andes_limits','andes_machines','loads','reserve',
                                 'virtual_m_s','virtual_inverse_droop','governor_inverse_droop',
-                                'outages','frequency','response'],
+                                'outages','frequency','response','controller_check','minimum_ibr_reserve',
+                                'inverter_limits'],
                  offset: int = 0, limit: int = 20) -> dict:
     """Read up to 100 rows of one saved planning or ANDES table. Offsets start at zero."""
     from itertools import islice

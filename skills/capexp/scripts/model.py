@@ -27,7 +27,8 @@ class Scenario:
     storage_hours: float = 4.
     min_soc_pct: float = 20.
     storage_min_mw: float = 600.
-    storage_max_mw: float = 2600.
+    storage_max_mw: float | None = None
+    storage_site_limits: str = 'open'
     solar_min_mw: float = 400.
     solar_max_mw: float = 10000.
     wind_min_mw: float = 0.
@@ -83,7 +84,7 @@ def read_case(folder=ROOT/'assets', wind=None):
     return Case(profiles[:,0],profiles[:,1],demand,lines,a,ptdf,hashes,wind)
 
 def validate(s,case):
-    enums=dict(peak_reserve=('off','battery'),resource=('solar','wind','renewable'), relation=('at_least','exact'),
+    enums=dict(storage_site_limits=('open','notebook'),peak_reserve=('off','battery'),resource=('solar','wind','renewable'), relation=('at_least','exact'),
                basis=('capacity','energy'),terminal=('free','restore'),
                layout=('notebook','table1'),slack_cost=('coal','nuclear'),
                minimums=('notebook','flexible'))
@@ -94,7 +95,7 @@ def validate(s,case):
             raise ValueError(f'{field} must be one of {values}')
     for key,val in asdict(s).items():
         if key in enums or key=='name': continue
-        if val is None and key in ('target_pct','solar_pct','wind_pct','wind_annual_cost',
+        if val is None and key in ('storage_max_mw','target_pct','solar_pct','wind_pct','wind_annual_cost',
                                     'storage_annual_cost','solar_annual_cost'): continue
         if type(val) not in (int,float) or not np.isfinite(val) or val<0:
             raise ValueError(f'{key} must be finite and nonnegative')
@@ -104,12 +105,14 @@ def validate(s,case):
         raise ValueError('Use whole hours within 0..8759 and a bus ID from 1 through 39')
     if not 0<s.load_multiplier or not 0<s.storage_hours or s.line_floor_mva>2000:
         raise ValueError('Positive demand and duration required. Line floor must be at most 2000 MVA.')
-    if s.storage_hours!=4 and s.storage_annual_cost is None and s.storage_max_mw>0:
+    if s.storage_hours!=4 and s.storage_annual_cost is None and s.storage_max_mw!=0:
         raise ValueError('Specify storage_annual_cost in $/MW-year for this duration. The original cost is for four hours.')
-    for item,minimum,maximum in [('storage',600,2600),('solar',400,10000)]:
-        lo,hi=getattr(s,item+'_min_mw'),getattr(s,item+'_max_mw')
-        if lo>hi or hi>maximum or (s.minimums=='notebook' and hi<minimum):
-            raise ValueError(f'Inconsistent {item} bounds. Fleet maximum {maximum} MW, notebook floor {minimum} MW. Flexible mode removes site floors for PV and batteries.')
+    ceiling=np.inf if s.storage_max_mw is None else s.storage_max_mw
+    if s.storage_site_limits=='notebook': ceiling=min(ceiling,2600.)
+    if ceiling<max(s.storage_min_mw,600 if s.minimums=='notebook' else 0):
+        raise ValueError('Battery limits cannot accommodate the requested minimum')
+    if s.solar_min_mw>s.solar_max_mw or s.solar_max_mw>10000 or (s.minimums=='notebook' and s.solar_max_mw<400):
+        raise ValueError('Inconsistent solar bounds. Fleet maximum 10000 MW, notebook floor 400 MW.')
     if s.wind_min_mw>s.wind_max_mw:
         raise ValueError('Wind minimum exceeds maximum.')
     if not s.wind_max_mw and (s.wind_pct or (s.resource=='wind' and s.target_pct)):
@@ -129,7 +132,7 @@ def validate(s,case):
             raise ValueError('Exact renewable share must equal solar plus wind.')
     # Necessary peak adequacy check, intentionally optimistic about storage energy.
     sl=slice(s.start,s.start+s.hours)
-    supply=5999+s.storage_max_mw+s.solar_max_mw*case.pv[sl]
+    supply=5999+ceiling+s.solar_max_mw*case.pv[sl]
     if s.wind_max_mw: supply=supply+s.wind_max_mw*case.wind[sl]
     gap=s.load_multiplier*case.demand.sum()*case.load[sl]-supply
     if gap.max()>1e-6:
@@ -147,7 +150,8 @@ def assets(s):
     if s.wind_max_mw>0:
         g.append(('wind_1',s.wind_bus,'wind',s.wind_min_mw,s.wind_max_mw,s.wind_annual_cost,0))
     buses=[38,32,34] if s.layout=='notebook' else [38,30,32]
-    bat=[('Storage_'+str(i+1),b,'battery',200,1000 if i==0 else 800,140297.03*s.storage_cost_factor,0)
+    site_max=(1000.,800.,800.) if s.storage_site_limits=='notebook' else (np.inf,)*3
+    bat=[('Storage_'+str(i+1),b,'battery',200,site_max[i],140297.03*s.storage_cost_factor,0)
          for i,b in enumerate(buses)]
     table=pd.DataFrame(g+bat,columns=['name','bus','carrier','lower','upper','annual','variable']).set_index('name')
 
@@ -232,7 +236,7 @@ def matrices(case,s):
         else:
             limit(-r,-z)
     for idx,lo,hi in [(np.arange(4),s.solar_min_mw,s.solar_max_mw),(np.arange(g,n),s.storage_min_mw,s.storage_max_mw)]:
-        limit(row(idx,1),hi)
+        if hi is not None: limit(row(idx,1),hi)
         limit(row(idx,-1),-lo)
     cap=np.broadcast_to(np.arange(n),(t,n))
     limit(stack(np.c_[p[:,:g].ravel(),cap[:,:g].ravel()],np.c_[np.ones(t*g),-avail.ravel()]))

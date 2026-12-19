@@ -2,7 +2,9 @@
 
 [Planning equations](MODEL.md) · [Workflow](README.md#workflow) · [Frequency model PDF](docs/CapExp_Frequency_Model.pdf) · [Worked example](#6-worked-example)
 
-For frequency limits inside the expansion model see [hourly upward reserve and virtual control scheduling](skills/capexp/references/primary.md). The `--primary-response` option uses a shared inverter limiter and conservative linear bounds for every dispatched synchronous outage. This page describes the separate default post-planning workflow.
+For frequency limits inside the expansion model see [hourly upward reserve and virtual control scheduling](skills/capexp/references/primary.md). The `--primary-response` option uses a shared inverter limiter and conservative linear bounds for every dispatched synchronous outage. Under this option, the [planning model](MODEL.md) chooses battery power without site or fleet ceilings in the current IEEE template. It applies the tighter of device and system gain limits when supplied. The hourly controller sensitivity holds investment, dispatch and governor response fixed, then computes the lowest common gain ceiling that can still deliver the required inverter MW. Compare `controller_check.csv` with the actual `reserve.csv` schedule and `inverter_limits.csv`. Unspecified equipment ratings require independent validation.
+
+The remainder of this page describes the default post-planning workflow.
 
 The [Basnet and Fang paper](https://doi.org/10.1109/TD48022.2026.11562562) sizes inverter support **after capacity expansion**. Section III gives the frequency response and stability limits. Section IV applies equal machine settings so larger inverters contribute more. CapExp keeps the investment plan fixed during this assessment.
 

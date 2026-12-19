@@ -24,6 +24,24 @@ python cases/ieee39/audit_primary.py secured
 
 The optional last command uses a C compiler named cc to replay every active synchronous outage for 60 seconds at a 0.02 s step. It uses the original workbook limits and turbine model and writes replay.csv. The planning command already checks the continuous bounds, reserve envelopes and selected event.
 
+### Optimized four-hour battery capacity
+
+The editable workbook leaves both the system ceiling and each battery site's maximum blank. Each site retains its 200 MW minimum and 400 MWh starting energy. The same annual price, 20% energy floor, hourly data and frequency limits apply to both runs. Savings are measured against the **capped primary-response** case.
+
+| PV | Bus 38 MW | Bus 32 MW | Bus 34 MW | Fleet MW | Energy MWh | Cost $M/yr | Saved $M/yr |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 30% | 675.42 | 1,141.41 | 791.62 | 2,608.45 | 10,433.82 | 2,970.059 | 0.167 |
+| 40% | 500.04 | 1,203.49 | 1,061.86 | 2,765.39 | 11,061.56 | 2,972.953 | 3.939 |
+| 50% | 486.98 | 1,192.66 | 1,207.93 | 2,887.58 | 11,550.31 | 2,983.769 | 19.822 |
+
+[Annual comparison and frequency checks](results/optimized_storage.csv) cover 8,760 hours per scenario. The largest relative cost gap is 0.000415%. All 89,471 aggregate loss replays pass the 0.5 Hz/s, 59.5 Hz nadir and 59.8 Hz steady limits. Minimum replay frequencies are 59.6448, 59.6849 and 59.7114 Hz. PV50 has 40 hours with no synchronous loss above the 0.001 MW reporting threshold.
+
+The highest virtual inertia coefficient and inverse droop still approach 120 s and 300 when reallocating inverter reserve at fixed dispatch. Enter actual gain limits in the Generators and Storage sheets and rerun before evaluating device feasibility. These results omit inverter outages and local AC dynamics.
+
+### Original capped comparison
+
+Repeat the commands above with [CapExp_IEEE39_Capped.xlsx](input_data/CapExp_IEEE39_Capped.xlsx) to restore the published study's site limits and 2,600 MW total. This table compares energy-only plans with hourly reserve under those limits.
+
 | PV | Baseline $M/yr | With reserve $M/yr | Change | Events | Min replay Hz | Min steady Hz |
 |---|---:|---:|---:|---:|---:|---:|
 | 30% | 2,863.07 | 2,970.23 | +3.74% | 29,882 | 59.6445 | 59.8000 |

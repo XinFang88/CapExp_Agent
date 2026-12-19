@@ -78,8 +78,17 @@ class DesktopTest(unittest.TestCase):
             self.assertEqual(self.cfg.read_text(),raw)
         path = self.study/'Inputs/QuickCheck.json'
         path.write_text('local edits')
+        book = path.parent / 'CapExp_IEEE39_Template.xlsx'
+        original = book.read_bytes()
+        book.write_bytes(b'edited workbook')
         install.copy_grids(self.app, self.study/'Inputs')
         self.assertEqual(path.read_text(),'local edits')
+        self.assertEqual(book.read_bytes(), b'edited workbook')
+        updated = path.parent / f'CapExp_IEEE39_{install.VERSION}.xlsx'
+        self.assertEqual(updated.read_bytes(), original)
+        updated.write_bytes(b'more edits')
+        install.copy_grids(self.app, self.study/'Inputs')
+        self.assertEqual(updated.read_bytes(), b'more edits')
 
     def test_update(self):
         old = self.app.parent / '0.2.0'
@@ -143,6 +152,9 @@ class DesktopTest(unittest.TestCase):
                 self.assertEqual(secured['comparison'][0]['primary']['failed_outages'],0)
                 reserve = await call(s,'capexp_table',job_id=task['job_id'],scenario='Reference',table='reserve')
                 self.assertTrue(reserve['rows'])
+                for table in ('inverter_limits','controller_check','minimum_ibr_reserve'):
+                    answer=await call(s,'capexp_table',job_id=task['job_id'],scenario='Reference',table=table)
+                    self.assertTrue(answer['rows'])
                 grid = self.study/'Inputs/Example.json'
                 shutil.copyfile(self.study/'Inputs/QuickCheck.json',grid)
                 await call(s,'capexp_parameters',system=grid.name)

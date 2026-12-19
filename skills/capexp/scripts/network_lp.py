@@ -64,7 +64,11 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4,primary=False,direct=F
     w=study['annual_hours']/T
     old=col(records,'existing_mw')
     lower=old+np.array([r.get('min_new_mw',0) for r in records])
-    upper=old+col(records,'max_new_mw')
+    upper=old+np.array([np.inf if r['max_new_mw'] is None else r['max_new_mw'] for r in records])
+    # A finite fleet limit also bounds every site with a blank site maximum.
+    if scenario['storage_max_mw'] is not None:
+        for j,r in enumerate(stores):
+            if r['max_new_mw'] is None: upper[G+j]=scenario['storage_max_mw']
     capital=col(records,'annual_usd_mw')
     mc=col(gens,'variable_usd_mwh')
     duration=col(stores,'duration_h')
@@ -161,7 +165,8 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4,primary=False,direct=F
     bound=None
     status='optimal'
     if (primary and not direct and T>336 and G>=2 and S and L and 2*(G+S)+S<=40
-            and np.all(eta_in==1) and np.all(eta_out==1) and scenario['basis']=='capacity'):
+            and np.all(eta_in==1) and np.all(eta_out==1) and scenario['basis']=='capacity'
+            and np.all(np.isfinite(upper[b]) | (capital[b]>0))):
         res,cert=primary_banded(cost,lo,hi,A,a,U,d,eliminated,k,p,ch,dis,energy,flow,theta,q,
                                u,v,gb,sb,susceptance,demand,initial,initial_mwh,duration,cf,old@capital,gap,timeout)
         engine=cert['engine']
@@ -197,6 +202,38 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4,primary=False,direct=F
                 engine='HiGHS LP bounds with exclusive battery modes'
                 status='feasible_bounded'
                 conflict=False
+    if conflict and not np.isfinite(upper[b]).all():
+        # Without a site upper bound a big-M mode constraint is invalid.
+        # Branch directly on simultaneous flows. Each LP fixes a charging
+        # or discharging variable to zero and preserves unlimited investment.
+        engine='HiGHS LP branches with exclusive battery modes'
+        pending=[((),res)]
+        best=None
+        while pending:
+            fixed_zero,node=pending.pop()
+            if node is None:
+                remaining=timeout-(time.monotonic()-start)
+                if remaining<=0: raise RuntimeError(engine+' time limit exceeded')
+                node_hi=hi.copy()
+                node_hi[list(fixed_zero)]=0.
+                node=linprog(cost/1000,U,d,A,a,np.c_[lo,node_hi],method='highs',
+                             options={'time_limit':remaining})
+                if node.status==2: continue
+                if not node.success: raise RuntimeError(engine+' failed. '+node.message)
+                if lossless.any():
+                    cancel=np.minimum(node.x[ch[:,lossless]],node.x[dis[:,lossless]])
+                    node.x[ch[:,lossless]]-=cancel
+                    node.x[dis[:,lossless]]-=cancel
+            if best is not None and node.fun>=best.fun: continue
+            overlap=np.minimum(node.x[ch],node.x[dis])
+            if overlap.max()<=1e-7:
+                best=node
+                continue
+            t,j=np.unravel_index(overlap.argmax(),overlap.shape)
+            for col in (ch[t,j],dis[t,j]):
+                pending.append((fixed_zero+(int(col),),None))
+        if best is None: raise RuntimeError(engine+' is infeasible')
+        res,bound,conflict=best,None,False
     if conflict:
         # A binding energy target or free curtailment can otherwise reward losses.
         z=np.arange(size,size+T*S).reshape(T,S)
@@ -294,5 +331,6 @@ def optimize_system(system,scenario,timeout=1800,gap=1e-4,primary=False,direct=F
     solver=dict(engine=engine,status=status,seconds=time.monotonic()-start,
                 lower_bound_usd_year=bound,relative_cost_gap=rel,requested_gap=gap)
     if cert: solver['certificate']=cert
-    summary.update(solver_status=status,relative_cost_gap=rel)
+    summary.update(solver_status=status,relative_cost_gap=rel,storage_max_mw=scenario['storage_max_mw'],
+                   storage_sites_without_max=sum(r['max_new_mw'] is None for r in stores))
     return summary,frames,checks,solver,oper

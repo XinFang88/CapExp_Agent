@@ -26,10 +26,28 @@ def primary_controls(data):
         governor=f['sg_inverse_droop']*N/hz, frac=frac)
 
 
+def inverter_limits(data,c):
+    """Machine-base ceilings. Site and system limits apply simultaneously."""
+    common=data['Frequency'][0]
+    limits={}
+    def tighter(a,b):
+        return min((v for v in (a,b) if v is not None),default=None)
+    for row in [r for r in data['Generators'] if r['kind']=='ibr']+data['Storage']:
+        m=tighter(common.get('ibr_m_s'),row.get('ibr_m_max_s'))
+        gain=tighter(common.get('ibr_inverse_droop'),row.get('ibr_inverse_droop_max'))
+        share=1.
+        if m is not None: share=min(share,m*c.R/c.hz)
+        if gain is not None: share=min(share,gain*c.S/c.hz)
+        limits[row['unit_id']]=dict(ibr_m_max_s=m,ibr_inverse_droop_max=gain,
+            max_fraction=share,both_specified=m is not None and gain is not None)
+    return limits
+
+
 def add_primary(data, ub, p, ch, dis, energy, q, g, b, cf, floor, initial,
                 initial_mwh, fixed_start, eta_out, upper, hi):
     c = primary_controls(data)
     gens = data['Generators']
+    limits = inverter_limits(data,c)
     sg = [i for i,r in enumerate(gens) if r['kind']=='sync']
     inv = [i for i,r in enumerate(gens) if r['kind']=='ibr'] + list(range(len(g),q.shape[1]))
     for i,r in enumerate(gens):
@@ -39,12 +57,16 @@ def add_primary(data, ub, p, ch, dis, energy, q, g, b, cf, floor, initial,
         ub.add(0,(q[:,i],1),(p[:,i],1),(g[i],-cf[:,i]))
         if i in sg:
             ub.add(0,(q[:,i],1),(p[:,i],-c.governor))
-        elif c.frac<1:
-            ub.add(0,(q[:,i],1),(g[i],-c.frac))
+        else:
+            frac=limits[r['unit_id']]['max_fraction']
+            if frac==0: hi[q[:,i]]=0.
+            elif frac<1: ub.add(0,(q[:,i],1),(g[i],-frac))
     if len(b):
         r = q[:,len(g):]
         ub.add(0,(r,1),(dis,1),(ch,-1),(b,-1))
-        ub.add(0,(r,1),(b,-c.frac))
+        fractions=np.array([limits[x['unit_id']]['max_fraction'] for x in data['Storage']])
+        hi[r[:,fractions==0]]=0.
+        ub.add(0,(r,1),(b,-fractions))
         # Bound start-of-event power and end-of-hour energy. Sustaining
         # an incremental MW for a minute costs at most 1/(60*eta_out) MWh.
         a=1/(60*eta_out)
@@ -53,7 +75,8 @@ def add_primary(data, ub, p, ch, dis, energy, q, g, b, cf, floor, initial,
         # For a fixed initial state which might be below the chosen floor,
         # allow only interruption of charging during hour 1. The end bound
         # still requires replenishment. No energy below the floor is sold.
-        uncertain=fixed_start & (initial_mwh < floor*upper[b])
+        required=np.multiply(floor,upper[b],out=np.zeros_like(floor),where=floor>0)
+        uncertain=fixed_start & (initial_mwh < required)
         for j in range(len(b)):
             if uncertain[j]:
                 ub.add(0,(r[0,j],1),(dis[0,j],1),(ch[0,j],-1))
@@ -125,7 +148,7 @@ def primary_banded(cost,lo,hi,A,a,U,d,eliminated,k,p,ch,dis,energy,flow,theta,q,
     # Signed injection in the discharge column. The separate charge-power
     # inequality below replaces the original mode-specific sign constraints.
     lower=np.r_[np.arange(k),p.ravel(),q.ravel()]
-    upper=np.r_[np.arange(k),q[hi[q]==0]]
+    upper=np.r_[np.flatnonzero(np.isfinite(hi[:k])),q[hi[q]==0]]
     G=sp.vstack([U@tr,-tr[lower],tr[upper],-tr[dis.ravel()]-sp.kron(
         np.ones((hours,1)),tr[ng:ng+nb],format='csr')],format='csr')
     h=np.r_[d-U@x0,x0[lower]-lo[lower],hi[upper]-x0[upper],x0[dis.ravel()]]/1e3
@@ -141,11 +164,14 @@ def primary_banded(cost,lo,hi,A,a,U,d,eliminated,k,p,ch,dis,energy,flow,theta,q,
         f/=norm
         if np.linalg.matrix_rank(E)<len(f):
             raise ValueError('Remove redundant equality targets or select the direct LP solver.')
-    # Every reduced variable has a finite engineering bound, in GW or GWh.
+    # No upper row for an unlimited battery. For certification alone, any
+    # plan cheaper than the current objective has finite battery MW because
+    # the investment price is positive and other costs are nonnegative.
     avail=cf*hi[:ng]
     power=hi[ng:ng+nb]
     store=np.broadcast_to(power,energy.shape)
-    hourly=np.column_stack([avail[:,:-1],store*duration,avail,store])
+    reserve=np.minimum(np.column_stack([avail,store]),hi[q])
+    hourly=np.column_stack([avail[:,:-1],store*duration,reserve])
     lower=np.r_[lo[:k],np.zeros(width-k)]/1e3
     upper=np.r_[hi[:k],hourly.ravel()]/1e3
     # Zero availability pins both generation and upward power at zero.
@@ -160,7 +186,22 @@ def primary_banded(cost,lo,hi,A,a,U,d,eliminated,k,p,ch,dis,energy,flow,theta,q,
             raise ValueError('Fixed zero output contradicts a planning constraint')
         G,h=G[rows],h[rows]
         C,E=C[keep],E[:,keep]
-    box=(lower[keep],upper[keep],offset/1e6,gap)
+    box_upper=upper[keep]
+    if np.isinf(power).any():
+        idx=np.flatnonzero(np.isinf(power))
+        prices=cost[ng+idx]/1e3  # million USD per GW
+        committed=cost[:k]@lower[:k]/1e3
+        def box_upper(objective):
+            limits=upper.copy()
+            # The capacity and all its hourly variables share this valid bound.
+            bound=lower[ng+idx]+max(objective-committed,0.)/prices
+            limits[ng+idx]=bound
+            hours_view=limits[k:].reshape(hours,stride)
+            hours_view[:,ng-1+idx]=duration[idx]*bound
+            cols=stride-nb+idx
+            hours_view[:,cols]=np.minimum(hours_view[:,cols],bound)
+            return limits[keep]
+    box=(lower[keep],box_upper,offset/1e6,gap)
     y=np.zeros(width)
     y[keep],cert=solve_reduced(C,G,h,E,f,k,cost@x0/1e6,timeout,box)
     x=tr@(1000*y)+x0
@@ -204,6 +245,48 @@ def primary_trace(c, loss, mass, damp, gov, fast):
     return trace,c.hz-peak
 
 
+def controller_sensitivity(c,frames,cap,ids,sg,inv,ceiling,L,U,A,K,H,Q):
+    """Minimize the common per-unit IBR ceiling for a fixed plan and governor schedule.
+
+    A single allocation must cover every trip in each hour. The condition
+    N*H <= R*T*K has no IBR term and was already checked in check_primary.
+    Keep the procured allocation and its frequency trace unchanged.
+    """
+    names=np.asarray(['upward_mw','rocof','nadir','steady','governor_envelope'])
+    terms=np.stack([L-U,L-c.R*A,L-c.N*K,L-c.S*(K+H),c.N*(H-K)],axis=-1)
+    row=np.arange(len(L))
+    trip,rule=np.unravel_index(terms.reshape(len(L),-1).argmax(axis=1),terms.shape[1:])
+    demand=np.maximum(terms[row,trip,rule],0.)
+    available=np.maximum(ceiling[:,inv],0.)
+    if np.any(available.sum(axis=1)<demand-1e-5):
+        raise RuntimeError('Inverter limits cannot cover the fixed-dispatch reserve requirement')
+    # The deliverable sum is monotone in the common ceiling alpha.
+    lower=np.zeros_like(demand)
+    upper=(demand>0).astype(float)
+    for _ in range(48):
+        mid=(lower+upper)/2
+        enough=np.minimum(available,mid[:,None]*cap[inv]).sum(axis=1)>=demand-1e-8
+        upper=np.where(enough,mid,upper)
+        lower=np.where(enough,lower,mid)
+    allocation=np.minimum(available,upper[:,None]*cap[inv])
+    if np.any(allocation.sum(axis=1)[:,None,None]<terms-1e-5):
+        raise RuntimeError('Reallocated IBR response violates a contingency constraint')
+    time=frames['dispatch'].index
+    m=upper*c.hz/c.R
+    gain=upper*c.hz/c.S
+    frames['controller_check']=pd.DataFrame(dict(scheduled_ibr_mw=Q,minimum_ibr_mw=demand,
+        excess_ibr_mw=np.maximum(Q-demand,0.),critical_trip=np.where(demand>0,ids[sg[trip]],''),
+        criterion=np.where(demand>0,names[rule],''),paired_fraction=upper,
+        virtual_m_s=m,virtual_inverse_droop=gain),index=time)
+    if len(inv):
+        frames['minimum_ibr_reserve']=pd.DataFrame(allocation,index=time,columns=ids[inv])
+    j=int(np.argmax(upper))
+    return dict(scope='Fixed investment, dispatch and governor schedule. Reallocate inverter response only.',
+        median_m_s=float(np.median(m)),p95_m_s=float(np.percentile(m,95)),max_m_s=float(m[j]),
+        max_inverse_droop=float(gain[j]),max_hour=int(time[j]) if upper[j]>0 else None,
+        max_trip=ids[sg[trip[j]]] if upper[j]>0 else None,hours_above_90pct=int((upper>.9).sum()))
+
+
 def check_primary(data,scenario,frames,summary):
     """Rebuild reserve envelopes and continuum bounds from the exported schedules."""
     c=primary_controls(data)
@@ -220,6 +303,7 @@ def check_primary(data,scenario,frames,summary):
     q=frames['reserve'].to_numpy()
     if not (np.isfinite(q).all() and np.isfinite(x).all()):
         raise RuntimeError('Nonfinite primary response schedule')
+    limits=inverter_limits(data,c)
     ceiling=np.zeros_like(q)
     prof=pd.DataFrame(data['Profiles'])
     for i,r in enumerate(data['Generators']):
@@ -227,7 +311,7 @@ def check_primary(data,scenario,frames,summary):
         if kinds[i]=='sync':
             ceiling[:,i]=np.minimum(ava-x[:,i],c.governor*x[:,i])
         if kinds[i]=='ibr':
-            ceiling[:,i]=np.minimum(ava-x[:,i],c.frac*cap[i])
+            ceiling[:,i]=np.minimum(ava-x[:,i],limits[ids[i]]['max_fraction']*cap[i])
     for j,r in enumerate(data['Storage']):
         i=G+j
         floor=cap[i]*r['duration_h']*r['soc_floor']
@@ -237,7 +321,7 @@ def check_primary(data,scenario,frames,summary):
         start=np.r_[initial,energy[:-1]]
         start_mw=60*(start-floor)*r['discharge_eff']-x[:,i]
         if initial<floor: start_mw[0]=-x[0,i]
-        ceiling[:,i]=np.minimum.reduce([cap[i]-x[:,i], np.full(T,cap[i]*c.frac),start_mw,
+        ceiling[:,i]=np.minimum.reduce([cap[i]-x[:,i], np.full(T,cap[i]*limits[ids[i]]['max_fraction']),start_mw,
                                         60*(energy-floor)*r['discharge_eff']])
     violation=max(0.,float((q-ceiling).max()),float(-q.min()))
     if violation>1e-5:
@@ -281,7 +365,20 @@ def check_primary(data,scenario,frames,summary):
     frames['hourly']['ibr_reserve_mw']=Q
     frames['hourly']['sg_reserve_mw']=q[:,sg].sum(axis=1)
     frames['hourly']['largest_sg_loss_mw']=x.max(axis=1)
-    result=dict(scope='Single dispatched synchronous outages. Aggregate, 60 s upward response. No AC network or ANDES certification.',
+    sensitivity=controller_sensitivity(c,frames,cap,ids,sg,inv,ceiling,x,U,A,K,H,Q)
+    unspecified=[u for u in ids[inv] if not limits[u]['both_specified']]
+    if len(inv):
+        devices=pd.DataFrame.from_dict(limits,orient='index').rename_axis('unit_id')
+        devices['max_scheduled_m_s']=frames['virtual_m_s'].max()
+        devices['max_scheduled_inverse_droop']=frames['virtual_inverse_droop'].max()
+        for value,limit in [('max_scheduled_m_s','ibr_m_max_s'),
+                            ('max_scheduled_inverse_droop','ibr_inverse_droop_max')]:
+            supplied=devices[limit].notna() & (devices.index.map(fleet.capacity_mw)>1e-6)
+            if (devices.loc[supplied,value]>devices.loc[supplied,limit]+1e-4).any():
+                raise RuntimeError('Scheduled machine gain exceeds '+limit)
+        frames['inverter_limits']=devices
+    result=dict(controller_sensitivity=sensitivity,incomplete_ibr_limits=unspecified,
+        scope='Single dispatched synchronous outages. Aggregate, 60 s upward response. No AC network or ANDES certification.',
         hours=T,active_hours=int(active.any(axis=1).sum()),outages_tested=len(events),failed_outages=0,
         max_envelope_violation_mw=violation,minimum_all_constraints_mw=float(margins.min()),
         worst_rocof_bound_hz_s=events.rocof_bound_hz_s.max(),lowest_nadir_bound_hz=events.nadir_lower_hz.min(),
@@ -293,6 +390,9 @@ def check_primary(data,scenario,frames,summary):
                    lowest_nadir_bound_hz=result['lowest_nadir_bound_hz'],lowest_steady_hz=result['lowest_steady_hz'])
     f=data['Frequency'][0]
     at=(f.get('hour') or summary['peak_hour'])-1
+    sensitivity['selected_hour_minimum_ibr_mw']=float(frames['controller_check'].minimum_ibr_mw.iloc[at])
+    summary.update(ibr_limits_incomplete=len(unspecified),
+        required_common_m_s=sensitivity['max_m_s'],required_common_inverse_droop=sensitivity['max_inverse_droop'])
     trip=scenario.get('trip') or f['trip']
     if trip in ('largest','largest_capacity'):
         candidates=np.where(active[at])[0]

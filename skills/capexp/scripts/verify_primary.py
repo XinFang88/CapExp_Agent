@@ -71,6 +71,43 @@ class TestPrimary(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'No dispatched'):
             self.solve(d)
 
+    def test_unit_limits_and_reallocation(self):
+        d=single()
+        d['Study'][0]['nominal_hz']=60
+        d['Generators'][0].update(existing_mw=10,max_new_mw=0)
+        d['Frequency']=deepcopy(self.grid['Frequency'])
+        d['Frequency'][0].update(ibr_m_s=60,ibr_inverse_droop=150)
+        for name in ['b','c']:
+            d['Generators'].append(dict(d['Generators'][0],unit_id=name,kind='ibr',
+                existing_mw=20,annual_usd_mw=1,variable_usd_mwh=1000))
+        d['Generators'][1].update(ibr_m_max_s=12,ibr_inverse_droop_max=600)
+        d=validate(d)
+        sm,fr,audit,_=self.solve(d)
+        self.assertEqual(sm['ibr_limits_incomplete'],0)
+        self.assertEqual(fr['inverter_limits'].at['b','ibr_inverse_droop_max'],150)
+        self.assertAlmostEqual(fr['controller_check'].at[1,'minimum_ibr_mw'],10)
+        np.testing.assert_allclose(fr['minimum_ibr_reserve'].loc[1], [2,8],atol=1e-6)
+        self.assertAlmostEqual(audit['controller_sensitivity']['max_m_s'],48,places=5)
+        d['Generators'][1]['ibr_m_max_s']=0.
+        self.assertAlmostEqual(self.solve(d)[1]['reserve'].at[1,'b'],0.)
+        d['Generators'][0]['ibr_m_max_s']=4.
+        with self.assertRaisesRegex(ValueError,'requires an inverter'): validate(d)
+
+    def test_storage_bounds(self):
+        d=deepcopy(self.grid)
+        self.assertIsNone(d['Scenarios'][0]['storage_max_mw'])
+        self.assertTrue(all(r['max_new_mw'] is None for r in d['Storage']))
+        d['Scenarios'][0]['storage_min_mw']=2900
+        sm,_,_,_=self.solve(d)
+        self.assertGreaterEqual(sm['storage_mw'],2899.9999)
+        d['Storage'][0]['max_new_mw']=300.
+        d['Storage'][1]['ibr_inverse_droop_max']=0.
+        sm,fr,_,_=self.solve(d)
+        self.assertLessEqual(fr['assets'].at['Storage_1','capacity_mw'],300.00001)
+        np.testing.assert_allclose(fr['reserve']['Storage_2'],0.,atol=1e-6)
+        d['Scenarios'][0].update(storage_min_mw=600.,storage_max_mw=2600.)
+        self.assertLessEqual(self.solve(d)[0]['storage_mw'],2600.00001)
+
     def test_nadir_changes_build(self):
         d=single()
         d['Study'][0]['nominal_hz']=60

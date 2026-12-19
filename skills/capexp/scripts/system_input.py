@@ -15,7 +15,8 @@ FIELDS={
 }
 FIELDS={k:v.split() for k,v in FIELDS.items()}
 OPTIONAL={'Lines','Storage','Frequency'}
-EXTRA_FIELDS={'Storage':{'start_mwh','terminal'},'Scenarios':{'trip'}}
+IBR_CAPS={'ibr_m_max_s','ibr_inverse_droop_max'}
+EXTRA_FIELDS={'Generators':IBR_CAPS,'Storage':{'start_mwh','terminal'}|IBR_CAPS,'Scenarios':{'trip'}}
 def require(ok,msg):
     if not ok: raise ValueError(msg)
 
@@ -162,8 +163,16 @@ def validate(data):
             loc=f'{table} row {i+8}'
             new_id(row,'unit_id',loc,units)
             bus(row,'bus_id',loc)
-            for key in ('existing_mw','min_new_mw','max_new_mw','annual_usd_mw'): number(row,key,loc)
-            require(row['min_new_mw']<=row['max_new_mw'],loc+' min_new_mw exceeds max_new_mw')
+            for key in ('existing_mw','min_new_mw','annual_usd_mw'): number(row,key,loc)
+            if table=='Storage' and row.get('max_new_mw') is None:
+                row['max_new_mw']=None
+            else:
+                number(row,'max_new_mw',loc)
+                require(row['min_new_mw']<=row['max_new_mw'],loc+' min_new_mw exceeds max_new_mw')
+            for key in sorted(IBR_CAPS):
+                if row.get(key) is not None:
+                    require(table=='Storage' or row.get('kind')=='ibr',loc+f' {key} requires an inverter')
+                    number(row,key,loc)
             if table=='Generators':
                 row['technology']=ident(row.get('technology'),loc+' technology').lower()
                 require(row['technology']!='battery',loc+' use the Storage table for batteries')
@@ -184,7 +193,7 @@ def validate(data):
                 else:
                     require(row.get('start_soc') is None,loc+' specify start_mwh or start_soc, not both')
                     initial=number(row,'start_mwh',loc)
-                    require(initial<=row['duration_h']*(row['existing_mw']+row['max_new_mw']),
+                    require(row['max_new_mw'] is None or initial<=row['duration_h']*(row['existing_mw']+row['max_new_mw']),
                             loc+' start_mwh exceeds maximum storage energy')
     require(columns==used,f'Unused profile columns {sorted(columns-used)}. Check the profile links or remove unused columns.')
     for i,row in enumerate(data['Profiles']):
