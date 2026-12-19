@@ -30,7 +30,9 @@ skills/capexp/scripts/structured.py
 skills/capexp/scripts/study.py
 skills/capexp/scripts/system_input.py
 skills/capexp/scripts/tds_report.py
+skills/capexp/scripts/topology.py
 skills/capexp/scripts/verify.py
 skills/capexp/scripts/verify_dynamics.py
 skills/capexp/scripts/verify_reserve.py
 skills/capexp/scripts/verify_system.py
+skills/capexp/scripts/verify_topology.py

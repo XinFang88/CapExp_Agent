@@ -1,5 +1,7 @@
 # Planning with your own grid
 
+Every solved custom scenario automatically produces topology PNG, SVG and PDF figures in added and installed capacity views, plus `topology.json` for the underlying bus/resource/line values. At the study root, open `CapExp_Topology.html` for an offline scenario selector and resource tables, or `CapExp_Topologies.pdf` for all figures. Bus positions are identical across scenarios and derived from the user's network. Generation totals exclude batteries; line additions and ratings are MW. Rendering needs Matplotlib 3.8+ and runs independently of ANDES. Validation alone creates no output. Regenerate a saved study with `python scripts/topology.py RUN_FOLDER` without changing the plan. Plot errors are recorded explicitly without discarding economics. See the repository's TOPOLOGY.md for output details and limits.
+
 The Excel template and JSON example in assets describe the same synthetic three-bus network. There is no fixed number of buses, sites, technologies or hourly rows. Problem size is limited by available memory and solve time. Use one connected system per file and one or more scenarios. A single bus is valid.
 
 ## Preparing the data

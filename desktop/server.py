@@ -225,6 +225,14 @@ def capexp_results(job_id: str) -> dict:
         with comp.open(encoding='utf-8', newline='') as f:
             result['comparison'] = list(csv.DictReader(f))
         for row in result['comparison']:
+            folder = local(root, row['name'])
+            metadata = local(folder, 'result.json')
+            if metadata.is_file():
+                planning = json.loads(metadata.read_text(encoding='utf-8'))
+                if planning.get('topology', {}).get('status') == 'complete':
+                    row['topology'] = {name: str(local(folder, name)) for name in planning['topology']['files']}
+                if 'topology_error' in planning:
+                    row['topology_error'] = planning['topology_error']
             f = local(local(root, row['name']), 'andes_result.json')
             if f.is_file():
                 sim = json.loads(f.read_text(encoding='utf-8'))
@@ -238,13 +246,17 @@ def capexp_results(job_id: str) -> dict:
     report = local(root, 'CapExp_ANDES_Validation.html')
     if report.is_file():
         result['report'] = str(report)
+    for name, key in [('CapExp_Topology.html', 'topology_report'), ('CapExp_Topologies.pdf', 'topology_pdf')]:
+        file = local(root, name)
+        if file.is_file():
+            result[key] = str(file)
     return result
 
 
 @TOOLS.tool(annotations=READ)
 def capexp_table(job_id: str, scenario: str,
                  table: Literal['assets','lines','hourly','flows','dispatch','soc','andes_metrics',
-                                'andes_response','andes_frequency','andes_limits','andes_machines'],
+                                'andes_response','andes_frequency','andes_limits','andes_machines','loads'],
                  offset: int = 0, limit: int = 20) -> dict:
     """Read up to 100 rows of one saved planning or ANDES table. Offsets start at zero."""
     from itertools import islice

@@ -120,6 +120,12 @@ class DesktopTest(unittest.TestCase):
                 self.assertGreaterEqual(float(row['renewable_energy_pct']), 67.9999)
                 self.assertGreaterEqual(float(row['storage_mw']), 14.9999)
                 self.assertNotIn('andes',row)
+                self.assertTrue(Path(data['topology_report']).is_file())
+                self.assertTrue(Path(data['topology_pdf']).is_file())
+                for name in ('topology.png','topology.svg','topology.pdf','topology_installed.png'):
+                    self.assertTrue(Path(row['topology'][name]).is_file())
+                loads = await call(s, 'capexp_table', job_id=study['job_id'], scenario='Request', table='loads')
+                self.assertTrue(loads['rows'])
                 grid = self.study/'Inputs/Example.json'
                 shutil.copyfile(self.study/'Inputs/QuickCheck.json',grid)
                 await call(s,'capexp_parameters',system=grid.name)

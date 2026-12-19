@@ -12,7 +12,7 @@ import tempfile
 import uuid
 import zipfile
 
-VERSION = '0.2.1'
+VERSION = '0.2.2'
 PLUGIN = 'capexp-desktop'
 
 

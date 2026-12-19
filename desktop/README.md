@@ -23,4 +23,4 @@ Build with Python 3.12 using `python desktop/build.py` from the project root. Th
 
 For development tests, install the requirements in the desktop payload, then run `python desktop/check.py`. It checks the launchers, config merge and backup behavior, workbook validation, custom targets, rejected paths, the two client command formats, and the full QuickCheck simulation. Use `python tools/check.py` for the core model tests.
 
-The standalone Python kit and original ChatGPT ZIP in the downloads directory are historical 0.1.0 artifacts. They do not contain the new desktop installer. Please cite the [published paper](../CITATION.cff).
+The standalone Python and ChatGPT kits are version 0.1.1 and include automatic topology figures. Desktop 0.2.2 also returns the topology viewer, PDF and scenario figure paths. Older downloads remain historical artifacts. Please cite the [published paper](../CITATION.cff).

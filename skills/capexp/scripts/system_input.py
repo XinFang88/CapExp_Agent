@@ -185,7 +185,8 @@ def validate(data):
     require(any(b['load_mw'] and (not b['load_profile'] or any(r[b['load_profile']]>0 for r in data['Profiles'])) for b in data['Buses']),
             'The supplied system has no positive demand.')
     names=set()
-    reserved={'source.json','system.json','errors.json','comparison.csv','andes_parameters.json','capexp_andes_validation.html'}
+    reserved={'source.json','system.json','errors.json','comparison.csv','andes_parameters.json',
+              'capexp_andes_validation.html','capexp_topology.html','capexp_topologies.pdf'}
     for i,row in enumerate(data['Scenarios']):
         loc=f'Scenarios row {i+8}'
         name=new_id(row,'name',loc,names).casefold()

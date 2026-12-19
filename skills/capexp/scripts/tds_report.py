@@ -55,7 +55,8 @@ small,.hint{color:var(--gray);font-size:13px}article small{display:block;margin-
 @media print{header{background:white;color:#153348}header p,.brand{color:#244}button,select{display:none}section{break-inside:avoid}body{background:white}main,.head{width:100%}}
 </style></head>
 <body><header><div class="head"><div class="brand">CapExp &nbsp; / &nbsp; ANDES time-domain study</div><h1>Frequency after a generator trip</h1><p id="context"></p></div></header>
-<main><div class="row"><div class="group" id="cases"></div><button id="save">Export validation JSON</button></div>
+<main><p><a href="CapExp_Topology.html">View network topology and expansion capacity for each scenario</a></p>
+<div class="row"><div class="group" id="cases"></div><button id="save">Export validation JSON</button></div>
 <div id="subject" aria-live="polite"></div>
 <div id="body"><div id="summary"></div>
 <section><div class="row"><h2>Local bus response</h2><div class="group"><select id="bus" aria-label="Bus"></select><button id="zoom">Full duration</button></div></div>

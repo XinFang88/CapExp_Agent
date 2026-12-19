@@ -2,9 +2,11 @@
 
 Use **ChatGPT desktop or Claude Desktop** to plan generation, storage and transmission investments, compare annual costs and check the frequency response after a generator outage. Bring your own grid in an Excel or JSON file, or start with the included examples.
 
-[Workflow](#workflow) · [Planning model](#mathematical-model) · [Virtual inertia and droop](#virtual-inertia-and-droop-allocation) · [ANDES validation](#frequency-stability-validation) · [Test systems](cases/) · [IEEE 39-bus results](cases/ieee39/) · [Research citation](#cite-the-research)
+[Topology figures](TOPOLOGY.md) · [Workflow](#workflow) · [Planning model](#mathematical-model) · [Virtual inertia and droop](#virtual-inertia-and-droop-allocation) · [ANDES validation](#frequency-stability-validation) · [Test systems](cases/) · [IEEE 39-bus results](cases/ieee39/) · [Research citation](#cite-the-research)
 
-## Install CapExp Desktop 0.2.1
+Every custom-system solve automatically generates topology figures for each scenario, with generation and battery capacity at each bus. Open `CapExp_Topology.html` to compare added and installed capacity, or use the PNG, SVG and combined PDF exports. See [topology output](TOPOLOGY.md).
+
+## Install CapExp Desktop 0.2.2
 
 **[Download for macOS](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-macOS.zip)** · **[Download for Windows](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Windows.zip)** · [Checksums](downloads/SHA256SUMS.txt)
 
@@ -226,7 +228,7 @@ To remove the desktop integration, uninstall CapExp Desktop in the ChatGPT plugi
 
 ## Optional command-line workflow
 
-Skip this section if you use the desktop installers. The [standalone Python kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Python-0.1.0.zip) contains the original numerical program, templates and requirements. Extract it, open a terminal there and use an activated Python 3.12 environment.
+Skip this section if you use the desktop installers. The [standalone Python kit](https://github.com/XinFang88/CapExp_Agent/raw/refs/heads/main/downloads/CapExp-Python-0.1.1.zip) contains the numerical program, templates and requirements, including automatic topology figures. Extract it, open a terminal there and use an activated Python 3.12 environment.
 
 ```sh
 python -m pip install -r requirements.txt

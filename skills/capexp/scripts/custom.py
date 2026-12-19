@@ -9,6 +9,7 @@ from frequency import Controls,evaluate
 from system_input import read_file,validate,require
 from network_lp import optimize_system
 from tds_report import write_dynamic_report
+from topology import layout,write_topology_scenario,write_topology_report
 from dynamics import dynamics_template,dynamics_config,event_controls,run_dynamics
 
 
@@ -58,6 +59,7 @@ def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,and
     if andes_path: (out/'andes_parameters.json').write_text(encode(d))
     errors={}
     rows=[]
+    positions=layout(data)
     for s in data['Scenarios']:
         name=s['name']
         print(f'Solving {name}',file=sys.stderr,flush=True)
@@ -90,6 +92,11 @@ def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,and
                 errors[name]='Economic solve succeeded. Screen unavailable. '+str(exc)
         for file,frame in frames.items():
             frame.to_csv(target/(file+'.csv'),float_format='%.12g')
+        try:
+            output['topology']=write_topology_scenario(data,s,frames,output,target,positions)
+        except Exception as exc:
+            output['topology_error']=str(exc)
+            errors[name]=errors.get(name,'')+' Planning completed. Topology unavailable. '+str(exc)
         (target/'result.json').write_text(encode(output))
         if andes_path:
             print(f'Running ANDES for {name}',file=sys.stderr,flush=True)
@@ -99,6 +106,12 @@ def execute(path,out,validate_only=False,override=None,timeout=1800,gap=1e-4,and
         print(encode(row),flush=True)
         rows.append(row)
         pd.DataFrame(rows).to_csv(out/'comparison.csv',index=False,float_format='%.12g')
+    # Preserve solved economics if rendering fails; unavailable figures are explicit.
+    if errors: (out/'errors.json').write_text(encode(errors))
+    try:
+        write_topology_report(out,data)
+    except Exception as exc:
+        errors['topology_report_error']=str(exc)
     if andes_path:
         try:
             write_dynamic_report(out,data)

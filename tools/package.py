@@ -37,9 +37,10 @@ def main():
         raise RuntimeError("Synchronize plugin and CLI dependencies before packaging")
     allowed = (ROOT / "tools" / "plugin-files.txt").read_text(encoding="utf-8").splitlines()
     plugin = {name: ROOT / name for name in allowed}
-    cli = {name: ROOT / name for name in ("CapExp.py", "README.md", "LICENSE", "requirements.txt", "pyproject.toml")}
+    cli = {name: ROOT / name for name in ("CapExp.py", "README.md", "TOPOLOGY.md", "LICENSE", "requirements.txt", "pyproject.toml")}
     for name in ("CapExp_System_Example.json", "CapExp_System_Template.xlsx", "CapExp_System_Template.andes.json"):
         cli[name] = SKILL / "assets" / name
+    cli["docs/CapExp_Topology_Example.png"] = ROOT / "docs/CapExp_Topology_Example.png"
     pack("ChatGPT", plugin)
     pack("Python", cli)
     outputs = sorted(DIST.glob("*.zip"))
